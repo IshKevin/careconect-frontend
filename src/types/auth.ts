@@ -16,6 +16,9 @@ export interface User {
   profile: {
     firstName: string;
     lastName: string;
+    dateOfBirth?: string | null;
+    gender?: string | null;
+    address?: string | null;
   };
 }
 

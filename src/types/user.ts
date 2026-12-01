@@ -1,6 +1,11 @@
+export type UserRole = 'patient' | 'doctor' | 'admin' | 'super_admin' | 'sponsor';
+
 export interface UserProfile {
   firstName: string;
   lastName: string;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  address?: string | null;
   phoneNumber?: string;
   email?: string;
 }
@@ -9,8 +14,8 @@ export interface User {
   userId: string;
   email: string;
   phoneNumber: string;
-  userType: 'patient' | 'admin' | 'doctor' | 'sponsor';
-  accountStatus: 'active' | 'suspended' | 'pending';
+  userType: UserRole;
+  accountStatus: 'active' | 'inactive' | 'suspended' | 'pending_verification';
   emailVerified: boolean | null;
   phoneVerified: boolean | null;
   createdAt: string;
@@ -36,6 +41,15 @@ export interface UpdateUserProfileRequest {
   phoneNumber?: string;
   firstName?: string;
   lastName?: string;
+  dateOfBirth?: string | null;
+  gender?: 'male' | 'female' | 'other' | null;
+  address?: string | null;
+}
+
+export interface UpdateUserRoleRequest {
+  userType: UserRole;
+  medicalLicenseNumber?: string;
+  specialty?: string;
 }
 
 export interface UpdateUserStatusRequest {

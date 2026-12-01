@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatusBadge } from "@/components/dashboard/common";
+import type { UpdateUserRoleRequest, UserRole } from '@/types/user';
 
 import { Users, Search, RefreshCcw, Download, Check, X, Trash2 } from "lucide-react";
 
@@ -16,7 +17,7 @@ interface User {
   userId: string;
   email: string;
   phoneNumber: string;
-  userType: 'patient' | 'admin' | 'doctor' | 'super_admin' | 'sponsor';
+  userType: UserRole;
   accountStatus: 'active' | 'inactive' | 'pending';
   emailVerified: boolean | null;
   phoneVerified: boolean | null;
@@ -26,7 +27,7 @@ interface User {
   profile: { firstName: string; lastName: string; };
 }
 
-const userRoles = ['patient', 'doctor', 'admin', 'super_admin', 'sponsor'] as const;
+const userRoles: readonly UserRole[] = ['patient', 'doctor', 'admin', 'super_admin', 'sponsor'];
 const doctorSpecialties = [
   'general_medicine',
   'cardiology',
@@ -185,13 +186,14 @@ export default function UsersPage() {
 
   const saveUserRole = async (
     target: User,
-    userType: User['userType'],
-    doctorDetails?: { medicalLicenseNumber: string; specialty: string }
+    userType: UserRole,
+    doctorDetails?: Pick<UpdateUserRoleRequest, 'medicalLicenseNumber' | 'specialty'>
   ) => {
     setLoading(true);
     setError(null);
     try {
-      await api.patch(`/users/${target.userId}/role`, { userType, ...doctorDetails });
+      const request: UpdateUserRoleRequest = { userType, ...doctorDetails };
+      await api.patch(`/users/${target.userId}/role`, request);
       setUsers((current) => current.map((entry) =>
         entry.userId === target.userId ? { ...entry, userType } : entry
       ));
@@ -212,7 +214,7 @@ export default function UsersPage() {
 
   const handleRoleChange = (target: User, value: string) => {
     if (!userRoles.some((role) => role === value) || target.userType === value) return;
-    const userType = value as User['userType'];
+    const userType = value as UserRole;
     if (userType === 'doctor') {
       setDoctorLicenseNumber('');
       setDoctorSpecialty('general_medicine');
@@ -289,7 +291,7 @@ export default function UsersPage() {
 
   const resetFilters = () => { setQuery(''); setRoleFilter('all'); setStatusFilter('all'); };
   const hasFilters = roleFilter !== 'all' || statusFilter !== 'all' || !!query;
-  const assignableRoles: readonly User['userType'][] = user.userType === 'super_admin'
+  const assignableRoles: readonly UserRole[] = user.userType === 'super_admin'
     ? userRoles
     : ['patient', 'doctor', 'sponsor'];
 
