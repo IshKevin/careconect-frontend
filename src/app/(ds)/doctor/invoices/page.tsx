@@ -28,8 +28,10 @@ import { cn } from '@/lib/utils';
 interface ConsultationOption {
   consultationId: string;
   patientId: string;
+  finalNotes?: string | null;
+  notes?: string | null;
   createdAt: string;
-  appointment?: { appointmentType?: string; scheduledDate?: string };
+  appointment?: { appointmentStatus?: string; appointmentType?: string; scheduledDate?: string };
 }
 
 interface InvoiceRow {
@@ -113,7 +115,13 @@ export default function DoctorInvoicesPage() {
   const billable = useMemo(() => {
     if (!selectedPatient) return [];
     const invoiced = new Set(invoices.map((i) => i.consultationId));
-    return consultations.filter((c) => c.patientId === selectedPatient.userId && !invoiced.has(c.consultationId));
+    return consultations.filter(
+      (c) =>
+        c.patientId === selectedPatient.userId &&
+        c.appointment?.appointmentStatus === 'completed' &&
+        Boolean((c.finalNotes ?? c.notes)?.trim()) &&
+        !invoiced.has(c.consultationId),
+    );
   }, [consultations, invoices, selectedPatient]);
 
   const selectPatient = (p: User | null) => {

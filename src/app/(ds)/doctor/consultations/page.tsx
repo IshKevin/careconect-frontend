@@ -6,22 +6,21 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ClipboardList, FileText, NotebookPen } from 'lucide-react';
 import api from '@/lib/api/api';
+import { updateConsultation } from '@/lib/api/consultation';
 import { useAuthHooks } from '@/hooks/useAuth';
 import { useCreateConsultation } from '@/hooks/useConsultation';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/textarea';
 import { Empty, Loading, Notice, PageHeader, Section, errorText, formatDate } from '@/components/dashboard/common';
 
-// Consultation notes are written after an appointment is completed (one record per appointment).
-// This page used to show hard-coded patients and kept notes in browser cookies; it now uses the API.
-
 type PersonName = { firstName?: string | null; lastName?: string | null };
 
-interface CompletedAppointment {
+interface DoctorAppointment {
   appointmentId: string;
   patientId: string;
   doctorId: string;
   appointmentType: string;
+  appointmentStatus: string;
   scheduledDate: string;
   scheduledTime: string;
   patient?: { email?: string; profile?: PersonName };
@@ -31,24 +30,30 @@ interface ConsultationRow {
   consultationId: string;
   appointmentId: string;
   patientId: string;
-  notes: string | null;
+  notes?: string | null;
+  finalNotes?: string | null;
+  interimNotes?: string | null;
   createdAt: string;
-  appointment?: { appointmentType?: string; scheduledDate?: string; scheduledTime?: string };
+  appointment?: {
+    appointmentType?: string;
+    appointmentStatus?: string;
+    scheduledDate?: string;
+    scheduledTime?: string;
+  };
   patient?: { email?: string; profile?: PersonName };
 }
 
-const nameOf = (p?: { email?: string; profile?: PersonName }) =>
-  `${p?.profile?.firstName ?? ''} ${p?.profile?.lastName ?? ''}`.trim() || p?.email || 'Patient';
+const nameOf = (patient?: { email?: string; profile?: PersonName }) =>
+  `${patient?.profile?.firstName ?? ''} ${patient?.profile?.lastName ?? ''}`.trim() || patient?.email || 'Patient';
 
-const selectClass =
-  'h-10 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
+const noteDraftKey = (appointmentId: string, field: 'finalNotes' | 'interimNotes') => `${appointmentId}:${field}`;
 
 export default function ConsultationsPage() {
   const { user } = useAuthHooks();
   const qc = useQueryClient();
   const createConsultation = useCreateConsultation();
-  const [appointmentId, setAppointmentId] = useState('');
-  const [notes, setNotes] = useState('');
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+  const [savingKey, setSavingKey] = useState<string | null>(null);
 
   const consultationsQuery = useQuery({
     queryKey: ['doctor', 'consultations'],
@@ -61,10 +66,10 @@ export default function ConsultationsPage() {
   });
 
   const appointmentsQuery = useQuery({
-    queryKey: ['doctor', 'appointments', 'completed'],
+    queryKey: ['doctor', 'appointments', 'notes'],
     queryFn: async () => {
-      const res = await api.get('/appointments/doctor-appointments', { params: { appointmentStatus: 'completed', limit: 100 } });
-      return (res.data?.data ?? []) as CompletedAppointment[];
+      const res = await api.get('/appointments/doctor-appointments', { params: { limit: 100 } });
+      return (res.data?.data ?? []) as DoctorAppointment[];
     },
     enabled: user?.userType === 'doctor',
   });
@@ -73,30 +78,59 @@ export default function ConsultationsPage() {
     () => [...(consultationsQuery.data ?? [])].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '')),
     [consultationsQuery.data],
   );
+  const consultationByAppointment = useMemo(
+    () => new Map<string, ConsultationRow>(
+      consultations.map((consultation): [string, ConsultationRow] => [
+        consultation.appointmentId,
+        consultation,
+      ]),
+    ),
+    [consultations],
+  );
+  const noteAppointments = useMemo(
+    () =>
+      (appointmentsQuery.data ?? []).filter((appointment) =>
+        ['in_progress', 'completed'].includes(appointment.appointmentStatus),
+      ),
+    [appointmentsQuery.data],
+  );
 
-  // Completed appointments that do not have notes yet.
-  const awaitingNotes = useMemo(() => {
-    const done = new Set(consultations.map((c) => c.appointmentId));
-    return (appointmentsQuery.data ?? []).filter((a) => !done.has(a.appointmentId));
-  }, [appointmentsQuery.data, consultations]);
+  const saveNotes = async (
+    appointment: DoctorAppointment,
+    field: 'finalNotes' | 'interimNotes',
+    consultation?: ConsultationRow,
+  ) => {
+    const text = noteDrafts[noteDraftKey(appointment.appointmentId, field)] ??
+      (field === 'finalNotes' ? consultation?.finalNotes ?? consultation?.notes : consultation?.interimNotes) ??
+      '';
+    if (!text.trim()) {
+      toast.error(field === 'finalNotes' ? 'Enter final notes before saving.' : 'Enter interim notes before saving.');
+      return;
+    }
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const appt = awaitingNotes.find((a) => a.appointmentId === appointmentId);
-    if (!appt || !notes.trim()) return;
+    const key = noteDraftKey(appointment.appointmentId, field);
+    setSavingKey(key);
     try {
-      await createConsultation.mutateAsync({
-        appointmentId: appt.appointmentId,
-        patientId: appt.patientId,
-        doctorId: appt.doctorId,
-        notes: notes.trim(),
-      });
-      toast.success(`Consultation notes saved for ${nameOf(appt.patient)}`);
-      setAppointmentId('');
-      setNotes('');
-      qc.invalidateQueries({ queryKey: ['doctor', 'consultations'] });
-    } catch (err) {
-      toast.error(errorText(err, 'The consultation could not be saved.'));
+      if (consultation) {
+        const update = field === 'finalNotes'
+          ? { finalNotes: text.trim() }
+          : { interimNotes: text.trim() };
+        await updateConsultation(consultation.consultationId, update);
+      } else {
+        const create = field === 'finalNotes'
+          ? { appointmentId: appointment.appointmentId, finalNotes: text.trim() }
+          : { appointmentId: appointment.appointmentId, interimNotes: text.trim() };
+        await createConsultation.mutateAsync(create);
+      }
+      toast.success(`${field === 'finalNotes' ? 'Final' : 'Interim'} notes saved for ${nameOf(appointment.patient)}.`);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['doctor', 'consultations'] }),
+        qc.invalidateQueries({ queryKey: ['doctor', 'appointments', 'notes'] }),
+      ]);
+    } catch (error) {
+      toast.error(errorText(error, 'The consultation notes could not be saved.'));
+    } finally {
+      setSavingKey(null);
     }
   };
 
@@ -108,7 +142,7 @@ export default function ConsultationsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Consultations"
-        description="Write clinical notes for completed appointments and review your past consultations."
+        description="Record interim notes during a visit and final notes after it is completed."
         actions={
           <Button variant="outline" asChild>
             <Link href="/doctor/appointments">Appointments</Link>
@@ -120,89 +154,103 @@ export default function ConsultationsPage() {
         <Notice tone="error">{errorText(consultationsQuery.error ?? appointmentsQuery.error, 'Consultations could not be loaded.')}</Notice>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Section
-          className="lg:col-span-2 lg:self-start"
-          title="New consultation notes"
-          description="Notes can be added once an appointment is marked completed."
-        >
-          {loading ? (
-            <Loading rows={3} />
-          ) : awaitingNotes.length === 0 ? (
-            <Empty icon={NotebookPen}>No completed appointments are waiting for notes.</Empty>
-          ) : (
-            <form onSubmit={submit} className="space-y-4">
-              <div className="space-y-1.5">
-                <label htmlFor="appointment" className="text-sm font-medium text-slate-700">Appointment</label>
-                <select
-                  id="appointment"
-                  required
-                  className={selectClass}
-                  value={appointmentId}
-                  onChange={(e) => setAppointmentId(e.target.value)}
-                >
-                  <option value="">Select a completed appointment</option>
-                  {awaitingNotes.map((a) => (
-                    <option key={a.appointmentId} value={a.appointmentId}>
-                      {nameOf(a.patient)} · {formatDate(a.scheduledDate)} {a.scheduledTime?.slice(0, 5)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="notes" className="text-sm font-medium text-slate-700">Clinical notes</label>
-                <Textarea
-                  id="notes"
-                  required
-                  rows={6}
-                  className="min-h-36"
-                  placeholder="Chief complaint, findings, diagnosis, prescription and follow-up…"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </div>
-              <Button type="submit" className="w-full sm:w-auto" disabled={createConsultation.isPending || !appointmentId || !notes.trim()}>
-                {createConsultation.isPending ? 'Saving…' : 'Save consultation'}
-              </Button>
-            </form>
-          )}
-        </Section>
+      <Section title="Notes to document" description="Interim notes are available while a visit is in progress; final notes after completion." flush>
+        {loading ? (
+          <div className="px-5"><Loading rows={3} /></div>
+        ) : noteAppointments.length === 0 ? (
+          <Empty icon={NotebookPen}>No in-progress or completed appointments need notes right now.</Empty>
+        ) : (
+          <ul className="divide-y divide-border">
+            {noteAppointments.map((appointment) => {
+              const consultation = consultationByAppointment.get(appointment.appointmentId);
+              const field = appointment.appointmentStatus === 'in_progress' ? 'interimNotes' : 'finalNotes';
+              const draftKey = noteDraftKey(appointment.appointmentId, field);
+              const savedText = field === 'finalNotes'
+                ? consultation?.finalNotes ?? consultation?.notes ?? ''
+                : consultation?.interimNotes ?? '';
+              const value = noteDrafts[draftKey] ?? savedText;
+              const saving = savingKey === draftKey;
 
-        <Section
-          className="lg:col-span-3"
-          title="Past consultations"
-          description={`${consultations.length} on record`}
-          flush
-        >
-          {consultationsQuery.isLoading ? (
-            <div className="px-5"><Loading rows={4} /></div>
-          ) : consultations.length === 0 ? (
-            <Empty icon={ClipboardList}>No consultations yet. Notes you save appear here.</Empty>
-          ) : (
-            <ul className="divide-y divide-border">
-              {consultations.map((c) => (
-                <li key={c.consultationId} className="flex gap-3 px-5 py-4">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
-                    <FileText className="size-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <p className="font-medium text-slate-900">{nameOf(c.patient)}</p>
-                      <p className="text-xs tabular-nums text-muted-foreground">
-                        {formatDate(c.appointment?.scheduledDate ?? c.createdAt)}
-                      </p>
-                    </div>
-                    {c.appointment?.appointmentType ? (
-                      <p className="text-xs capitalize text-muted-foreground">{c.appointment.appointmentType.replace(/_/g, ' ')}</p>
-                    ) : null}
-                    <p className="mt-1.5 whitespace-pre-line break-words text-sm text-slate-700">{c.notes || 'No notes.'}</p>
+              return (
+                <li key={appointment.appointmentId} className="space-y-3 px-5 py-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="font-medium text-slate-900">{nameOf(appointment.patient)}</p>
+                    <p className="text-xs tabular-nums text-muted-foreground">
+                      {formatDate(appointment.scheduledDate)} · {appointment.scheduledTime?.slice(0, 5)}
+                    </p>
                   </div>
+                  <label htmlFor={draftKey} className="block text-sm font-medium text-slate-700">
+                    {field === 'finalNotes' ? 'Final clinical notes' : 'Interim clinical notes'}
+                  </label>
+                  <Textarea
+                    id={draftKey}
+                    rows={5}
+                    placeholder={
+                      field === 'finalNotes'
+                        ? 'Assessment, diagnosis, treatment and follow-up…'
+                        : 'Observations, symptoms, findings and actions during the visit…'
+                    }
+                    value={value}
+                    onChange={(event) => setNoteDrafts((current) => ({ ...current, [draftKey]: event.target.value }))}
+                  />
+                  <Button
+                    type="button"
+                    disabled={saving || !value.trim()}
+                    onClick={() => void saveNotes(appointment, field, consultation)}
+                  >
+                    {saving ? 'Saving…' : consultation ? 'Update notes' : 'Save notes'}
+                  </Button>
                 </li>
-              ))}
-            </ul>
-          )}
-        </Section>
-      </div>
+              );
+            })}
+          </ul>
+        )}
+      </Section>
+
+      <Section
+        title="Past consultations"
+        description={`${consultations.length} on record`}
+        flush
+      >
+        {consultationsQuery.isLoading ? (
+          <div className="px-5"><Loading rows={4} /></div>
+        ) : consultations.length === 0 ? (
+          <Empty icon={ClipboardList}>No consultations yet. Notes you save appear here.</Empty>
+        ) : (
+          <ul className="divide-y divide-border">
+            {consultations.map((consultation) => (
+              <li key={consultation.consultationId} className="flex gap-3 px-5 py-4">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+                  <FileText className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <p className="font-medium text-slate-900">{nameOf(consultation.patient)}</p>
+                    <p className="text-xs tabular-nums text-muted-foreground">
+                      {formatDate(consultation.appointment?.scheduledDate ?? consultation.createdAt)}
+                    </p>
+                  </div>
+                  {consultation.appointment?.appointmentType ? (
+                    <p className="text-xs capitalize text-muted-foreground">{consultation.appointment.appointmentType.replace(/_/g, ' ')}</p>
+                  ) : null}
+                  {consultation.interimNotes ? (
+                    <div className="mt-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Interim notes</p>
+                      <p className="whitespace-pre-line break-words text-sm text-slate-700">{consultation.interimNotes}</p>
+                    </div>
+                  ) : null}
+                  <div className="mt-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Final notes</p>
+                    <p className="whitespace-pre-line break-words text-sm text-slate-700">
+                      {consultation.finalNotes || consultation.notes || 'Not recorded yet.'}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
     </div>
   );
 }
