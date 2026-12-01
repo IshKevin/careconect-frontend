@@ -72,7 +72,7 @@ export default function AuditLogsPage() {
           limit: '10',
         }).toString();
 
-        const response = await api.get<ApiResponse | ApiResponse['data']>(`/reports/admin/activity/logs?${queryParams}`);
+        const response = await api.get<ApiResponse | ApiResponse['data']>(`/admin/audit-logs?${queryParams}`);
         const body = response.data && 'data' in response.data ? response.data.data : (response.data as ApiResponse['data'] | undefined);
         const fetchedLogs = Array.isArray(body?.logs) ? body.logs : [];
         const pg = body?.pagination ?? { page: Number(filters.page || '1'), limit: 10, count: fetchedLogs.length };

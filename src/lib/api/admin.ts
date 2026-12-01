@@ -46,7 +46,10 @@ export const updateAdminSettings = async (data: AdminSettings) => {
 };
 
 export const getAuditLogs = async (query: { page?: number; limit?: number; startDate?: string; endDate?: string }) => {
-    return (await api.get<{ logs: AuditLog[]; total: number }>('/admin/audit-logs', { params: query })).data;
+    return (await api.get<{
+        logs: AuditLog[];
+        pagination: { page: number; limit: number; count: number };
+    }>('/admin/audit-logs', { params: query })).data;
 };
 
 export const generateReport = async (data: GenerateReportRequest) => {

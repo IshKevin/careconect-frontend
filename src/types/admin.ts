@@ -27,12 +27,12 @@ export interface AdminMetrics {
 }
 
 export interface AuditLog {
-    logId: string;
-    userId: string;
+    id: string;
+    userId?: string;
     action: string;
-    details: string;
+    details: Record<string, unknown>;
     timestamp: string;
-    ipAddress: string;
+    ipAddress: string | null;
 }
 
 export interface GenerateReportRequest {
