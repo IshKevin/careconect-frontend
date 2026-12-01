@@ -73,6 +73,12 @@ export const updateFacility = async (facilityId: string, body: Partial<FacilityC
 export const getFacilitySettlement = async (facilityId: string) =>
     (await api.get<{ success: boolean; data: FacilitySettlement }>(`/admin/facilities/${facilityId}/settlement`)).data.data;
 
+export const assignDoctorToFacility = async (doctorId: string, facilityId: string | null) =>
+    (await api.put<{ success: boolean; data: { doctorId: string; facilityId: string | null } }>(
+        `/admin/doctors/${doctorId}/facility`,
+        { facilityId },
+    )).data.data;
+
 export const getRefunds = async (status?: RefundStatus) =>
     (await api.get<{ success: boolean; data: Refund[] }>('/admin/refunds', { params: status ? { status } : undefined })).data.data;
 

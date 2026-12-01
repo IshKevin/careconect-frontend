@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuthHooks } from '@/hooks/useAuth';
 import api from '@/lib/api/api';
+import { assignDoctorToFacility } from '@/lib/api/admin';
+import { useFacilities } from '@/hooks/useDashboards';
 import { ChevronLeft, ChevronRight, Download, Pencil, Search, Stethoscope, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
@@ -37,6 +39,7 @@ const SPECIALTIES = [
 
 interface Doctor {
   doctorId: string;
+  facilityId: string | null;
   email: string;
   phoneNumber: string;
   firstName: string;
@@ -89,6 +92,7 @@ interface Pagination {
 
 export default function DoctorsPage() {
   const { user } = useAuthHooks();
+  const { data: facilities = [], isLoading: facilitiesLoading, error: facilitiesError } = useFacilities();
 
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
@@ -190,6 +194,29 @@ export default function DoctorsPage() {
       setPagination(fetchedPagination);
     } catch {
       /* silent */
+    }
+  };
+
+  const handleFacilityChange = async (doctorId: string, facilityId: string | null) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const updated = await assignDoctorToFacility(doctorId, facilityId);
+      setDoctors((current) =>
+        current.map((doctor) =>
+          doctor.doctorId === updated.doctorId ? { ...doctor, facilityId: updated.facilityId } : doctor
+        )
+      );
+    } catch (err: unknown) {
+      let msg = 'Failed to update doctor institution';
+      if (typeof err === 'string') msg = err;
+      else if (err && typeof err === 'object' && 'response' in err) {
+        const axiosErr = err as { response: { data?: { message?: string } } };
+        if (axiosErr.response.data?.message) msg = axiosErr.response.data.message;
+      } else if (err instanceof Error) msg = err.message;
+      setError(msg);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -407,6 +434,7 @@ export default function DoctorsPage() {
       />
 
       {error && <Notice tone="error">{error}</Notice>}
+      {facilitiesError && <Notice tone="error">Institutions could not be loaded. Doctor assignments are unavailable.</Notice>}
 
       {/* Create Doctor */}
       <Section title="Create new doctor" description="Creates the user account and the doctor profile together.">
@@ -536,6 +564,7 @@ export default function DoctorsPage() {
                   <th>Specialty</th>
                   <th>Contact</th>
                   <th>License</th>
+                  <th>Institution</th>
                   <th className="text-right">Fee</th>
                   <th>Status</th>
                   <th>Created</th>
@@ -565,6 +594,27 @@ export default function DoctorsPage() {
                       <div className="text-xs text-muted-foreground">{getDoctorPhone(d)}</div>
                     </td>
                     <td className="whitespace-nowrap text-slate-700">#{d.medicalLicenseNumber}</td>
+                    <td className="min-w-52">
+                      <select
+                        aria-label={`Institution for ${getDoctorName(d)}`}
+                        value={d.facilityId ?? ''}
+                        disabled={loading || facilitiesLoading || Boolean(facilitiesError)}
+                        onChange={(e) => handleFacilityChange(d.doctorId, e.target.value || null)}
+                        className={`${NATIVE_SELECT} h-9 min-w-48`}
+                      >
+                        <option value="">Unassigned</option>
+                        {facilities.map((facility) => (
+                          <option
+                            key={facility.facilityId}
+                            value={facility.facilityId}
+                            disabled={facility.verificationStatus !== 'verified' && facility.facilityId !== d.facilityId}
+                          >
+                            {facility.name}
+                            {facility.verificationStatus !== 'verified' ? ` (${facility.verificationStatus})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
                     <td className="whitespace-nowrap text-right tabular-nums text-slate-700">{formatRwf(d.consultationFee)}</td>
                     <td className="whitespace-nowrap"><StatusBadge value={d.isActive ? 'active' : 'inactive'} /></td>
                     <td className="whitespace-nowrap text-slate-600">{new Date(d.createdAt).toLocaleDateString()}</td>
