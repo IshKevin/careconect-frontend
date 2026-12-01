@@ -24,9 +24,9 @@ interface Profile {
   profile: {
     firstName: string;
     lastName: string;
-    dateOfBirth?: string;
-    gender?: string;
-    address?: string;
+    dateOfBirth?: string | null;
+    gender?: string | null;
+    address?: string | null;
     specialty?: string;
     bio?: string;
     consultationFee?: number;
@@ -140,6 +140,9 @@ export default function ProfilePage() {
         firstName: updateData.profile.firstName,
         lastName: updateData.profile.lastName,
         phoneNumber: updateData.phoneNumber,
+        dateOfBirth: updateData.profile.dateOfBirth || null,
+        gender: updateData.profile.gender || null,
+        address: updateData.profile.address?.trim() || null,
       });
       let updatedProfile: Profile | null = null;
 
@@ -160,6 +163,9 @@ export default function ProfilePage() {
             ...current.profile,
             firstName: savedProfile.profile?.firstName ?? current.profile.firstName,
             lastName: savedProfile.profile?.lastName ?? current.profile.lastName,
+            dateOfBirth: savedProfile.profile?.dateOfBirth?.slice(0, 10) ?? '',
+            gender: savedProfile.profile?.gender ?? '',
+            address: savedProfile.profile?.address ?? '',
           },
           phoneNumber: savedProfile.phoneNumber ?? current.phoneNumber,
         }));

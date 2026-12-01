@@ -16,7 +16,7 @@ interface User {
   userId: string;
   email: string;
   phoneNumber: string;
-  userType: 'patient' | 'admin' | 'doctor';
+  userType: 'patient' | 'admin' | 'doctor' | 'super_admin' | 'sponsor';
   accountStatus: 'active' | 'inactive' | 'pending';
   emailVerified: boolean | null;
   phoneVerified: boolean | null;
@@ -25,6 +25,30 @@ interface User {
   lastLogin: string | null;
   profile: { firstName: string; lastName: string; };
 }
+
+const userRoles = ['patient', 'doctor', 'admin', 'super_admin', 'sponsor'] as const;
+const doctorSpecialties = [
+  'general_medicine',
+  'cardiology',
+  'dermatology',
+  'endocrinology',
+  'gastroenterology',
+  'neurology',
+  'oncology',
+  'orthopedics',
+  'pediatrics',
+  'psychiatry',
+  'radiology',
+  'surgery',
+  'gynecology',
+  'ophthalmology',
+  'ent',
+  'urology',
+  'emergency_medicine',
+  'family_medicine',
+  'internal_medicine',
+  'other',
+] as const;
 
 interface ApiResponse {
   users: User[];
@@ -55,6 +79,9 @@ export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState<'all' | User['userType']>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | User['accountStatus']>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name' | 'type'>('newest');
+  const [doctorRoleTarget, setDoctorRoleTarget] = useState<User | null>(null);
+  const [doctorLicenseNumber, setDoctorLicenseNumber] = useState('');
+  const [doctorSpecialty, setDoctorSpecialty] = useState<(typeof doctorSpecialties)[number]>('general_medicine');
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -156,6 +183,54 @@ export default function UsersPage() {
     }
   };
 
+  const saveUserRole = async (
+    target: User,
+    userType: User['userType'],
+    doctorDetails?: { medicalLicenseNumber: string; specialty: string }
+  ) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await api.patch(`/users/${target.userId}/role`, { userType, ...doctorDetails });
+      setUsers((current) => current.map((entry) =>
+        entry.userId === target.userId ? { ...entry, userType } : entry
+      ));
+      setDoctorRoleTarget(null);
+    } catch (err: unknown) {
+      console.error('Update user role error:', err);
+      let errorMessage = 'Failed to update user role';
+      if (typeof err === 'string') errorMessage = err;
+      else if (err && typeof err === 'object' && 'response' in err) {
+        const axiosErr = err as { response: { data?: { message?: string } } };
+        if (axiosErr.response.data?.message) errorMessage = axiosErr.response.data.message;
+      } else if (err instanceof Error) errorMessage = err.message;
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRoleChange = (target: User, value: string) => {
+    if (!userRoles.some((role) => role === value) || target.userType === value) return;
+    const userType = value as User['userType'];
+    if (userType === 'doctor') {
+      setDoctorLicenseNumber('');
+      setDoctorSpecialty('general_medicine');
+      setDoctorRoleTarget(target);
+      return;
+    }
+    void saveUserRole(target, userType);
+  };
+
+  const handleDoctorRoleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!doctorRoleTarget) return;
+    void saveUserRole(doctorRoleTarget, 'doctor', {
+      medicalLicenseNumber: doctorLicenseNumber.trim(),
+      specialty: doctorSpecialty,
+    });
+  };
+
   const handleInputChange = (name: keyof NewUser, value: string) => {
     setNewUser({ ...newUser, [name]: value });
   };
@@ -214,6 +289,9 @@ export default function UsersPage() {
 
   const resetFilters = () => { setQuery(''); setRoleFilter('all'); setStatusFilter('all'); };
   const hasFilters = roleFilter !== 'all' || statusFilter !== 'all' || !!query;
+  const assignableRoles: readonly User['userType'][] = user.userType === 'super_admin'
+    ? userRoles
+    : ['patient', 'doctor', 'sponsor'];
 
   const VerifiedPill = ({ ok, label }: { ok: boolean | null; label: string }) => (
     <span
@@ -230,7 +308,7 @@ export default function UsersPage() {
         title="Users"
         description={
           <>
-            Create accounts and review every user on the platform.
+            Create accounts, change user roles, and review every user on the platform.
             {pagination?.total ? <> Total records: {pagination.total}.</> : null}
           </>
         }
@@ -387,7 +465,31 @@ export default function UsersPage() {
                     </td>
                     <td className="whitespace-nowrap text-slate-700">{u.email}</td>
                     <td className="whitespace-nowrap text-slate-700">{u.phoneNumber}</td>
-                    <td className="capitalize text-slate-700">{u.userType}</td>
+                    <td>
+                      <Select
+                        value={u.userType}
+                        onValueChange={(value) => handleRoleChange(u, value)}
+                        disabled={
+                          loading ||
+                          u.userId === user.userId ||
+                          (user.userType !== 'super_admin' && ['admin', 'super_admin'].includes(u.userType))
+                        }
+                      >
+                        <SelectTrigger className="w-36 capitalize" aria-label={`Role for ${u.email}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {!assignableRoles.includes(u.userType) && (
+                            <SelectItem value={u.userType} disabled>{u.userType.replace('_', ' ')}</SelectItem>
+                          )}
+                          {assignableRoles.map((role) => (
+                            <SelectItem key={role} value={role} className="capitalize">
+                              {role.replace('_', ' ')}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </td>
                     <td><StatusBadge value={u.accountStatus} /></td>
                     <td className="whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
@@ -433,6 +535,69 @@ export default function UsersPage() {
           </Empty>
         )}
       </Section>
+
+      {doctorRoleTarget && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4">
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="doctor-role-title"
+            onSubmit={handleDoctorRoleSubmit}
+            className="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl"
+          >
+            <div>
+              <h2 id="doctor-role-title" className="text-lg font-semibold text-slate-900">
+                Doctor details
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                A license number and specialty are required to create this doctor profile.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="doctor-role-license">Medical license number</Label>
+              <Input
+                id="doctor-role-license"
+                value={doctorLicenseNumber}
+                onChange={(event) => setDoctorLicenseNumber(event.target.value)}
+                maxLength={50}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="doctor-role-specialty">Specialty</Label>
+              <Select value={doctorSpecialty} onValueChange={(value) => {
+                if (doctorSpecialties.some((specialty) => specialty === value)) {
+                  setDoctorSpecialty(value as (typeof doctorSpecialties)[number]);
+                }
+              }}>
+                <SelectTrigger id="doctor-role-specialty" className="w-full capitalize">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {doctorSpecialties.map((specialty) => (
+                    <SelectItem key={specialty} value={specialty} className="capitalize">
+                      {specialty.replaceAll('_', ' ')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loading}
+                onClick={() => setDoctorRoleTarget(null)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={loading || !doctorLicenseNumber.trim()}>
+                {loading ? 'Updating…' : 'Assign doctor role'}
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
