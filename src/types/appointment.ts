@@ -40,8 +40,14 @@ export interface CancelAppointmentRequest {
 }
 
 export interface UpdateAppointmentStatusRequest {
-    appointmentStatus: 'completed' | 'cancelled' | 'rescheduled';
-    notes?: string;
+    appointmentStatus: 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+}
+
+export interface DoctorBookAppointmentRequest {
+    patientId: string;
+    appointmentType: 'consultation' | 'follow_up' | 'emergency' | 'telemedicine' | 'routine_checkup';
+    scheduledDate: string;
+    scheduledTime: string;
 }
 
 export interface AdminUpdateAppointmentRequest {

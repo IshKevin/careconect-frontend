@@ -6,14 +6,13 @@ export interface Consultation {
     diagnosis?: string;
     prescription?: string;
     notes?: string;
+    finalNotes?: string;
+    interimNotes?: string | null;
     createdAt: string;
 }
 
 export interface CreateConsultationRequest {
-    patientId: string;
-    doctorId: string;
     appointmentId: string;
-    diagnosis?: string;
-    prescription?: string;
-    notes?: string;
+    finalNotes?: string;
+    interimNotes?: string;
 }

@@ -4,6 +4,7 @@ import {
     BookAppointmentRequest,
     RescheduleAppointmentRequest,
     CancelAppointmentRequest,
+    DoctorBookAppointmentRequest,
     UpdateAppointmentStatusRequest,
     AdminUpdateAppointmentRequest
 } from '../../types/appointment';
@@ -30,8 +31,16 @@ export const getDoctorAppointments = async () => {
     return (await api.get<Appointment[]>('/appointments/doctor-appointments')).data;
 };
 
+export const doctorBookAppointment = async (data: DoctorBookAppointmentRequest) => {
+    return (await api.post<Appointment>('/appointments/doctor-book', data)).data;
+};
+
 export const updateAppointmentStatus = async (appointmentId: string, data: UpdateAppointmentStatusRequest) => {
     return (await api.put<Appointment>(`/appointments/${appointmentId}/status`, data)).data;
+};
+
+export const rescheduleDoctorAppointment = async (appointmentId: string, data: RescheduleAppointmentRequest) => {
+    return (await api.put<Appointment>(`/appointments/${appointmentId}/doctor-reschedule`, data)).data;
 };
 
 // Public Endpoints
