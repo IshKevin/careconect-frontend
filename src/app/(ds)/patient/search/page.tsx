@@ -12,10 +12,16 @@ import { Empty, Notice, PageHeader } from '@/components/dashboard/common';
 interface Doctor {
   doctorId: string;
   specialty: string;
-  profile: {
-    firstName: string;
-    lastName: string;
+  user: {
+    profile?: {
+      firstName: string;
+      lastName: string;
+    };
   };
+}
+
+interface ApiResponse<T> {
+  data: T;
 }
 
 export default function SearchDoctorsPage() {
@@ -31,8 +37,10 @@ export default function SearchDoctorsPage() {
       setLoading(true);
       setError(null);
       try {
-        const response = await api.get('/search/doctors');
-        setDoctors(Array.isArray(response.data?.data) ? response.data.data : []);
+        const response = await api.get<ApiResponse<Doctor[]>>('/doctors/public/search', {
+          params: { limit: 100 },
+        });
+        setDoctors(Array.isArray(response.data.data) ? response.data.data : []);
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : 'Failed to fetch doctors';
         setError(message);
@@ -50,7 +58,7 @@ export default function SearchDoctorsPage() {
 
   const filteredDoctors = useMemo(() => {
     return doctors.filter(d => {
-      const name = `${d.profile?.firstName} ${d.profile?.lastName}`.toLowerCase();
+      const name = `${d.user.profile?.firstName} ${d.user.profile?.lastName}`.toLowerCase();
       const matchSearch = name.includes(searchQuery.toLowerCase()) || d.specialty.toLowerCase().includes(searchQuery.toLowerCase());
       const matchSpecialty = selectedSpecialty === 'All' || d.specialty === selectedSpecialty;
       return matchSearch && matchSpecialty;
@@ -127,10 +135,10 @@ export default function SearchDoctorsPage() {
               >
                 <div className="flex items-center gap-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-base font-semibold text-brand-700">
-                    {doctor.profile?.firstName?.[0]}{doctor.profile?.lastName?.[0]}
+                    {doctor.user.profile?.firstName?.[0]}{doctor.user.profile?.lastName?.[0]}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="truncate font-semibold text-slate-900">Dr. {doctor.profile?.firstName} {doctor.profile?.lastName}</h3>
+                    <h3 className="truncate font-semibold text-slate-900">Dr. {doctor.user.profile?.firstName} {doctor.user.profile?.lastName}</h3>
                     <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
                       <Stethoscope className="size-3.5 shrink-0" />
                       <span className="truncate">{doctor.specialty}</span>

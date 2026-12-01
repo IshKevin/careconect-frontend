@@ -35,11 +35,9 @@ interface Appointment {
   doctor?: { firstName: string; lastName: string; specialty: string };
 }
 
-interface AvailabilitySlot { time: string; available: boolean; }
-
 interface NewAppointment {
   doctorId: string;
-  appointmentType: string;
+  appointmentType: 'consultation' | 'follow_up';
   scheduledDate: string;
   scheduledTime: string;
   reason: string;
@@ -63,7 +61,7 @@ export default function PatientAppointmentsPage() {
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [availabilitySlots, setAvailabilitySlots] = useState<AvailabilitySlot[]>([]);
+  const [availabilitySlots, setAvailabilitySlots] = useState<string[]>([]);
   const [appointmentsPagination, setAppointmentsPagination] = useState<ApiResponse<Appointment[]>['pagination'] | null>(null);
   const [doctorsPagination, setDoctorsPagination] = useState<ApiResponse<Doctor[]>['pagination'] | null>(null);
 
@@ -155,7 +153,7 @@ export default function PatientAppointmentsPage() {
     if (!doctorId || !date) { setAvailabilitySlots([]); return; }
     setLoadingState(p => ({ ...p, fetchingAvailability: true }));
     try {
-      const res = await api.get<ApiResponse<AvailabilitySlot[]>>(`/appointments/availability/${doctorId}/${date}`);
+      const res = await api.get<ApiResponse<string[]>>(`/appointments/availability/${doctorId}/${date}`);
       setAvailabilitySlots(Array.isArray(res.data.data) ? res.data.data : []);
     } catch {
       setAvailabilitySlots([]); // keep form usable without raising error banner
@@ -196,8 +194,9 @@ export default function PatientAppointmentsPage() {
     if (!isValidFutureDateTime(newAppointment.scheduledDate, newAppointment.scheduledTime)) {
       setError('Cannot schedule appointments in the past'); return;
     }
-    const slot = availabilitySlots.find(s => s.time === formatTimeForAPI(newAppointment.scheduledTime));
-    if (slot && !slot.available) { setError('Selected time slot is not available'); return; }
+    if (availabilitySlots.length > 0 && !availabilitySlots.includes(formatTimeForAPI(newAppointment.scheduledTime))) {
+      setError('Selected time slot is not available'); return;
+    }
 
     setLoadingState(p => ({ ...p, booking: true })); setError(null);
     try {
@@ -529,7 +528,7 @@ export default function PatientAppointmentsPage() {
                 required
               >
                 <option value="consultation">Consultation</option>
-                <option value="follow-up">Follow-up</option>
+                <option value="follow_up">Follow-up</option>
               </select>
             </label>
 
@@ -572,24 +571,21 @@ export default function PatientAppointmentsPage() {
               <div className="md:col-span-2">
                 <span className={cn(labelClass, 'mb-2 block')}>Available time slots</span>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
-                  {availabilitySlots.map(slot => {
-                    const selected = newAppointment.scheduledTime === formatTimeForDisplay(slot.time);
+                  {availabilitySlots.map(time => {
+                    const selected = newAppointment.scheduledTime === formatTimeForDisplay(time);
                     return (
                       <button
-                        key={slot.time}
+                        key={time}
                         type="button"
-                        onClick={() => slot.available && handleTimeSlotSelect(slot.time)}
-                        disabled={!slot.available}
+                        onClick={() => handleTimeSlotSelect(time)}
                         className={cn(
                           'h-9 rounded-lg border text-sm font-medium tabular-nums transition',
-                          slot.available
-                            ? selected
-                              ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                              : 'border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100'
-                            : 'cursor-not-allowed border-border bg-slate-50 text-slate-400 line-through',
+                          selected
+                            ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                            : 'border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100',
                         )}
                       >
-                        {formatTimeForDisplay(slot.time)}
+                        {formatTimeForDisplay(time)}
                       </button>
                     );
                   })}
