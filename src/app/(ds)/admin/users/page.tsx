@@ -58,7 +58,7 @@ interface ApiResponse {
 }
 
 interface NewUser {
-  email: string; phoneNumber: string; userType: 'patient' | 'admin' | 'doctor';
+  email: string; phoneNumber: string; userType: 'patient' | 'admin';
   firstName: string; lastName: string; password: string;
 }
 
@@ -327,7 +327,7 @@ export default function UsersPage() {
       {error && <Notice tone="error">{error}</Notice>}
 
       {/* Create User */}
-      <Section title="Create new user" description="The account is created immediately with the password you set.">
+      <Section title="Create new user" description="Doctor accounts must be created from Doctor Management so license details are captured.">
         <form onSubmit={handleCreateUser} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="nu-first" className="text-slate-700">First name</Label>
@@ -353,8 +353,7 @@ export default function UsersPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="patient">Patient</SelectItem>
-                <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="doctor">Doctor</SelectItem>
+                {user.userType === 'super_admin' && <SelectItem value="admin">Admin</SelectItem>}
               </SelectContent>
             </Select>
           </div>
