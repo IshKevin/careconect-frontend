@@ -12,6 +12,28 @@ const LABEL = 'block text-sm font-medium text-slate-700';
 // Native select styled like the ui Input (the change handler below reads e.target.name, so a native element is kept).
 const NATIVE_SELECT =
   'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:opacity-50';
+const SPECIALTIES = [
+  'general_medicine',
+  'cardiology',
+  'dermatology',
+  'endocrinology',
+  'gastroenterology',
+  'neurology',
+  'oncology',
+  'orthopedics',
+  'pediatrics',
+  'psychiatry',
+  'radiology',
+  'surgery',
+  'gynecology',
+  'ophthalmology',
+  'ent',
+  'urology',
+  'emergency_medicine',
+  'family_medicine',
+  'internal_medicine',
+  'other',
+] as const;
 
 interface Doctor {
   doctorId: string;
@@ -193,8 +215,13 @@ export default function DoctorsPage() {
       let msg = 'Failed to create doctor';
       if (typeof err === 'string') msg = err;
       else if (err && typeof err === 'object' && 'response' in err) {
-        const axiosErr = err as { response: { data?: { message?: string } } };
-        if (axiosErr.response.data?.message) msg = axiosErr.response.data.message;
+        const axiosErr = err as { response?: { data?: { message?: string; errors?: Array<{ message?: string }> } } };
+        const responseData = axiosErr.response?.data;
+        if (responseData?.message) msg = responseData.message;
+        else {
+          const validationMessage = responseData?.errors?.[0]?.message;
+          if (validationMessage) msg = validationMessage;
+        }
       } else if (err instanceof Error) msg = err.message;
       setError(msg);
     } finally {
@@ -357,10 +384,9 @@ export default function DoctorsPage() {
     { label: 'First name', name: 'firstName', type: 'text' },
     { label: 'Last name', name: 'lastName', type: 'text' },
     { label: 'Email', name: 'email', type: 'email' },
-    { label: 'Phone number', name: 'phoneNumber', type: 'text' },
+    { label: 'Phone number', name: 'phoneNumber', type: 'tel' },
     { label: 'Password', name: 'password', type: 'password' },
     { label: 'Medical license number', name: 'medicalLicenseNumber', type: 'text' },
-    { label: 'Specialty', name: 'specialty', type: 'text' },
   ];
 
   return (
@@ -394,10 +420,33 @@ export default function DoctorsPage() {
                 name={f.name}
                 value={newDoctor[f.name as keyof typeof newDoctor] as string}
                 onChange={(e) => handleInputChange(e, setNewDoctor, newDoctor)}
+                placeholder={f.name === 'phoneNumber' ? '+250780123456' : undefined}
+                pattern={f.name === 'phoneNumber' ? '\\+250[0-9]{9}' : undefined}
+                title={f.name === 'phoneNumber' ? 'Enter a phone number in the format +250XXXXXXXXX' : undefined}
+                maxLength={f.name === 'phoneNumber' ? 13 : f.name === 'medicalLicenseNumber' ? 50 : undefined}
+                minLength={f.name === 'password' ? 8 : undefined}
                 required
               />
             </div>
           ))}
+          <div className="space-y-1.5">
+            <label htmlFor="nd-specialty" className={LABEL}>Specialty</label>
+            <select
+              id="nd-specialty"
+              name="specialty"
+              value={newDoctor.specialty}
+              onChange={(e) => handleInputChange(e, setNewDoctor, newDoctor)}
+              className={NATIVE_SELECT}
+              required
+            >
+              <option value="" disabled>Select a specialty</option>
+              {SPECIALTIES.map((specialty) => (
+                <option key={specialty} value={specialty}>
+                  {specialty.replace(/_/g, ' ')}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="space-y-1.5">
             <label htmlFor="nd-fee" className={LABEL}>Consultation fee (RWF)</label>
             <Input

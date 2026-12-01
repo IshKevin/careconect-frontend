@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatusBadge } from "@/components/dashboard/common";
 
-import { Users, Search, RefreshCcw, Download, Check, X } from "lucide-react";
+import { Users, Search, RefreshCcw, Download, Check, X, Trash2 } from "lucide-react";
 
 interface User {
   userId: string;
@@ -105,6 +105,55 @@ export default function UsersPage() {
       } else if (err instanceof Error) errorMessage = err.message;
       setError(errorMessage);
     } finally { setLoading(false); }
+  };
+
+  const handleUserStatusChange = async (target: User, status: 'active' | 'inactive') => {
+    setLoading(true);
+    setError(null);
+    try {
+      await api.patch(`/admin/users/${target.userId}/status`, { status });
+      const response = await api.get('/admin/users');
+      if (response.data?.users) {
+        setUsers(response.data.users);
+        setPagination(response.data.pagination);
+      }
+    } catch (err: unknown) {
+      console.error('Update user status error:', err);
+      let errorMessage = 'Failed to update user status';
+      if (typeof err === 'string') errorMessage = err;
+      else if (err && typeof err === 'object' && 'response' in err) {
+        const axiosErr = err as { response: { data?: { message?: string } } };
+        if (axiosErr.response.data?.message) errorMessage = axiosErr.response.data.message;
+      } else if (err instanceof Error) errorMessage = err.message;
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteUser = async (target: User) => {
+    if (!window.confirm(`Delete the account for ${target.email}? This cannot be undone.`)) return;
+    setLoading(true);
+    setError(null);
+    try {
+      await api.delete(`/admin/users/${target.userId}`);
+      const response = await api.get('/admin/users');
+      if (response.data?.users) {
+        setUsers(response.data.users);
+        setPagination(response.data.pagination);
+      }
+    } catch (err: unknown) {
+      console.error('Delete user error:', err);
+      let errorMessage = 'Failed to delete user';
+      if (typeof err === 'string') errorMessage = err;
+      else if (err && typeof err === 'object' && 'response' in err) {
+        const axiosErr = err as { response: { data?: { message?: string } } };
+        if (axiosErr.response.data?.message) errorMessage = axiosErr.response.data.message;
+      } else if (err instanceof Error) errorMessage = err.message;
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleInputChange = (name: keyof NewUser, value: string) => {
@@ -317,6 +366,7 @@ export default function UsersPage() {
                   <th>Verified</th>
                   <th>Created</th>
                   <th>Last login</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -347,6 +397,29 @@ export default function UsersPage() {
                     </td>
                     <td className="whitespace-nowrap text-slate-600">{new Date(u.createdAt).toLocaleDateString()}</td>
                     <td className="whitespace-nowrap text-slate-600">{u.lastLogin ? new Date(u.lastLogin).toLocaleString() : 'Never'}</td>
+                    <td className="whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={loading}
+                          onClick={() => handleUserStatusChange(u, u.accountStatus === 'active' ? 'inactive' : 'active')}
+                        >
+                          {u.accountStatus === 'active' ? 'Disable' : 'Enable'}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={loading}
+                          aria-label={`Delete ${u.email}`}
+                          onClick={() => handleDeleteUser(u)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
