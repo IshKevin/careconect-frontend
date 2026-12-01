@@ -89,10 +89,7 @@ export default function UsersPage() {
     e.preventDefault();
     setLoading(true); setError(null);
     try {
-      await api.post('/admin/users', {
-        ...newUser,
-        profile: { firstName: newUser.firstName, lastName: newUser.lastName },
-      });
+      await api.post('/users/', newUser);
       const response = await api.get('/admin/users');
       if (response.data && response.data.users) {
         setUsers(response.data.users); setPagination(response.data.pagination);
