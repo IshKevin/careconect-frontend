@@ -111,6 +111,7 @@ export function useAuthHooks() {
     loading,
     error,
     isAuthenticated,
+    setUser,
     getCurrentUserId,
     getCurrentDoctorId,
     getCurrentPatientId

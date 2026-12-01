@@ -41,7 +41,7 @@ interface UpdateProfile {
 }
 
 export default function ProfilePage() {
-  const { user } = useAuthHooks();
+  const { user, setUser } = useAuthHooks();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -121,7 +121,11 @@ export default function ProfilePage() {
     setError(null);
     setSuccess(null);
     try {
-      const response = await api.put('/users/profile', updateData);
+      const response = await api.put('/users/profile', {
+        firstName: updateData.profile.firstName,
+        lastName: updateData.profile.lastName,
+        phoneNumber: updateData.phoneNumber,
+      });
       let updatedProfile: Profile | null = null;
 
       if (response.data) {
@@ -133,7 +137,29 @@ export default function ProfilePage() {
       }
 
       if (updatedProfile) {
-        setProfile(updatedProfile);
+        const savedProfile = updatedProfile;
+        setProfile(savedProfile);
+        setUpdateData((current) => ({
+          ...current,
+          profile: {
+            ...current.profile,
+            firstName: savedProfile.profile?.firstName ?? current.profile.firstName,
+            lastName: savedProfile.profile?.lastName ?? current.profile.lastName,
+          },
+          phoneNumber: savedProfile.phoneNumber ?? current.phoneNumber,
+        }));
+        if (user) {
+          setUser({
+            ...user,
+            email: savedProfile.email,
+            phoneNumber: savedProfile.phoneNumber,
+            profile: {
+              ...user.profile,
+              firstName: savedProfile.profile?.firstName ?? user.profile.firstName,
+              lastName: savedProfile.profile?.lastName ?? user.profile.lastName,
+            },
+          });
+        }
         setSuccess('Profile updated successfully!');
         setIsEditing(false);
         setTimeout(() => setSuccess(null), 3000);
