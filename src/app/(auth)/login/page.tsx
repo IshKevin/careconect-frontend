@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { AuthForm } from '@/components/Auth/AuthForm';
 import { AuthShell } from '@/components/Auth/AuthShell';
-import { DemoAccounts } from '@/components/Auth/DemoAccounts';
 
 export default function LoginPage() {
   return (
@@ -15,7 +14,6 @@ export default function LoginPage() {
           </Link>
         </>
       }
-      footer={<DemoAccounts />}
     >
       <AuthForm type="login" />
       <div className="mt-4 text-right">

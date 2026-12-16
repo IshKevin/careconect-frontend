@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useAuthHooks } from '@/hooks/useAuth';
 import api from '@/lib/api/api';
 import { Search, Users } from 'lucide-react';
@@ -104,6 +105,9 @@ export default function SearchPatientsPage() {
                   </p>
                   <p className="truncate text-xs text-muted-foreground">{patient.email}</p>
                 </div>
+                <Button size="sm" variant="outline" asChild>
+                  <Link href={`/doctor/patients/${patient.userId}`}>Record</Link>
+                </Button>
               </div>
             ))}
           </div>

@@ -77,6 +77,7 @@ export default function PatientsPage() {
                 <th>Phone</th>
                 <th className="text-right">Visits</th>
                 <th>Last visit</th>
+                <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
@@ -98,6 +99,11 @@ export default function PatientsPage() {
                   <td className="whitespace-nowrap">{patient.phoneNumber || 'N/A'}</td>
                   <td className="text-right tabular-nums">{patient.appointmentCount ?? '—'}</td>
                   <td className="whitespace-nowrap">{formatDate(patient.lastVisit)}</td>
+                  <td className="text-right">
+                    <Button size="sm" variant="outline" asChild>
+                      <Link href={`/doctor/patients/${patient.userId}`}>Medical record</Link>
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>

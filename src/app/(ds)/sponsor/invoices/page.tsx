@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { CheckCircle2, CreditCard, Download, Link2, Receipt, Wallet } from 'lucide-react';
 import api from '@/lib/api/api';
@@ -11,9 +11,9 @@ import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatCard, Statu
 import { useSponsorDashboard } from '@/hooks/useDashboards';
 import { apiErrorMessage, downloadInvoicePdf, useInitiatePayment } from '@/hooks/usePayments';
 import { cn } from '@/lib/utils';
+import { DemoPaymentDialog } from '@/components/payments/DemoPaymentDialog';
 
-// Invoices of every patient the sponsor has an active link to. Paying goes through Pesapal; afterwards
-// Pesapal returns the sponsor to /sponsor/invoices/return. Paying never gives access to medical records.
+const DEMO_PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_DEMO_PAYMENTS_ENABLED === 'true';
 
 type InvoiceRow = {
   invoiceId: string;
@@ -28,9 +28,11 @@ type InvoiceRow = {
 
 export default function SponsorInvoicesPage() {
   const dashboard = useSponsorDashboard();
+  const queryClient = useQueryClient();
   const patients = dashboard.data?.linkedPatients ?? [];
   const [filter, setFilter] = useState<'pending' | 'all'>('pending');
   const [payingId, setPayingId] = useState<string | null>(null);
+  const [demoInvoice, setDemoInvoice] = useState<InvoiceRow | null>(null);
   const pay = useInitiatePayment();
 
   const invoiceQueries = useQueries({
@@ -156,9 +158,16 @@ export default function SponsorInvoicesPage() {
                         <Download /> PDF
                       </Button>
                       {inv.invoiceStatus === 'pending' ? (
-                        <Button size="sm" onClick={() => onPay(inv)} disabled={pay.isPending}>
-                          <CreditCard /> {payingId === inv.invoiceId ? 'Opening…' : 'Pay now'}
-                        </Button>
+                        <>
+                          <Button size="sm" onClick={() => onPay(inv)} disabled={pay.isPending}>
+                            <CreditCard /> {payingId === inv.invoiceId ? 'Opening…' : 'Pay now'}
+                          </Button>
+                          {DEMO_PAYMENTS_ENABLED ? (
+                            <Button size="sm" variant="outline" onClick={() => setDemoInvoice(inv)}>
+                              Demo payment
+                            </Button>
+                          ) : null}
+                        </>
                       ) : null}
                     </div>
                   </td>
@@ -168,6 +177,14 @@ export default function SponsorInvoicesPage() {
           </DataTable>
         )}
       </Section>
+      <DemoPaymentDialog
+        invoice={demoInvoice}
+        open={Boolean(demoInvoice)}
+        onOpenChange={(open) => { if (!open) setDemoInvoice(null); }}
+        onSuccess={() => {
+          void queryClient.invalidateQueries({ queryKey: ['sponsor', 'invoices'] });
+        }}
+      />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ClipboardList, FileText, NotebookPen } from 'lucide-react';
@@ -48,8 +49,10 @@ const nameOf = (patient?: { email?: string; profile?: PersonName }) =>
 
 const noteDraftKey = (appointmentId: string, field: 'finalNotes' | 'interimNotes') => `${appointmentId}:${field}`;
 
-export default function ConsultationsPage() {
+function ConsultationsContent() {
   const { user } = useAuthHooks();
+  const searchParams = useSearchParams();
+  const patientFilter = searchParams.get('patientId');
   const qc = useQueryClient();
   const createConsultation = useCreateConsultation();
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
@@ -75,8 +78,10 @@ export default function ConsultationsPage() {
   });
 
   const consultations = useMemo(
-    () => [...(consultationsQuery.data ?? [])].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '')),
-    [consultationsQuery.data],
+    () => [...(consultationsQuery.data ?? [])]
+      .filter((consultation) => !patientFilter || consultation.patientId === patientFilter)
+      .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '')),
+    [consultationsQuery.data, patientFilter],
   );
   const consultationByAppointment = useMemo(
     () => new Map<string, ConsultationRow>(
@@ -90,9 +95,10 @@ export default function ConsultationsPage() {
   const noteAppointments = useMemo(
     () =>
       (appointmentsQuery.data ?? []).filter((appointment) =>
-        ['in_progress', 'completed'].includes(appointment.appointmentStatus),
+        ['in_progress', 'completed'].includes(appointment.appointmentStatus) &&
+        (!patientFilter || appointment.patientId === patientFilter),
       ),
-    [appointmentsQuery.data],
+    [appointmentsQuery.data, patientFilter],
   );
 
   const saveNotes = async (
@@ -141,12 +147,19 @@ export default function ConsultationsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Consultations"
-        description="Record interim notes during a visit and final notes after it is completed."
+        title={patientFilter ? 'Patient notes' : 'Consultations'}
+        description={patientFilter ? 'Record or update clinical notes for this patient’s visits.' : 'Record interim notes during a visit and final notes after it is completed.'}
         actions={
-          <Button variant="outline" asChild>
-            <Link href="/doctor/appointments">Appointments</Link>
-          </Button>
+          <>
+            {patientFilter ? (
+              <Button variant="outline" asChild>
+                <Link href={`/doctor/patients/${patientFilter}`}>Patient record</Link>
+              </Button>
+            ) : null}
+            <Button variant="outline" asChild>
+              <Link href="/doctor/appointments">Appointments</Link>
+            </Button>
+          </>
         }
       />
 
@@ -252,5 +265,13 @@ export default function ConsultationsPage() {
         )}
       </Section>
     </div>
+  );
+}
+
+export default function ConsultationsPage() {
+  return (
+    <Suspense fallback={<Loading rows={3} label="Loading consultations…" />}>
+      <ConsultationsContent />
+    </Suspense>
   );
 }

@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuthHooks } from '@/hooks/useAuth';
 import api from '@/lib/api/api';
-import { User } from '@/types/user';
 import { ChevronRight, FilePlus2, Receipt, RefreshCcw, Search, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
@@ -22,8 +21,11 @@ import {
 } from '@/components/dashboard/common';
 import { cn } from '@/lib/utils';
 
-// An invoice is raised against one consultation (POST /invoice/invoices takes consultationId,
-// an optional customAmount that overrides the consultation fee, and optional notes).
+interface PatientOption {
+  userId: string;
+  email: string;
+  profile?: { firstName?: string; lastName?: string };
+}
 
 interface ConsultationOption {
   consultationId: string;
@@ -36,11 +38,12 @@ interface ConsultationOption {
 
 interface InvoiceRow {
   invoiceId: string;
-  consultationId: string;
+  consultationId: string | null;
   invoiceNumber: string | null;
   totalAmount: string;
   invoiceStatus: string;
   invoiceDate: string;
+  notes?: string | null;
   patient?: { email?: string; profile?: { firstName?: string; lastName?: string } };
 }
 
@@ -52,13 +55,14 @@ const selectClass =
 
 export default function DoctorInvoicesPage() {
   const { user } = useAuthHooks();
-  const [patients, setPatients] = useState<User[]>([]);
+  const [patients, setPatients] = useState<PatientOption[]>([]);
   const [loadingPatients, setLoadingPatients] = useState(false);
   const [consultations, setConsultations] = useState<ConsultationOption[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
   const [loadingInvoices, setLoadingInvoices] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [selectedPatient, setSelectedPatient] = useState<User | null>(null);
+  const [selectedPatient, setSelectedPatient] = useState<PatientOption | null>(null);
+  const [invoiceType, setInvoiceType] = useState<'standalone' | 'consultation'>('standalone');
   const [consultationId, setConsultationId] = useState('');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
@@ -74,7 +78,7 @@ export default function DoctorInvoicesPage() {
         const data = response.data?.data;
         setPatients(Array.isArray(data) ? data : []);
       } catch (err: unknown) {
-        console.error('Failed to fetch patients:', err);
+        setErrorMessage(errorText(err, 'Could not load your patients.'));
       } finally {
         setLoadingPatients(false);
       }
@@ -94,6 +98,7 @@ export default function DoctorInvoicesPage() {
       setInvoices(Array.isArray(inv.data?.data) ? inv.data.data : []);
     } catch (err: unknown) {
       console.error('Failed to fetch invoices:', err);
+      setErrorMessage(errorText(err, 'Could not load invoices.'));
     } finally {
       setLoadingInvoices(false);
     }
@@ -113,8 +118,8 @@ export default function DoctorInvoicesPage() {
 
   // Consultations of the selected patient that have not been invoiced yet.
   const billable = useMemo(() => {
-    if (!selectedPatient) return [];
-    const invoiced = new Set(invoices.map((i) => i.consultationId));
+    if (!selectedPatient || invoiceType !== 'consultation') return [];
+    const invoiced = new Set(invoices.map((i) => i.consultationId).filter(Boolean));
     return consultations.filter(
       (c) =>
         c.patientId === selectedPatient.userId &&
@@ -122,18 +127,22 @@ export default function DoctorInvoicesPage() {
         Boolean((c.finalNotes ?? c.notes)?.trim()) &&
         !invoiced.has(c.consultationId),
     );
-  }, [consultations, invoices, selectedPatient]);
+  }, [consultations, invoices, selectedPatient, invoiceType]);
 
-  const selectPatient = (p: User | null) => {
+  const selectPatient = (p: PatientOption | null) => {
     setSelectedPatient(p);
     setConsultationId('');
   };
 
   const handleAddInvoice = async () => {
-    if (!selectedPatient || !consultationId) return;
+    if (!selectedPatient || (invoiceType === 'consultation' && !consultationId)) return;
+    if (invoiceType === 'standalone' && !description.trim()) {
+      setErrorMessage('Add a description so the patient knows what the invoice is for.');
+      return;
+    }
     const custom = amount ? parseFloat(amount) : undefined;
-    if (custom !== undefined && !(custom > 0)) {
-      setErrorMessage('Enter an amount greater than zero, or leave it empty to use your consultation fee.');
+    if (custom !== undefined && (!(custom > 0) || custom > 99_999_999.99)) {
+      setErrorMessage('Enter an amount between 0 and 99,999,999.99 RWF, or leave it empty to use your consultation fee.');
       return;
     }
 
@@ -142,17 +151,23 @@ export default function DoctorInvoicesPage() {
     setSuccessMessage(null);
 
     try {
-      await api.post('/invoice/invoices', {
-        consultationId,
+      const response = await api.post('/invoice/invoices', {
+        ...(invoiceType === 'consultation' ? { consultationId } : { patientId: selectedPatient.userId }),
         ...(custom !== undefined ? { customAmount: custom } : {}),
         ...(description.trim() ? { notes: description.trim() } : {}),
       });
 
-      setSuccessMessage(`Invoice for ${selectedPatient.profile?.firstName} created successfully!`);
+      const created = response.data?.data as InvoiceRow;
+      setInvoices((current) => [created, ...current]);
+      setSuccessMessage(
+        response.data?.notificationSent
+          ? `Invoice ${created.invoiceNumber} was created and emailed to ${fullName({ email: selectedPatient.email, profile: selectedPatient.profile })}.`
+          : `Invoice ${created.invoiceNumber} was created. Email delivery is unavailable; the patient can still pay from their Invoices page.`,
+      );
       setAmount('');
       setDescription('');
       selectPatient(null);
-      fetchBilling();
+      await fetchBilling();
 
       setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err: unknown) {
@@ -163,12 +178,13 @@ export default function DoctorInvoicesPage() {
   };
 
   if (!user) return null;
+  if (user.userType !== 'doctor') return <Notice tone="warning">Please log in as a doctor to issue invoices.</Notice>;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Invoices"
-        description="Bill a patient for a completed consultation and follow up on payment."
+        description="Create an invoice for a patient in your care, before or after a consultation, and notify them by email."
         actions={
           <Button variant="outline" onClick={fetchBilling} disabled={loadingInvoices}>
             <RefreshCcw className={cn(loadingInvoices && 'animate-spin')} /> Refresh
@@ -181,7 +197,7 @@ export default function DoctorInvoicesPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Patient selection */}
-        <Section title="1. Select patient" description="Patients who have booked with you." flush>
+        <Section title="1. Select patient" description="Choose a patient in your care." flush>
           <div className="border-b border-border p-4">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -246,26 +262,49 @@ export default function DoctorInvoicesPage() {
                 <Button variant="ghost" size="sm" onClick={() => selectPatient(null)}>Change</Button>
               </div>
 
-              {loadingInvoices ? (
-                <Loading rows={2} />
-              ) : billable.length === 0 ? (
-                <Notice tone="info">
-                  This patient has no consultations waiting to be invoiced. Write consultation notes after a completed appointment first.
-                </Notice>
-              ) : (
-                <div className="space-y-1.5">
-                  <label htmlFor="consultation" className="text-sm font-medium text-slate-700">Consultation</label>
-                  <select id="consultation" className={selectClass} value={consultationId} onChange={(e) => setConsultationId(e.target.value)}>
-                    <option value="">Select a consultation</option>
-                    {billable.map((c) => (
-                      <option key={c.consultationId} value={c.consultationId}>
-                        {formatDate(c.appointment?.scheduledDate ?? c.createdAt)}
-                        {c.appointment?.appointmentType ? ` · ${c.appointment.appointmentType.replace(/_/g, ' ')}` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+              <div className="space-y-1.5">
+                <label htmlFor="invoiceType" className="text-sm font-medium text-slate-700">Invoice type</label>
+                <select
+                  id="invoiceType"
+                  className={selectClass}
+                  value={invoiceType}
+                  onChange={(event) => {
+                    setInvoiceType(event.target.value as 'standalone' | 'consultation');
+                    setConsultationId('');
+                  }}
+                >
+                  <option value="standalone">Invoice now (no consultation required)</option>
+                  <option value="consultation">Invoice a completed consultation</option>
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  {invoiceType === 'standalone'
+                    ? 'The invoice will be available to the patient immediately.'
+                    : 'Only completed consultations without an invoice can be selected.'}
+                </p>
+              </div>
+
+              {invoiceType === 'consultation' ? (
+                loadingInvoices ? (
+                  <Loading rows={2} />
+                ) : billable.length === 0 ? (
+                  <Notice tone="info">
+                    This patient has no completed consultations waiting to be invoiced.
+                  </Notice>
+                ) : (
+                  <div className="space-y-1.5">
+                    <label htmlFor="consultation" className="text-sm font-medium text-slate-700">Consultation</label>
+                    <select id="consultation" className={selectClass} value={consultationId} onChange={(e) => setConsultationId(e.target.value)}>
+                      <option value="">Select a consultation</option>
+                      {billable.map((c) => (
+                        <option key={c.consultationId} value={c.consultationId}>
+                          {formatDate(c.appointment?.scheduledDate ?? c.createdAt)}
+                          {c.appointment?.appointmentType ? ` · ${c.appointment.appointmentType.replace(/_/g, ' ')}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )
+              ) : null}
 
               <div className="space-y-1.5">
                 <label htmlFor="amount" className="text-sm font-medium text-slate-700">Amount (RWF)</label>
@@ -282,18 +321,26 @@ export default function DoctorInvoicesPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="description" className="text-sm font-medium text-slate-700">Notes (optional)</label>
+                <label htmlFor="description" className="text-sm font-medium text-slate-700">
+                  Description {invoiceType === 'standalone' ? '(required)' : '(optional)'}
+                </label>
                 <Textarea
                   id="description"
                   rows={3}
-                  placeholder="e.g. General consultation, lab tests…"
+                  maxLength={1000}
+                  placeholder="e.g. Consultation fee, lab tests…"
+                  required={invoiceType === 'standalone'}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />
               </div>
 
-              <Button onClick={handleAddInvoice} disabled={submitting || !consultationId} className="w-full sm:w-auto">
-                {submitting ? <><RefreshCcw className="animate-spin" /> Creating…</> : <><FilePlus2 /> Create invoice</>}
+              <Button
+                onClick={handleAddInvoice}
+                disabled={submitting || (invoiceType === 'consultation' && !consultationId)}
+                className="w-full sm:w-auto"
+              >
+                {submitting ? <><RefreshCcw className="animate-spin" /> Creating…</> : <><FilePlus2 /> Create &amp; send invoice</>}
               </Button>
             </div>
           ) : (
@@ -313,6 +360,7 @@ export default function DoctorInvoicesPage() {
               <tr>
                 <th>Invoice</th>
                 <th>Patient</th>
+                <th>Description</th>
                 <th>Date</th>
                 <th className="text-right">Amount</th>
                 <th>Status</th>
@@ -323,6 +371,7 @@ export default function DoctorInvoicesPage() {
                 <tr key={inv.invoiceId}>
                   <td className="whitespace-nowrap font-medium text-slate-900">{inv.invoiceNumber ?? '—'}</td>
                   <td>{fullName(inv.patient)}</td>
+                  <td className="max-w-[16rem] truncate">{inv.notes || (inv.consultationId ? 'Consultation' : '—')}</td>
                   <td className="whitespace-nowrap">{formatDate(inv.invoiceDate)}</td>
                   <td className="whitespace-nowrap text-right tabular-nums">{formatRwf(inv.totalAmount)}</td>
                   <td><StatusBadge value={inv.invoiceStatus} /></td>

@@ -9,6 +9,9 @@ import { apiErrorMessage, downloadInvoicePdf, useInitiatePayment } from '@/hooks
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { DataTable, Empty, Notice, PageHeader, Section, StatCard, StatusBadge, formatRwf } from '@/components/dashboard/common';
+import { DemoPaymentDialog } from '@/components/payments/DemoPaymentDialog';
+
+const DEMO_PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_DEMO_PAYMENTS_ENABLED === 'true';
 
 // StatusBadge has no tone for these two invoice states yet; colour them here.
 const STATUS_OVERRIDE: Record<string, string | undefined> = {
@@ -29,7 +32,7 @@ type Invoice = {
   dueDate?: string;      // ISO
   createdAt?: string;    // ISO
   status?: 'paid' | 'unpaid' | 'overdue' | string;
-  paidAt?: string;       // ISO
+  paidAt?: string | null; // ISO
   pdfUrl?: string;
   notes?: string;
 };
@@ -45,6 +48,7 @@ export default function InvoicesPage() {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<'all' | 'paid' | 'unpaid' | 'overdue'>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'amount_desc' | 'amount_asc'>('newest');
+  const [demoInvoice, setDemoInvoice] = useState<Invoice | null>(null);
 
   useEffect(() => {
     const fetchInvoices = async () => {
@@ -130,8 +134,8 @@ export default function InvoicesPage() {
       const res = await api.get(`/invoice/invoices/patient/${user.userId}`);
       const data = res.data?.data || res.data || [];
       setInvoices(Array.isArray(data) ? data : []);
-    } catch {
-      setError('Failed to refresh invoices');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to refresh invoices'));
     } finally {
       setLoading(false);
     }
@@ -281,9 +285,22 @@ export default function InvoicesPage() {
                         )}
 
                         {isUnpaid ? (
-                          <Button size="sm" onClick={() => handlePay(inv)} disabled={initiatePayment.isPending}>
-                            <CreditCard /> Pay now
-                          </Button>
+                          <>
+                            <Button size="sm" onClick={() => handlePay(inv)} disabled={initiatePayment.isPending}>
+                              <CreditCard /> Pay now
+                            </Button>
+                            {DEMO_PAYMENTS_ENABLED ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setDemoInvoice(inv);
+                                }}
+                              >
+                                Demo payment
+                              </Button>
+                            ) : null}
+                          </>
                         ) : (
                           <Button
                             size="sm"
@@ -302,6 +319,19 @@ export default function InvoicesPage() {
           </DataTable>
         )}
       </Section>
+
+      <DemoPaymentDialog
+        invoice={demoInvoice}
+        open={Boolean(demoInvoice)}
+        onOpenChange={(open) => { if (!open) setDemoInvoice(null); }}
+        onSuccess={({ invoiceId, paidAt }) => {
+          setInvoices((current) =>
+            current.map((invoice) => invoice.invoiceId === invoiceId
+              ? { ...invoice, invoiceStatus: 'paid', status: 'paid', paidAt }
+              : invoice),
+          );
+        }}
+      />
     </div>
   );
 }
