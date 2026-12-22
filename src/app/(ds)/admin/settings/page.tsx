@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { Bot, RefreshCcw, Save, Wrench } from 'lucide-react';
+import Link from 'next/link';
+import { Bot, RefreshCcw, Save, Siren, Wrench } from 'lucide-react';
 import api from '@/lib/api/api';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,8 @@ type Settings = {
   aiExtractEnabled: boolean;
   aiInterviewEnabled: boolean;
   aiSummaryEnabled: boolean;
+  emergencyNumber: string;
+  emergencyEscalationMinutes: number;
   updatedAt?: string | null;
 };
 
@@ -36,6 +39,8 @@ const EDITABLE: (keyof Settings)[] = [
   'aiExtractEnabled',
   'aiInterviewEnabled',
   'aiSummaryEnabled',
+  'emergencyNumber',
+  'emergencyEscalationMinutes',
 ];
 
 export default function SettingsPage() {
@@ -165,6 +170,28 @@ export default function SettingsPage() {
             >
               <Switch id="emailNotifications" checked={form.emailNotifications} onCheckedChange={(v) => set('emailNotifications', v)} />
             </SettingRow>
+          </Section>
+
+          <Section
+            title={<span className="flex items-center gap-2"><Siren className="size-4 text-slate-500" /> Emergencies</span>}
+            description={<>The number patients are told to call, and how long an alert waits before it goes to the next responders. <Link href="/admin/emergency-responders" className="underline">Manage responders</Link></>}
+          >
+            <div className="divide-y divide-border">
+              <SettingRow id="emergencyNumber" label="Emergency number" description="Shown on the SOS screen and in advice, and cached by the apps for use without a connection. 912 is SAMU in Rwanda.">
+                <Input id="emergencyNumber" inputMode="tel" maxLength={16} value={form.emergencyNumber ?? '912'} onChange={(e) => set('emergencyNumber', e.target.value.replace(/[^\d+]/g, ''))} />
+              </SettingRow>
+              <SettingRow id="emergencyEscalationMinutes" label="Escalate after (minutes)" description="If no responder acknowledges an urgent or emergency alert within this time (1 to 60), it goes to the escalation responders.">
+                <Input
+                  id="emergencyEscalationMinutes"
+                  type="number"
+                  min={1}
+                  max={60}
+                  step={1}
+                  value={form.emergencyEscalationMinutes ?? 5}
+                  onChange={(e) => set('emergencyEscalationMinutes', Math.max(1, Math.min(60, Math.round(Number(e.target.value) || 1))))}
+                />
+              </SettingRow>
+            </div>
           </Section>
 
           <Section

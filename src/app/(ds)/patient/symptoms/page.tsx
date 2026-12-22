@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Phone, Plus, Stethoscope, X } from 'lucide-react';
+import { Plus, Stethoscope, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Empty, Loading, Notice, PageHeader, Section, errorText, formatDate } from '@/components/dashboard/common';
 import { useAddSymptomCheckin, useSymptomCheckins, useWarningSigns } from '@/hooks/usePatientHealth';
 import type { SymptomTrend } from '@/types/patient-health';
+import { CallEmergencyButton, EmergencyBanner } from '@/components/emergency/CallEmergency';
+import { useEmergencyNumber } from '@/hooks/useEmergency';
 
 // PB03: a check-in is a record for you and your doctor, not a diagnosis. Ticking a warning sign
 // shows the emergency advice straight away, before anything is saved.
@@ -30,7 +32,8 @@ export default function SymptomsPage() {
   const [startedOn, setStartedOn] = useState('');
   const [warning, setWarning] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
-  const [result, setResult] = useState<{ urgent: boolean; advice: string } | null>(null);
+  const [result, setResult] = useState<{ urgent: boolean; level: 'urgent' | 'emergency' | null; advice: string } | null>(null);
+  const { number } = useEmergencyNumber();
   const signLabel = Object.fromEntries((signs ?? []).map((s) => [s.key, s.label]));
 
   const addSymptom = () => {
@@ -52,7 +55,8 @@ export default function SymptomsPage() {
         ...(startedOn ? { startedOn } : {}),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       });
-      setResult({ urgent: Boolean(saved.urgent), advice: saved.advice ?? '' });
+      const level = saved.triageLevel === 'emergency' || saved.triageLevel === 'urgent' ? saved.triageLevel : saved.urgent ? 'emergency' : null;
+      setResult({ urgent: level !== null, level, advice: saved.advice ?? '' });
       setSymptoms([]);
       setSymptom('');
       setWarning([]);
@@ -69,11 +73,13 @@ export default function SymptomsPage() {
     <div className="space-y-6">
       <PageHeader title="Symptom check-in" description="Note how you feel. Your doctor can see your check-ins. IsanoMed does not diagnose." />
 
-      {warning.length || result?.urgent ? (
+      {result?.urgent ? (
+        <EmergencyBanner level={result.level ?? 'emergency'} advice={result.advice} />
+      ) : warning.length ? (
         <Notice tone="error">
           <p className="font-semibold">This may be an emergency.</p>
-          <p className="mt-1">Call 912 (SAMU ambulance) or go to the nearest hospital now. Do not wait for an online appointment.</p>
-          <Button asChild size="sm" variant="destructive" className="mt-2"><a href="tel:912"><Phone className="size-4" /> Call 912</a></Button>
+          <p className="mt-1">Call {number} or go to the nearest hospital now. Do not wait for an online appointment.</p>
+          <CallEmergencyButton size="sm" className="mt-2" />
         </Notice>
       ) : result ? (
         <Notice tone="success">{result.advice}</Notice>

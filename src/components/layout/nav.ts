@@ -31,16 +31,24 @@ import {
   ShieldCheck,
   Eye,
   MessageSquareText,
+  Siren,
+  LifeBuoy,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
-export type NavItem = { name: string; href: string; icon: ComponentType<{ className?: string }> };
+/** responderOnly: shown only to people on the emergency responder roster (admins always are). */
+export type NavItem = { name: string; href: string; icon: ComponentType<{ className?: string }>; responderOnly?: boolean };
 export type NavGroup = { label?: string; items: NavItem[] };
 
 // Navigation per role. Hrefs must match pages under src/app/(ds).
 export const NAV: Record<string, NavGroup[]> = {
   patient: [
-    { items: [{ name: 'Dashboard', href: '/patient', icon: LayoutDashboard }] },
+    {
+      items: [
+        { name: 'Dashboard', href: '/patient', icon: LayoutDashboard },
+        { name: 'Emergency (SOS)', href: '/patient/emergency', icon: Siren },
+      ],
+    },
     {
       label: 'Care',
       items: [
@@ -86,6 +94,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Consultations', href: '/doctor/consultations', icon: ClipboardList },
         { name: 'Patients', href: '/doctor/patients', icon: Users },
         { name: 'Find a patient', href: '/doctor/search', icon: Search },
+        { name: 'Emergency console', href: '/emergency', icon: LifeBuoy, responderOnly: true },
       ],
     },
     {
@@ -125,6 +134,8 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Reconciliation', href: '/admin/reconciliation', icon: Scale },
         { name: 'Reports', href: '/admin/reports', icon: BarChart3 },
         { name: 'Audit logs', href: '/admin/audit-logs', icon: ScrollText },
+        { name: 'Emergency console', href: '/emergency', icon: LifeBuoy },
+        { name: 'Emergency responders', href: '/admin/emergency-responders', icon: Siren },
       ],
     },
     {

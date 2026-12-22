@@ -35,6 +35,7 @@ export default function PreferencesPage() {
         appointmentReminders: form.appointmentReminders,
         language: form.language,
         textSize: form.textSize,
+        notifyContactsInEmergency: form.notifyContactsInEmergency,
       });
       applyTextSize(saved.textSize);
       toast.success('Preferences saved');
@@ -51,6 +52,23 @@ export default function PreferencesPage() {
         <Loading rows={3} />
       ) : (
         <form onSubmit={submit} className="space-y-6">
+          <Section title="In an emergency" description="When you send an SOS, or an emergency is detected from your check-ins or answers.">
+            <label className="flex items-start justify-between gap-3 rounded-xl border border-border p-3 text-sm">
+              <span>
+                <span className="font-medium text-slate-900">Email my emergency contacts</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  Only contacts who confirmed their email are told. The email gives your name, the time and, if you share it, your location. It never says what is wrong.{' '}
+                  <Link href="/patient/emergency-contacts" className="underline">Manage contacts</Link>
+                </span>
+              </span>
+              <Switch
+                checked={Boolean(form.notifyContactsInEmergency)}
+                onCheckedChange={(v) => setForm({ ...form, notifyContactsInEmergency: v })}
+                aria-label="Email my emergency contacts in an emergency"
+              />
+            </label>
+          </Section>
+
           <Section title="Appointment reminders" description="Reminders say only the date and time, never why you are seeing a doctor.">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm sm:col-span-2">

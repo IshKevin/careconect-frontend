@@ -9,6 +9,7 @@ import { DataTable, Empty, Loading, Notice, PageHeader, Section, errorText } fro
 import TrendChart from '@/components/patient/TrendChart';
 import { useAddMeasurement, useDeleteMeasurement, useMeasurementTypes, useMeasurements } from '@/hooks/usePatientHealth';
 import type { Measurement } from '@/types/patient-health';
+import { CallEmergencyButton } from '@/components/emergency/CallEmergency';
 
 // PB04/PB05: enter readings and see their history and trend. The server rejects impossible values
 // and wrong units, and flags readings outside the usual range.
@@ -26,6 +27,7 @@ const FLAG_TEXT: Record<Measurement['flag'], { label: string; className: string 
   low: { label: 'Low', className: 'text-amber-700' },
   high: { label: 'High', className: 'text-amber-700' },
   urgent: { label: 'Urgent', className: 'font-semibold text-rose-700' },
+  unassessed: { label: 'Not assessed', className: 'text-slate-500' },
 };
 
 const localNow = () => {
@@ -84,7 +86,7 @@ export default function MeasurementsPage() {
 
       {advice ? (
         <Notice tone={advice.urgent ? 'error' : 'warning'}>
-          {advice.text} {advice.urgent ? <a className="font-semibold underline" href="tel:912">Call 912</a> : null}
+          {advice.text} {advice.urgent ? <CallEmergencyButton size="sm" className="mt-2" /> : null}
         </Notice>
       ) : null}
 

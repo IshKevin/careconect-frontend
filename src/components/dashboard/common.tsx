@@ -72,6 +72,17 @@ const STATUS_TONE: Record<string, Tone> = {
   submitted: 'green',
   emergency: 'red',
   resolved: 'gray',
+  urgent: 'amber',
+  watch: 'blue',
+  information: 'gray',
+  open: 'red',
+  acknowledged: 'blue',
+  escalated: 'violet',
+  delivered: 'green',
+  accepted: 'blue',
+  sent: 'blue',
+  skipped: 'gray',
+  unassessed: 'gray',
 };
 
 export function StatusBadge({ value, className }: { value: string | null | undefined; className?: string }) {

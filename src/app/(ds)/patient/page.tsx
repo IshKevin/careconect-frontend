@@ -7,6 +7,7 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
+  Siren,
   ChevronRight,
   Clock,
   CreditCard,
@@ -79,11 +80,18 @@ export default function Page() {
         title={`${greeting()}${firstName ? `, ${firstName}` : ""}`}
         description="Here is an overview of your care: upcoming visits, bills and your health record."
         actions={
+          <div className="flex flex-wrap gap-2">
+          <Button asChild variant="destructive">
+            <Link href="/patient/emergency">
+              <Siren /> SOS
+            </Link>
+          </Button>
           <Button asChild>
             <Link href="/patient/search">
               <CalendarPlus /> Book appointment
             </Link>
           </Button>
+          </div>
         }
       />
 

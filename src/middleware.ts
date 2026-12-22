@@ -35,7 +35,9 @@ export function middleware(request: NextRequest) {
   const isDoctorPath = pathname.startsWith('/doctor');
   const isAdminPath = pathname.startsWith('/admin');
   const isSponsorPath = pathname.startsWith('/sponsor');
-  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath;
+  // Section 7 responder console (doctors on the roster and admins; the API enforces the roster).
+  const isEmergencyConsolePath = pathname === '/emergency' || pathname.startsWith('/emergency/');
+  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath;
 
   // 3. Handle Authentication Logic
   
@@ -66,6 +68,12 @@ export function middleware(request: NextRequest) {
     if (isSponsorPath && user.userType !== 'sponsor') {
       const target = user.userType === 'admin' ? '/admin' : user.userType === 'doctor' ? '/doctor' : '/patient';
       return NextResponse.redirect(new URL(target, request.url));
+    }
+    if (isEmergencyConsolePath && user.userType === 'patient') {
+      return NextResponse.redirect(new URL('/patient/emergency', request.url));
+    }
+    if (isEmergencyConsolePath && user.userType === 'sponsor') {
+      return NextResponse.redirect(new URL('/sponsor', request.url));
     }
     if (isAdminPath && user.userType !== 'admin') {
       const target = user.userType === 'doctor' ? '/doctor' : '/patient';

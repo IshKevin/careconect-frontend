@@ -54,7 +54,8 @@ export interface AccessEvent {
   outcome: 'allowed' | 'refused' | 'in progress';
 }
 
-export type MeasurementFlag = 'normal' | 'low' | 'high' | 'urgent';
+/** 'unassessed': adult ranges are not applied to children (section 7, EM03). */
+export type MeasurementFlag = 'normal' | 'low' | 'high' | 'urgent' | 'unassessed';
 
 export interface MeasurementType {
   type: string;
@@ -75,6 +76,8 @@ export interface Measurement {
   source: 'patient' | 'clinician' | 'device';
   notes: string | null;
   advice?: string | null;
+  /** Set when an urgent reading opened or joined an emergency case. */
+  emergencyCaseId?: string | null;
 }
 
 export interface MeasurementInput {
@@ -99,6 +102,10 @@ export interface SymptomCheckin {
   createdAt: string;
   urgent?: boolean;
   advice?: string;
+  /** Section 7: decided by the approved red-flag rules on the server. */
+  triageLevel?: 'information' | 'watch' | 'urgent' | 'emergency';
+  emergencyCaseId?: string | null;
+  emergencyNumber?: string;
 }
 
 export interface SymptomInput {
@@ -166,6 +173,8 @@ export interface PatientPreferences {
   appointmentReminders: boolean;
   language: 'en' | 'rw';
   textSize: 'normal' | 'large' | 'larger';
+  /** EM09: email verified contacts if the patient sends an SOS or an emergency is detected. */
+  notifyContactsInEmergency: boolean;
   updatedAt: string | null;
 }
 
