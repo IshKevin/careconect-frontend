@@ -59,6 +59,9 @@ export interface Facility {
   contactPhone: string | null;
   settlementAccountRef: string | null;
   verificationStatus: VerificationStatus;
+  reviewNote?: string | null;
+  suspensionReason?: string | null;
+  suspendedAt?: string | null;
   doctorCount: number;
   createdAt: string;
   updatedAt: string;

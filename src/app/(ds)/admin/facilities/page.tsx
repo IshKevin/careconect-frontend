@@ -8,13 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Building2, X } from 'lucide-react';
 import { cn } from "@/lib/utils";
-import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatCard, StatusBadge, errorText, formatRwf } from '@/components/dashboard/common';
-import { useCreateFacility, useFacilities, useFacilitySettlement, useUpdateFacility } from '@/hooks/useDashboards';
+import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatCard, StatusBadge, errorText, formatDate, formatRwf } from '@/components/dashboard/common';
+import { useCreateFacility, useFacilities, useFacilitySettlement } from '@/hooks/useDashboards';
+import { useAdminFacilityMutations } from '@/hooks/useFacilityOps';
 import { useOrganizations } from '@/hooks/useFacilityWorkspace';
-import type { FacilityType, VerificationStatus } from '@/types/admin-ops';
+import type { Facility, FacilityType } from '@/types/admin-ops';
 
 const TYPES: FacilityType[] = ['hospital', 'clinic', 'private_practice', 'health_center', 'pharmacy', 'laboratory'];
-const STATUSES: VerificationStatus[] = ['pending', 'verified', 'rejected', 'suspended'];
 
 // Native select styled like the ui Input.
 const NATIVE_SELECT =
@@ -29,7 +29,7 @@ export default function AdminFacilitiesPage() {
   // A facility can only be registered under an organization that is not suspended or closed.
   const openOrganizations = (organizations.data ?? []).filter((o) => o.status === 'pending' || o.status === 'active');
   const create = useCreateFacility();
-  const update = useUpdateFacility();
+  const admin = useAdminFacilityMutations();
   const [form, setForm] = useState(emptyForm);
   const [selected, setSelected] = useState<string | null>(null);
   const settlement = useFacilitySettlement(selected);
@@ -53,10 +53,25 @@ export default function AdminFacilitiesPage() {
     }
   };
 
-  const setStatus = async (facilityId: string, verificationStatus: VerificationStatus) => {
+  // FA15: suspension needs a reason, which the facility's staff see. Booked appointments are kept.
+  const suspend = async (f: Facility) => {
+    const reason = window.prompt(`Why is ${f.name} suspended? Its staff see this.`)?.trim();
+    if (!reason) return;
+    if (reason.length < 3) return toast.error('Give a reason of at least 3 characters.');
     try {
-      await update.mutateAsync({ facilityId, verificationStatus });
-      toast.success(`Facility ${verificationStatus}`);
+      const result = await admin.suspend.mutateAsync({ facilityId: f.facilityId, reason });
+      toast.success(`Suspended. ${result.upcomingAppointmentsKept} upcoming appointment(s) kept; patients are told.`);
+    } catch (err) {
+      toast.error(errorText(err));
+    }
+  };
+
+  const reinstate = async (f: Facility) => {
+    if (!window.confirm(`Reinstate ${f.name}?`)) return;
+    const note = window.prompt('Note (optional)')?.trim() || undefined;
+    try {
+      await admin.reinstate.mutateAsync({ facilityId: f.facilityId, note });
+      toast.success('Reinstated.');
     } catch (err) {
       toast.error(errorText(err));
     }
@@ -67,7 +82,13 @@ export default function AdminFacilitiesPage() {
       <PageHeader
         title="Facilities"
         description="Every facility belongs to an organization. Verify a facility before assigning doctors. Settlement is calculated per facility."
-        actions={<Button asChild variant="outline"><Link href="/admin/organizations">Organizations</Link></Button>}
+        actions={
+          <>
+            <Button asChild variant="outline"><Link href="/admin/facility-registrations">Registrations</Link></Button>
+            <Button asChild variant="outline"><Link href="/admin/facility-services">Service approvals</Link></Button>
+            <Button asChild variant="outline"><Link href="/admin/organizations">Organizations</Link></Button>
+          </>
+        }
       />
 
       <Section title="Register a facility" description="New facilities start as pending until verified.">
@@ -131,7 +152,7 @@ export default function AdminFacilitiesPage() {
                 <th>Reg. no.</th>
                 <th className="text-right">Doctors</th>
                 <th>Status</th>
-                <th>Change status</th>
+                <th>Status action</th>
                 <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -146,21 +167,31 @@ export default function AdminFacilitiesPage() {
                   <td className="whitespace-nowrap capitalize text-slate-700">{f.facilityType.replace(/_/g, ' ')}</td>
                   <td className="whitespace-nowrap text-slate-700">{f.registrationNumber}</td>
                   <td className="text-right tabular-nums text-slate-700">{f.doctorCount}</td>
-                  <td className="whitespace-nowrap"><StatusBadge value={f.verificationStatus} /></td>
                   <td>
-                    <select
-                      aria-label={`Status for ${f.name}`}
-                      value={f.verificationStatus}
-                      disabled={update.isPending}
-                      onChange={(e) => setStatus(f.facilityId, e.target.value as VerificationStatus)}
-                      className={cn(NATIVE_SELECT, "h-8 min-w-34")}
-                    >
-                      {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
+                    <StatusBadge value={f.verificationStatus} />
+                    {f.verificationStatus === 'suspended' && (f.suspensionReason || f.suspendedAt) ? (
+                      <div className="mt-1 max-w-56 text-xs text-muted-foreground">
+                        {f.suspensionReason}{f.suspendedAt ? ` (${formatDate(f.suspendedAt)})` : ''}
+                      </div>
+                    ) : null}
+                  </td>
+                  <td className="whitespace-nowrap">
+                    {f.verificationStatus === 'pending' ? (
+                      <Button asChild size="sm" variant="outline"><Link href="/admin/facility-registrations">Review</Link></Button>
+                    ) : f.verificationStatus === 'verified' ? (
+                      <Button size="sm" variant="outline" disabled={admin.suspend.isPending} onClick={() => suspend(f)}>Suspend</Button>
+                    ) : f.verificationStatus === 'suspended' ? (
+                      <Button size="sm" variant="outline" disabled={admin.reinstate.isPending} onClick={() => reinstate(f)}>Reinstate</Button>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">{f.reviewNote ?? '—'}</span>
+                    )}
                   </td>
                   <td className="whitespace-nowrap text-right">
                     <Button asChild variant="outline" size="sm" className="mr-2">
                       <Link href={`/admin/facilities/${f.facilityId}`}>Manage</Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm" className="mr-2">
+                      <Link href={`/facility/${f.facilityId}`}>Workspace</Link>
                     </Button>
                     <Button
                       variant="outline"

@@ -27,7 +27,7 @@ interface User {
   profile: { firstName: string; lastName: string; };
 }
 
-const userRoles: readonly UserRole[] = ['patient', 'doctor', 'nurse', 'admin', 'super_admin', 'sponsor'];
+const userRoles: readonly UserRole[] = ['patient', 'doctor', 'nurse', 'staff', 'admin', 'super_admin', 'sponsor'];
 const doctorSpecialties = [
   'general_medicine',
   'cardiology',
@@ -293,7 +293,7 @@ export default function UsersPage() {
   const hasFilters = roleFilter !== 'all' || statusFilter !== 'all' || !!query;
   const assignableRoles: readonly UserRole[] = user.userType === 'super_admin'
     ? userRoles
-    : ['patient', 'doctor', 'nurse', 'sponsor'];
+    : ['patient', 'doctor', 'nurse', 'staff', 'sponsor'];
 
   const VerifiedPill = ({ ok, label }: { ok: boolean | null; label: string }) => (
     <span

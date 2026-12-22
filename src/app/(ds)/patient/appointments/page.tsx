@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuthHooks } from '@/hooks/useAuth';
 import api from '@/lib/api/api';
-import { Calendar, CalendarPlus, Clock, Stethoscope, Search, RotateCcw, X, CalendarX2, UserRound } from 'lucide-react';
+import { Building2, Calendar, CalendarPlus, Clock, Stethoscope, Search, RotateCcw, X, CalendarX2, UserRound } from 'lucide-react';
 import VideoCall from '@/components/consultation/VideoCall';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +34,10 @@ interface Appointment {
   reason: string;
   notes?: string;
   doctor?: { firstName: string; lastName: string; specialty: string };
+  // Section 9: a booking at a facility, for one of its services.
+  facility?: { facilityId: string; name: string; status: string } | null;
+  service?: { serviceId: string; name: string } | null;
+  cancellationReason?: string | null;
 }
 
 interface NewAppointment {
@@ -227,7 +231,7 @@ export default function PatientAppointmentsPage() {
 
     setLoadingState(p => ({ ...p, canceling: true })); setError(null);
     try {
-      await api.put<ApiResponse<Appointment>>(`/appointments/${appointmentId}/cancel`, cancelAppointment);
+      await api.put<ApiResponse<Appointment>>(`/appointments/${appointmentId}/cancel`, cancelAppointment.cancellationReason.trim() ? { reason: cancelAppointment.cancellationReason.trim() } : {});
       await fetchAppointments();
       setSelectedAppointmentId(null);
       setCancelAppointment({ cancellationReason: '' });
@@ -270,9 +274,14 @@ export default function PatientAppointmentsPage() {
         title="Appointments"
         description="See your visits, join a video consultation, or book, reschedule and cancel appointments."
         actions={
-          <Button asChild>
-            <a href="#book"><CalendarPlus /> Book appointment</a>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <a href="/patient/appointments/facility"><Building2 /> Book at a facility</a>
+            </Button>
+            <Button asChild>
+              <a href="#book"><CalendarPlus /> Book appointment</a>
+            </Button>
+          </>
         }
       />
 
@@ -340,6 +349,18 @@ export default function PatientAppointmentsPage() {
                           <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{formatDate(a.scheduledDate)} · {formatTimeForDisplay(a.scheduledTime)}</span>
                           <span className="capitalize">{a.appointmentType.replace(/[-_]/g, ' ')}</span>
                         </p>
+                        {a.facility ? (
+                          <p className="text-sm text-slate-700">
+                            <span className="text-muted-foreground">At:</span> {a.facility.name}
+                            {a.service ? <> · {a.service.name}</> : null}
+                          </p>
+                        ) : null}
+                        {a.facility?.status === 'suspended' && isOpenAppointment(a.appointmentStatus) ? (
+                          <Notice tone="warning">This facility is suspended for now. Your appointment is kept, but please contact the facility or cancel it.</Notice>
+                        ) : null}
+                        {a.appointmentStatus === 'cancelled' && a.cancellationReason ? (
+                          <p className="text-sm text-slate-700"><span className="text-muted-foreground">Cancelled because:</span> {a.cancellationReason}</p>
+                        ) : null}
                         {a.reason ? <p className="text-sm text-slate-700"><span className="text-muted-foreground">Reason:</span> {a.reason}</p> : null}
                         {a.notes && <p className="text-sm text-slate-700"><span className="text-muted-foreground">Notes:</span> {a.notes}</p>}
                       </div>
@@ -413,6 +434,16 @@ export default function PatientAppointmentsPage() {
                           <p className="text-sm text-muted-foreground">
                             You can cancel or move an appointment up to {cutoffHours} hour{cutoffHours === 1 ? '' : 's'} before it starts. After that, contact the doctor or facility.
                           </p>
+                          <label className="grid gap-1.5">
+                            <span className={labelClass}>Reason (optional)</span>
+                            <Textarea
+                              rows={2}
+                              maxLength={500}
+                              value={cancelAppointment.cancellationReason}
+                              onChange={(e) => setCancelAppointment({ cancellationReason: e.target.value })}
+                              placeholder="Let the doctor or facility know why"
+                            />
+                          </label>
                           <div className="flex flex-wrap gap-2 pt-1">
                             <Button type="submit" variant="destructive" disabled={loadingState.canceling}>
                               <CalendarX2 /> {loadingState.canceling ? 'Canceling…' : 'Cancel Appointment'}
@@ -459,6 +490,9 @@ export default function PatientAppointmentsPage() {
 
       {/* ====== Book Appointment ====== */}
       <div id="book" className="scroll-mt-24">
+        <Notice className="mb-4">
+          Want to visit a clinic or hospital? <a href="/patient/appointments/facility" className="font-medium text-brand-700 hover:underline">Book a service at a facility</a>.
+        </Notice>
         <Section title="Book a new appointment" description="Choose a doctor and a date to see the free time slots.">
           <form onSubmit={handleCreateAppointment} className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="grid gap-1.5">

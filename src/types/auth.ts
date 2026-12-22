@@ -2,7 +2,7 @@ export interface User {
   userId: string;
   email: string;
   phoneNumber: string;
-  userType: 'patient' | 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'sponsor';
+  userType: 'patient' | 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'staff' | 'sponsor';
   accountStatus: string;
   emailVerified: boolean | null;
   phoneVerified: boolean | null;
@@ -73,5 +73,5 @@ export interface RegisterCredentials {
   firstName: string;
   lastName: string;
   phoneNumber: string;
-  userType: 'patient';
+  userType: 'patient' | 'sponsor' | 'staff';
 }

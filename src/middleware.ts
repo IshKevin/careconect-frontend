@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 
 interface UserCookie {
   userId: string;
-  userType: 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'patient' | 'sponsor';
+  userType: 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'staff' | 'patient' | 'sponsor';
   email: string;
   patientId?: string;
   doctorId?: string;
@@ -17,6 +17,8 @@ const homeOf = (userType: UserCookie['userType']) =>
       ? '/doctor'
       : userType === 'nurse'
         ? '/clinical'
+        : userType === 'staff'
+          ? '/facility'
         : userType === 'sponsor'
           ? '/sponsor'
           : '/patient';
@@ -51,7 +53,9 @@ export function middleware(request: NextRequest) {
   const isEmergencyConsolePath = pathname === '/emergency' || pathname.startsWith('/emergency/');
   // Section 8 clinical workspace: doctors, nurses, and admins (case oversight).
   const isClinicalPath = pathname === '/clinical' || pathname.startsWith('/clinical/');
-  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath || isClinicalPath;
+  // Section 9 facility workspace: any signed-in account except sponsors (the API checks membership).
+  const isFacilityPath = pathname === '/facility' || pathname.startsWith('/facility/');
+  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath || isClinicalPath || isFacilityPath;
 
   // 3. Handle Authentication Logic
   
@@ -81,6 +85,7 @@ export function middleware(request: NextRequest) {
     if (isEmergencyConsolePath && !isAdmin && user.userType !== 'doctor') return NextResponse.redirect(home);
     if (isClinicalPath && !isAdmin && user.userType !== 'doctor' && user.userType !== 'nurse') return NextResponse.redirect(home);
     if (isAdminPath && !isAdmin) return NextResponse.redirect(home);
+    if (isFacilityPath && user.userType === 'sponsor') return NextResponse.redirect(home);
   }
 
   return NextResponse.next();

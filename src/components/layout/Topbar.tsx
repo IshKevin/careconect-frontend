@@ -60,7 +60,7 @@ export default function Topbar({ onMenu }: { onMenu?: () => void }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href={role === 'nurse' ? '/clinical/profile' : `/${role}/profile`.replace('/sponsor/profile', '/sponsor')}>
+                  <Link href={role === 'nurse' ? '/clinical/profile' : role === 'staff' ? '/facility' : `/${role}/profile`.replace('/sponsor/profile', '/sponsor')}>
                     <UserRound className="size-4" /> Profile
                   </Link>
                 </DropdownMenuItem>

@@ -41,6 +41,9 @@ import {
   ShieldQuestion,
   HelpCircle,
   Briefcase,
+  Bell,
+  Plus,
+  FileCheck2,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
@@ -125,6 +128,8 @@ export const NAV: Record<string, NavGroup[]> = {
       items: [
         { name: 'Registration', href: '/clinical/profile', icon: BadgeCheck },
         { name: 'My facilities', href: '/doctor/facilities', icon: Building2 },
+        { name: 'Facility workspace', href: '/facility', icon: Briefcase },
+        { name: 'Facility notices', href: '/facility/notifications', icon: Bell },
         { name: 'Invoices', href: '/doctor/invoices', icon: Receipt },
         { name: 'Profile', href: '/doctor/profile', icon: UserRound },
       ],
@@ -145,6 +150,17 @@ export const NAV: Record<string, NavGroup[]> = {
       items: [
         { name: 'Registration', href: '/clinical/profile', icon: BadgeCheck },
         { name: 'My facilities', href: '/clinical/facilities', icon: Building2 },
+        { name: 'Facility workspace', href: '/facility', icon: Briefcase },
+        { name: 'Facility notices', href: '/facility/notifications', icon: Bell },
+      ],
+    },
+  ],
+  staff: [
+    {
+      items: [
+        { name: 'Facility workspace', href: '/facility', icon: Briefcase },
+        { name: 'Notices', href: '/facility/notifications', icon: Bell },
+        { name: 'Register a facility', href: '/facility/register', icon: Plus },
       ],
     },
   ],
@@ -166,6 +182,8 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Doctors', href: '/admin/doctors', icon: Stethoscope },
         { name: 'Organizations', href: '/admin/organizations', icon: Landmark },
         { name: 'Facilities', href: '/admin/facilities', icon: Building2 },
+        { name: 'Facility registrations', href: '/admin/facility-registrations', icon: FileCheck2 },
+        { name: 'Service approvals', href: '/admin/facility-services', icon: ClipboardCheck },
         { name: 'Credentials', href: '/admin/credentials', icon: BadgeCheck },
         { name: 'Profile changes', href: '/admin/profile-changes', icon: UserCog },
       ],

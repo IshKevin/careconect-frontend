@@ -29,7 +29,7 @@ const registerSchema = z.object({
     .string()
     .min(10, 'Phone number must be at least 10 digits')
     .regex(/^\+?\d+$/, 'Invalid phone number'),
-  userType: z.enum(['patient', 'sponsor']),
+  userType: z.enum(['patient', 'sponsor', 'staff']),
 });
 
 export function AuthForm({ type }: AuthFormProps) {
@@ -55,10 +55,11 @@ export function AuthForm({ type }: AuthFormProps) {
         <>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-slate-700">I am joining as</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {[
                 { value: 'patient', title: 'Patient', text: 'I want care for myself' },
                 { value: 'sponsor', title: 'Sponsor', text: 'I pay for a relative' },
+                { value: 'staff', title: 'Facility staff', text: 'I run or work at a clinic’s front office' },
               ].map((option) => (
                 <label
                   key={option.value}

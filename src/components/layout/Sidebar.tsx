@@ -15,6 +15,7 @@ const ROLE_LABEL: Record<string, string> = {
   patient: 'Patient portal',
   doctor: 'Doctor workspace',
   nurse: 'Clinical workspace',
+  staff: 'Facility workspace',
   sponsor: 'Sponsor portal',
   admin: 'Administration',
   super_admin: 'Administration',
@@ -99,7 +100,7 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
     <>
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-16 items-center border-b border-sidebar-border px-5">
-          <Logo href={`/${user?.userType === 'super_admin' ? 'admin' : user?.userType === 'nurse' ? 'clinical' : user?.userType ?? ''}`} subtitle={subtitle} />
+          <Logo href={`/${user?.userType === 'super_admin' ? 'admin' : user?.userType === 'nurse' ? 'clinical' : user?.userType === 'staff' ? 'facility' : user?.userType ?? ''}`} subtitle={subtitle} />
         </div>
         <NavList />
         <SidebarFooter />
