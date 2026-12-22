@@ -30,6 +30,7 @@ import {
   PhoneCall,
   ShieldCheck,
   Eye,
+  MessageSquareText,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
@@ -43,6 +44,7 @@ export const NAV: Record<string, NavGroup[]> = {
     {
       label: 'Care',
       items: [
+        { name: 'Describe a concern', href: '/patient/intake', icon: MessageSquareText },
         { name: 'Appointments', href: '/patient/appointments', icon: CalendarDays },
         { name: 'Find a doctor', href: '/patient/search', icon: Search },
         { name: 'Consultations', href: '/patient/consultations', icon: NotebookPen },

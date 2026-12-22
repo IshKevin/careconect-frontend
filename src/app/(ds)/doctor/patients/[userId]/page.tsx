@@ -10,6 +10,7 @@ import type { Allergy, MedicalHistory, Medication, PatientProfile } from '@/type
 import { Button } from '@/components/ui/Button';
 import { Empty, Loading, Notice, PageHeader, Section, formatDate } from '@/components/dashboard/common';
 import PatientHealthPanel, { VerifyControl } from '@/components/doctor/PatientHealthPanel';
+import PatientIntakesPanel from '@/components/doctor/PatientIntakesPanel';
 
 const statusOf = (item: object) => (item as { verificationStatus?: string }).verificationStatus;
 
@@ -236,6 +237,7 @@ export default function DoctorPatientRecordPage() {
         </Section>
       </div>
 
+      <PatientIntakesPanel patientUserId={patient.userId} />
       <PatientHealthPanel patientUserId={patient.userId} />
     </div>
   );

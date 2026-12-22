@@ -69,6 +69,8 @@ const STATUS_TONE: Record<string, Tone> = {
   unpaid: 'amber',
   overdue: 'red',
   ongoing: 'amber',
+  submitted: 'green',
+  emergency: 'red',
   resolved: 'gray',
 };
 

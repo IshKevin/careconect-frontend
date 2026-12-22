@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { RefreshCcw, Save, Wrench } from 'lucide-react';
+import { Bot, RefreshCcw, Save, Wrench } from 'lucide-react';
 import api from '@/lib/api/api';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Loading, Notice, PageHeader, Section, errorText } from '@/components/dashboard/common';
+import { useAiUsage } from '@/hooks/useIntake';
 
 // Stored on the server (GET/PATCH /admin/settings, table system_settings). Each setting has a real effect;
 // see careconect-bn/src/services/settings.service.ts.
@@ -19,10 +20,23 @@ type Settings = {
   maintenanceMode: boolean;
   maintenanceMessage: string;
   patientChangeCutoffHours: number;
+  aiExtractEnabled: boolean;
+  aiInterviewEnabled: boolean;
+  aiSummaryEnabled: boolean;
   updatedAt?: string | null;
 };
 
-const EDITABLE: (keyof Settings)[] = ['supportEmail', 'allowSelfSignup', 'emailNotifications', 'maintenanceMode', 'maintenanceMessage', 'patientChangeCutoffHours'];
+const EDITABLE: (keyof Settings)[] = [
+  'supportEmail',
+  'allowSelfSignup',
+  'emailNotifications',
+  'maintenanceMode',
+  'maintenanceMessage',
+  'patientChangeCutoffHours',
+  'aiExtractEnabled',
+  'aiInterviewEnabled',
+  'aiSummaryEnabled',
+];
 
 export default function SettingsPage() {
   const [saved, setSaved] = useState<Settings | null>(null);
@@ -154,6 +168,24 @@ export default function SettingsPage() {
           </Section>
 
           <Section
+            title={<span className="flex items-center gap-2"><Bot className="size-4 text-slate-500" /> AI assistance</span>}
+            description="Switch an AI capability off at once, without a release. Intake carries on with the standard questions."
+          >
+            <div className="divide-y divide-border">
+              <SettingRow id="aiExtractEnabled" label="Structure the patient’s description" description="Picks out symptoms for the doctor, and can prompt the patient to re-check warning signs." inline>
+                <Switch id="aiExtractEnabled" checked={form.aiExtractEnabled ?? true} onCheckedChange={(v) => set('aiExtractEnabled', v)} />
+              </SettingRow>
+              <SettingRow id="aiInterviewEnabled" label="Choose follow-up questions" description="Chooses from the approved question list only. When off, patients see all applicable questions." inline>
+                <Switch id="aiInterviewEnabled" checked={form.aiInterviewEnabled ?? true} onCheckedChange={(v) => set('aiInterviewEnabled', v)} />
+              </SettingRow>
+              <SettingRow id="aiSummaryEnabled" label="Summary for the doctor" description="A labelled summary with sources, shown next to the patient’s own answers." inline>
+                <Switch id="aiSummaryEnabled" checked={form.aiSummaryEnabled ?? true} onCheckedChange={(v) => set('aiSummaryEnabled', v)} />
+              </SettingRow>
+            </div>
+            <AiUsageTable />
+          </Section>
+
+          <Section
             title={<span className="flex items-center gap-2"><Wrench className="size-4 text-slate-500" /> Maintenance</span>}
             description="Pause changes during updates. People can still sign in and view their information."
           >
@@ -190,6 +222,46 @@ function SettingRow({ id, label, description, inline = false, children }: { id: 
         {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
       </div>
       <div className={inline ? 'shrink-0 pt-0.5' : 'min-w-0'}>{children}</div>
+    </div>
+  );
+}
+
+// AI01 monitoring: counts only, no patient information.
+function AiUsageTable() {
+  const { data, isLoading, error } = useAiUsage(7);
+  if (isLoading) return <div className="mt-4"><Loading rows={2} /></div>;
+  if (error || !data) return <Notice tone="error" className="mt-4">{errorText(error, 'AI usage could not be loaded.')}</Notice>;
+  if (!data.configured) return <Notice tone="info" className="mt-4">The AI service is not connected (AI_SERVICE_URL is not set), so every intake uses the standard questions.</Notice>;
+  const capabilities = ['extract', 'interview', 'summary'];
+  const row = (cap: string, status: 'succeeded' | 'failed') => data.byCapability.find((r) => r.capability === cap && r.status === status);
+  return (
+    <div className="mt-4 overflow-x-auto">
+      <p className="mb-2 text-xs font-medium text-slate-700">Last {data.days} days</p>
+      <table className="w-full text-left text-xs">
+        <thead className="text-muted-foreground">
+          <tr><th className="py-1 pr-3 font-medium">Capability</th><th className="py-1 pr-3 text-right font-medium">Succeeded</th><th className="py-1 pr-3 text-right font-medium">Failed</th><th className="py-1 pr-3 text-right font-medium">Avg time</th><th className="py-1 pr-3 text-right font-medium">Items removed</th><th className="py-1 font-medium">Errors</th></tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {capabilities.map((cap) => {
+            const ok = row(cap, 'succeeded');
+            const bad = row(cap, 'failed');
+            const errs = data.errors.filter((e) => e.capability === cap).map((e) => `${(e.errorCode ?? 'unknown').toLowerCase().replace(/_/g, ' ')} ${e.count}`);
+            return (
+              <tr key={cap}>
+                <td className="py-1.5 pr-3 capitalize">{cap}</td>
+                <td className="py-1.5 pr-3 text-right tabular-nums">{ok?.count ?? 0}</td>
+                <td className="py-1.5 pr-3 text-right tabular-nums">{bad?.count ?? 0}</td>
+                <td className="py-1.5 pr-3 text-right tabular-nums">{ok ? `${(ok.avgLatencyMs / 1000).toFixed(1)} s` : '—'}</td>
+                <td className="py-1.5 pr-3 text-right tabular-nums">{(ok?.rejectedItems ?? 0) + (bad?.rejectedItems ?? 0)}</td>
+                <td className="py-1.5">{errs.join(', ') || '—'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Intakes: {data.intakes.reduce((n, i) => n + i.count, 0)} started, {data.intakes.filter((i) => i.mode === 'fixed_form').reduce((n, i) => n + i.count, 0)} used the standard questions, {data.intakes.filter((i) => i.status === 'emergency').reduce((n, i) => n + i.count, 0)} ended as emergencies.
+      </p>
     </div>
   );
 }
