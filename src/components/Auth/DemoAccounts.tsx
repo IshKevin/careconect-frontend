@@ -15,6 +15,9 @@ const ACCOUNTS = [
   { role: 'Admin', email: 'admin@demo.isanomed.org', note: 'Users, doctors, reports' },
   { role: 'Facility admin', email: 'facility-admin@demo.isanomed.org', note: 'Services, hours, queue, reports' },
   { role: 'Reception', email: 'reception@demo.isanomed.org', note: 'Appointments and check-in' },
+  { role: 'Pharmacist', email: 'pharmacist@demo.isanomed.org', note: 'Prescriptions, stock, dispensing' },
+  { role: 'Lab technician', email: 'lab@demo.isanomed.org', note: 'Lab orders, samples, results' },
+  { role: 'Lab technician 2', email: 'lab2@demo.isanomed.org', note: 'Releases results entered by the first' },
 ];
 
 export function DemoAccounts() {

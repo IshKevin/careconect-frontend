@@ -13,6 +13,7 @@ import { useCreateFacility, useFacilities, useFacilitySettlement } from '@/hooks
 import { useAdminFacilityMutations } from '@/hooks/useFacilityOps';
 import { useOrganizations } from '@/hooks/useFacilityWorkspace';
 import type { Facility, FacilityType } from '@/types/admin-ops';
+import { RecordLicence } from '@/components/pharmacy-lab/RecordLicence';
 
 const TYPES: FacilityType[] = ['hospital', 'clinic', 'private_practice', 'health_center', 'pharmacy', 'laboratory'];
 
@@ -187,6 +188,7 @@ export default function AdminFacilitiesPage() {
                     )}
                   </td>
                   <td className="whitespace-nowrap text-right">
+                    {f.facilityType === 'pharmacy' || f.facilityType === 'laboratory' ? <RecordLicence facilityId={f.facilityId} name={f.name} /> : null}
                     <Button asChild variant="outline" size="sm" className="mr-2">
                       <Link href={`/admin/facilities/${f.facilityId}`}>Manage</Link>
                     </Button>

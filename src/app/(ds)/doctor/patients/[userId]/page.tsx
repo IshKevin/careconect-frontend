@@ -12,6 +12,7 @@ import { Empty, Loading, Notice, PageHeader, Section, formatDate } from '@/compo
 import PatientHealthPanel, { VerifyControl } from '@/components/doctor/PatientHealthPanel';
 import PatientIntakesPanel from '@/components/doctor/PatientIntakesPanel';
 import PatientClinicalWork from '@/components/clinical/PatientClinicalWork';
+import LabOrdersSection from '@/components/pharmacy-lab/LabOrdersSection';
 
 const statusOf = (item: object) => (item as { verificationStatus?: string }).verificationStatus;
 
@@ -240,6 +241,7 @@ export default function DoctorPatientRecordPage() {
 
       <PatientIntakesPanel patientUserId={patient.userId} />
       <PatientClinicalWork patientUserId={patient.userId} />
+      <LabOrdersSection patientUserId={patient.userId} canOrder={user?.userType === 'doctor'} />
       <PatientHealthPanel patientUserId={patient.userId} />
     </div>
   );
