@@ -5,6 +5,7 @@ import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText } f
 import { day, when } from '@/components/clinical/shared';
 import { itemLine } from '@/components/clinical/PrescriptionsSection';
 import { useMyPrescriptions } from '@/hooks/useClinical';
+import { SendToPharmacy } from '@/components/pharmacy-lab/SendToPharmacy';
 
 // CL12/CL13: the patient's signed (and cancelled) prescriptions. A pharmacy checks the code to
 // confirm the prescription is genuine.
@@ -45,6 +46,7 @@ export default function MyPrescriptionsPage() {
                     Code for the pharmacy: <span className="rounded-lg bg-slate-100 px-3 py-1 font-mono text-base font-semibold tracking-widest">{p.verificationCode}</span>
                   </p>
                 ) : null}
+                {p.status === 'signed' && !expired && p.integrity !== 'tampered' ? <SendToPharmacy prescriptionId={p.prescriptionId} /> : null}
               </div>
             </Section>
           );

@@ -44,6 +44,9 @@ import {
   Bell,
   Plus,
   FileCheck2,
+  FlaskConical,
+  Replace,
+  Store,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
@@ -70,6 +73,8 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Care plans', href: '/patient/care-plans', icon: ClipboardCheck },
         { name: 'Diagnoses and plans', href: '/patient/diagnoses', icon: Stethoscope },
         { name: 'Prescriptions', href: '/patient/prescriptions', icon: Pill },
+        { name: 'Pharmacy orders', href: '/patient/pharmacy-orders', icon: Store },
+        { name: 'Lab results', href: '/patient/lab-results', icon: FlaskConical },
         { name: 'Referrals', href: '/patient/referrals', icon: ArrowRightLeft },
         { name: 'Questions from my doctor', href: '/patient/questions', icon: HelpCircle },
         { name: 'Messages', href: '/patient/messages', icon: MessageSquare },
@@ -121,6 +126,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Referrals', href: '/clinical/referrals', icon: ArrowRightLeft },
         { name: 'Messages', href: '/clinical/messages', icon: MessageSquare },
         { name: 'Verify a prescription', href: '/clinical/prescriptions/verify', icon: ShieldCheck },
+        { name: 'Substitution requests', href: '/clinical/substitutions', icon: Replace },
       ],
     },
     {
@@ -161,6 +167,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Facility workspace', href: '/facility', icon: Briefcase },
         { name: 'Notices', href: '/facility/notifications', icon: Bell },
         { name: 'Register a facility', href: '/facility/register', icon: Plus },
+        { name: 'My licence', href: '/facility/licence', icon: BadgeCheck },
       ],
     },
   ],
@@ -184,6 +191,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Facilities', href: '/admin/facilities', icon: Building2 },
         { name: 'Facility registrations', href: '/admin/facility-registrations', icon: FileCheck2 },
         { name: 'Service approvals', href: '/admin/facility-services', icon: ClipboardCheck },
+        { name: 'Lab test approvals', href: '/admin/lab-tests', icon: FlaskConical },
         { name: 'Credentials', href: '/admin/credentials', icon: BadgeCheck },
         { name: 'Profile changes', href: '/admin/profile-changes', icon: UserCog },
       ],

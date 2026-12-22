@@ -5,10 +5,12 @@ export type Profession = 'doctor' | 'nurse';
 export type Urgency = 'routine' | 'soon' | 'urgent';
 export const URGENCIES: Urgency[] = ['routine', 'soon', 'urgent'];
 
-export type CredentialKind = 'medical_licence' | 'nursing_licence' | 'qualification' | 'identity';
+export type CredentialKind = 'medical_licence' | 'nursing_licence' | 'pharmacy_licence' | 'laboratory_licence' | 'qualification' | 'identity';
 export const CREDENTIAL_LABEL: Record<CredentialKind, string> = {
   medical_licence: 'Medical licence',
   nursing_licence: 'Nursing licence',
+  pharmacy_licence: 'Pharmacy licence',
+  laboratory_licence: 'Laboratory licence',
   qualification: 'Qualification',
   identity: 'Identity document',
 };
