@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation';
 import { useFacilityProfile } from '@/hooks/useFacilityOps';
 import type { WorkspaceRole } from '@/types/facility';
+import type { FacilityType } from '@/types/admin-ops';
 
 export const SELECT =
   'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
@@ -33,28 +34,46 @@ export type TabKey =
   | 'billing'
   | 'notifications'
   | 'access-reviews'
-  | 'audit';
+  | 'audit'
+  // Section 10
+  | 'pharmacy-orders'
+  | 'products'
+  | 'stock'
+  | 'reconciliation'
+  | 'lab-orders'
+  | 'lab-tests';
 
 const M = MANAGER_ROLES;
-/** Which workspace roles see which tab. The server enforces the same rules on every call. */
-export const TABS: { key: TabKey; label: string; roles: WorkspaceRole[] }[] = [
+/** Facilities that see patients; pharmacies and laboratories get their own tabs instead. */
+const CARE: FacilityType[] = ['hospital', 'clinic', 'private_practice', 'health_center'];
+/** Which workspace roles see which tab (and, where set, at which facility types). The server enforces the same rules on every call. */
+export const TABS: { key: TabKey; label: string; roles: WorkspaceRole[]; types?: FacilityType[] }[] = [
   { key: '', label: 'Overview', roles: [...M, 'receptionist', 'nurse', 'doctor', 'pharmacist', 'lab_technician', 'staff'] },
+  { key: 'pharmacy-orders', label: 'Prescriptions', roles: [...M, 'pharmacist', 'staff'], types: ['pharmacy'] },
+  { key: 'products', label: 'Products', roles: [...M, 'pharmacist', 'staff'], types: ['pharmacy'] },
+  { key: 'stock', label: 'Stock', roles: [...M, 'pharmacist', 'staff'], types: ['pharmacy'] },
+  { key: 'reconciliation', label: 'Reconciliation', roles: [...M, 'pharmacist'], types: ['pharmacy'] },
+  { key: 'lab-orders', label: 'Lab orders', roles: [...M, 'lab_technician', 'staff'], types: ['laboratory'] },
+  { key: 'lab-tests', label: 'Test catalogue', roles: [...M, 'lab_technician', 'staff'], types: ['laboratory'] },
   { key: 'profile', label: 'Profile', roles: M },
   { key: 'staff', label: 'Departments & staff', roles: M },
-  { key: 'services', label: 'Services', roles: M },
-  { key: 'schedules', label: 'Working hours', roles: [...M, 'doctor', 'nurse'] },
-  { key: 'appointments', label: 'Appointments', roles: [...M, 'receptionist', 'nurse'] },
-  { key: 'queue', label: 'Queue', roles: [...M, 'receptionist', 'nurse', 'doctor'] },
-  { key: 'workload', label: 'Workload', roles: [...M, 'receptionist'] },
-  { key: 'performance', label: 'Performance', roles: M },
-  { key: 'billing', label: 'Billing', roles: M },
+  { key: 'services', label: 'Services', roles: M, types: CARE },
+  { key: 'schedules', label: 'Working hours', roles: [...M, 'doctor', 'nurse'], types: CARE },
+  { key: 'appointments', label: 'Appointments', roles: [...M, 'receptionist', 'nurse'], types: CARE },
+  { key: 'queue', label: 'Queue', roles: [...M, 'receptionist', 'nurse', 'doctor'], types: CARE },
+  { key: 'workload', label: 'Workload', roles: [...M, 'receptionist'], types: CARE },
+  { key: 'performance', label: 'Performance', roles: M, types: CARE },
+  { key: 'billing', label: 'Billing', roles: M, types: CARE },
   { key: 'notifications', label: 'Notices sent', roles: M },
   { key: 'access-reviews', label: 'Access reviews', roles: M },
   { key: 'audit', label: 'Audit', roles: M },
 ];
 
-export const canSee = (role: WorkspaceRole | null | undefined, key: TabKey) =>
-  !!role && !!TABS.find((t) => t.key === key)?.roles.includes(role);
+export const canSee = (role: WorkspaceRole | null | undefined, key: TabKey, facilityType?: FacilityType | null) => {
+  const tab = TABS.find((t) => t.key === key);
+  if (!role || !tab?.roles.includes(role)) return false;
+  return !tab.types || !facilityType || tab.types.includes(facilityType);
+};
 
 export const isManager = (role: WorkspaceRole | null | undefined) => !!role && M.includes(role);
 

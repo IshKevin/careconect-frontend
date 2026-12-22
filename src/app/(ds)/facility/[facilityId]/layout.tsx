@@ -26,7 +26,7 @@ export default function FacilityWorkspaceLayout({ children }: { children: ReactN
     );
   }
   const f = profile.data;
-  const tabs = TABS.filter((t) => canSee(role, t.key));
+  const tabs = TABS.filter((t) => canSee(role, t.key, f.facilityType));
 
   return (
     <div className="space-y-6">
@@ -65,7 +65,7 @@ export default function FacilityWorkspaceLayout({ children }: { children: ReactN
         ))}
       </nav>
 
-      {canSee(role, current) ? children : <Notice tone="info">Your role at this facility does not include this page.</Notice>}
+      {canSee(role, current, f.facilityType) ? children : <Notice tone="info">Your role at this facility does not include this page.</Notice>}
     </div>
   );
 }

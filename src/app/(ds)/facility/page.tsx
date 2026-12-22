@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Bell, Building2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
-import { useMyMemberships } from '@/hooks/useFacilityWorkspace';
+import { toast } from 'sonner';
+import { useAcceptInvitation, useLeaveMembership, useMyMemberships } from '@/hooks/useFacilityWorkspace';
 import { useMyNotices } from '@/hooks/useFacilityOps';
 import { label } from '@/components/facility/ops/shared';
 
@@ -14,6 +15,19 @@ export default function FacilityPickerPage() {
   const { data, isLoading, error } = useMyMemberships();
   const notices = useMyNotices(true);
   const memberships = (data ?? []).filter((m) => m.status !== 'removed');
+  const accept = useAcceptInvitation();
+  const decline = useLeaveMembership();
+
+  // Any invited person (staff, nurse or doctor) accepts or declines here.
+  const respond = async (membershipId: string, facilityName: string, answer: 'accept' | 'decline') => {
+    if (answer === 'decline' && !window.confirm(`Decline the invitation to ${facilityName}?`)) return;
+    try {
+      await (answer === 'accept' ? accept : decline).mutateAsync(membershipId);
+      toast.success(answer === 'accept' ? `You joined ${facilityName}.` : 'Invitation declined.');
+    } catch (err) {
+      toast.error(errorText(err));
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -58,7 +72,7 @@ export default function FacilityPickerPage() {
                 {!m.givesAccess ? (
                   <p className="mt-3 text-xs text-muted-foreground">
                     {m.status === 'invited'
-                      ? 'Invitation waiting: accept it under My facilities.'
+                      ? 'You have been invited. Accept to get access.'
                       : m.status !== 'active'
                         ? 'No access with this membership.'
                         : m.facilityStatus !== 'verified'
@@ -69,6 +83,11 @@ export default function FacilityPickerPage() {
               </div>
               {m.givesAccess ? (
                 <Button asChild size="sm"><Link href={`/facility/${m.facilityId}`}>Open workspace</Link></Button>
+              ) : m.status === 'invited' ? (
+                <span className="flex gap-2">
+                  <Button size="sm" disabled={accept.isPending} onClick={() => respond(m.membershipId, m.facilityName, 'accept')}>Accept</Button>
+                  <Button size="sm" variant="outline" disabled={decline.isPending} onClick={() => respond(m.membershipId, m.facilityName, 'decline')}>Decline</Button>
+                </span>
               ) : (
                 <Button size="sm" variant="outline" disabled>Not available</Button>
               )}

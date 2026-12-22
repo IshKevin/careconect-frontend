@@ -38,6 +38,14 @@ export interface FacilityProfile {
   suspendedAt: string | null;
   myRole: WorkspaceRole | null;
   accessReview?: AccessReviewStatus;
+  // Section 10: pharmacies and laboratories.
+  licenceNumber?: string | null;
+  licenceIssuer?: string | null;
+  licenceExpiresOn?: string | null;
+  licenceDocumentRef?: string | null;
+  offersCollection?: boolean;
+  offersDelivery?: boolean;
+  deliveryDistricts?: string[] | null;
 }
 
 export interface ProfileInput {
@@ -49,6 +57,9 @@ export interface ProfileInput {
   description?: string | null;
   contactEmail?: string | null;
   contactPhone?: string | null;
+  offersCollection?: boolean;
+  offersDelivery?: boolean;
+  deliveryDistricts?: string[] | null;
 }
 
 // ---- FA01 registration ----
@@ -64,6 +75,10 @@ export interface RegistrationInput {
   contactEmail?: string;
   contactPhone?: string;
   description?: string;
+  licenceNumber?: string;
+  licenceIssuer?: string;
+  licenceExpiresOn?: string;
+  licenceDocumentRef?: string;
 }
 
 export interface MyRegistration {

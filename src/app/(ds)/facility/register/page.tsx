@@ -30,7 +30,14 @@ const EMPTY = {
   contactEmail: '',
   contactPhone: '',
   description: '',
+  licenceNumber: '',
+  licenceIssuer: '',
+  licenceExpiresOn: '',
+  licenceDocumentRef: '',
 };
+
+// PH01/LAB01: pharmacies and laboratories register with their operating licence.
+const needsLicence = (t: FacilityType) => t === 'pharmacy' || t === 'laboratory';
 
 export default function RegisterFacilityPage() {
   const mine = useMyRegistrations();
@@ -55,6 +62,14 @@ export default function RegisterFacilityPage() {
       contactEmail: opt(form.contactEmail),
       contactPhone: opt(form.contactPhone),
       description: opt(form.description),
+      ...(needsLicence(form.facilityType)
+        ? {
+            licenceNumber: opt(form.licenceNumber),
+            licenceIssuer: opt(form.licenceIssuer),
+            licenceExpiresOn: opt(form.licenceExpiresOn),
+            licenceDocumentRef: opt(form.licenceDocumentRef),
+          }
+        : {}),
     };
     try {
       await register.mutateAsync(body);
@@ -124,6 +139,18 @@ export default function RegisterFacilityPage() {
           <label className="space-y-1.5"><span className={LABEL}>Address</span><Input value={form.address} onChange={set('address')} maxLength={500} /></label>
           <label className="space-y-1.5"><span className={LABEL}>Contact email</span><Input type="email" value={form.contactEmail} onChange={set('contactEmail')} /></label>
           <label className="space-y-1.5"><span className={LABEL}>Contact phone</span><Input value={form.contactPhone} onChange={set('contactPhone')} maxLength={20} /></label>
+          {needsLicence(form.facilityType) ? (
+            <>
+              <h4 className="pt-2 text-sm font-semibold text-slate-900 sm:col-span-2">Operating licence</h4>
+              <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">
+                A {label(form.facilityType)} needs a valid operating licence. Only approved, licensed {form.facilityType === 'pharmacy' ? 'pharmacies receive prescriptions' : 'laboratories receive test orders'}, and an expired licence stops new orders.
+              </p>
+              <label className="space-y-1.5"><span className={LABEL}>Licence number</span><Input value={form.licenceNumber} onChange={set('licenceNumber')} required maxLength={100} /></label>
+              <label className="space-y-1.5"><span className={LABEL}>Issued by</span><Input value={form.licenceIssuer} onChange={set('licenceIssuer')} required maxLength={200} placeholder="e.g. Rwanda FDA" /></label>
+              <label className="space-y-1.5"><span className={LABEL}>Expires on</span><Input type="date" value={form.licenceExpiresOn} onChange={set('licenceExpiresOn')} required /></label>
+              <label className="space-y-1.5"><span className={LABEL}>Document reference (optional)</span><Input value={form.licenceDocumentRef} onChange={set('licenceDocumentRef')} maxLength={300} placeholder="Where the reviewer can find the licence" /></label>
+            </>
+          ) : null}
           <label className="space-y-1.5 sm:col-span-2"><span className={LABEL}>Description</span><Textarea rows={2} value={form.description} onChange={set('description')} maxLength={1000} /></label>
           <p className="text-xs text-muted-foreground sm:col-span-2">You need a verified email address to register.</p>
           <div className="flex justify-end sm:col-span-2">

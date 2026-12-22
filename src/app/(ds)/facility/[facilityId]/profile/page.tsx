@@ -29,6 +29,9 @@ export default function FacilityProfilePage() {
 
   const [form, setForm] = useState({ district: '', address: '', latitude: '', longitude: '', description: '', contactEmail: '', contactPhone: '' });
   const [days, setDays] = useState<Record<Weekday, DayRow>>(toRows(null));
+  // PH02: how a pharmacy hands over medicines.
+  const isPharmacy = f.facilityType === 'pharmacy';
+  const [handover, setHandover] = useState({ offersCollection: true, offersDelivery: false, deliveryDistricts: '' });
 
   useEffect(() => {
     setForm({
@@ -41,6 +44,11 @@ export default function FacilityProfilePage() {
       contactPhone: f.contactPhone ?? '',
     });
     setDays(toRows(f.openingHours));
+    setHandover({
+      offersCollection: f.offersCollection ?? true,
+      offersDelivery: f.offersDelivery ?? false,
+      deliveryDistricts: (f.deliveryDistricts ?? []).join(', '),
+    });
   }, [f]);
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -74,6 +82,16 @@ export default function FacilityProfilePage() {
       contactPhone: blank(form.contactPhone),
       openingHours: Object.keys(openingHours).length ? openingHours : null,
     };
+    if (isPharmacy) {
+      if (!handover.offersCollection && !handover.offersDelivery) {
+        toast.error('A pharmacy must offer collection, delivery or both.');
+        return;
+      }
+      const districts = handover.deliveryDistricts.split(',').map((d) => d.trim()).filter(Boolean);
+      body.offersCollection = handover.offersCollection;
+      body.offersDelivery = handover.offersDelivery;
+      body.deliveryDistricts = districts.length ? districts : null;
+    }
     try {
       const result = await update.mutateAsync(body);
       toast.success(result.changed.length ? `Saved: ${result.changed.join(', ')}` : 'Nothing changed');
@@ -103,6 +121,42 @@ export default function FacilityProfilePage() {
           <label className="space-y-1.5 sm:col-span-2"><span className={LABEL}>Description</span><Textarea value={form.description} onChange={set('description')} maxLength={1000} rows={3} /></label>
         </div>
       </Section>
+
+      {isPharmacy ? (
+        <Section title="Collection and delivery" description="Patients choose how to receive their medicines when they send a prescription.">
+          <div className="space-y-3 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={handover.offersCollection} onChange={(e) => setHandover((h) => ({ ...h, offersCollection: e.target.checked }))} />
+              Patients can collect at the pharmacy
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={handover.offersDelivery} onChange={(e) => setHandover((h) => ({ ...h, offersDelivery: e.target.checked }))} />
+              The pharmacy delivers
+            </label>
+            {handover.offersDelivery ? (
+              <label className="block max-w-xl space-y-1.5">
+                <span className={LABEL}>Delivery districts (comma-separated; leave empty for all)</span>
+                <Input value={handover.deliveryDistricts} onChange={(e) => setHandover((h) => ({ ...h, deliveryDistricts: e.target.value }))} placeholder="Gasabo, Kicukiro, Nyarugenge" />
+              </label>
+            ) : null}
+          </div>
+        </Section>
+      ) : null}
+
+      {f.licenceNumber !== undefined && (f.facilityType === 'pharmacy' || f.facilityType === 'laboratory') ? (
+        <Section title="Operating licence" description="Only a platform admin can record a renewed licence.">
+          <dl className="grid gap-4 text-sm sm:grid-cols-3">
+            <div><dt className="text-muted-foreground">Number</dt><dd className="font-medium">{f.licenceNumber ?? '—'}</dd></div>
+            <div><dt className="text-muted-foreground">Issued by</dt><dd>{f.licenceIssuer ?? '—'}</dd></div>
+            <div>
+              <dt className="text-muted-foreground">Expires on</dt>
+              <dd className={f.licenceExpiresOn && f.licenceExpiresOn < new Date().toISOString().slice(0, 10) ? 'font-medium text-rose-700' : ''}>
+                {f.licenceExpiresOn ?? 'Not recorded'}
+              </dd>
+            </div>
+          </dl>
+        </Section>
+      ) : null}
 
       <Section title="Opening hours" description="Patients see these in the facility directory.">
         <div className="space-y-2">
