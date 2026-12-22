@@ -43,7 +43,7 @@ export default function PatientIntakesPanel({ patientUserId }: { patientUserId: 
   );
 }
 
-function IntakeDetail({ patientUserId, intakeId }: { patientUserId: string; intakeId: string }) {
+export function IntakeDetail({ patientUserId, intakeId }: { patientUserId: string; intakeId: string }) {
   const { data, isLoading, error } = usePatientIntake(patientUserId, intakeId);
   if (isLoading) return <div className="mt-3"><Loading rows={3} /></div>;
   if (error || !data) return <Notice tone="error" className="mt-3">{errorText(error)}</Notice>;
@@ -168,22 +168,32 @@ function Feedback({
   existing: NonNullable<ClinicianIntake['ai']['summary']>['feedback'];
 }) {
   const send = useAiFeedback(patientUserId, intakeId);
-  const [editing, setEditing] = useState(false);
+  // CL08: a correction or rejection must say why; approving needs no comment.
+  const [mode, setMode] = useState<'idle' | 'editing' | 'rejecting'>('idle');
   const [draft, setDraft] = useState('');
+  const [comment, setComment] = useState('');
   const latest = existing[existing.length - 1];
 
   const submit = async (action: 'approved' | 'edited' | 'rejected') => {
     const editedStatements = action === 'edited' ? draft.split('\n').map((l) => l.trim()).filter(Boolean) : undefined;
     if (action === 'edited' && !editedStatements?.length) return toast.error('Write the corrected summary, one statement per line');
-    const comment = action === 'rejected' ? window.prompt('Why is it wrong? (optional)') ?? undefined : undefined;
+    if (action !== 'approved' && !comment.trim()) return toast.error(action === 'edited' ? 'Say why you corrected it' : 'Say why it is wrong');
     try {
-      await send.mutateAsync({ runId, action, editedStatements, comment: comment || undefined });
-      setEditing(false);
+      await send.mutateAsync({ runId, action, editedStatements, comment: action === 'approved' ? undefined : comment.trim() });
+      setMode('idle');
+      setComment('');
       toast.success('Feedback saved');
     } catch (err) {
       toast.error(errorText(err));
     }
   };
+
+  const commentField = (label: string) => (
+    <label className="block space-y-1">
+      <span className="text-xs font-medium text-slate-700">{label}</span>
+      <input className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} required />
+    </label>
+  );
 
   return (
     <div className="mt-3 space-y-2">
@@ -194,12 +204,21 @@ function Feedback({
           {latest.comment ? ` · “${latest.comment}”` : ''}
         </p>
       ) : null}
-      {editing ? (
+      {mode === 'editing' ? (
         <div className="space-y-2">
           <textarea className="min-h-24 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Corrected summary, one statement per line" />
+          {commentField('Why did you correct it?')}
           <div className="flex gap-2">
             <Button size="sm" onClick={() => submit('edited')} disabled={send.isPending}>Save correction</Button>
-            <Button size="sm" variant="outline" onClick={() => setEditing(false)}>Cancel</Button>
+            <Button size="sm" variant="outline" onClick={() => setMode('idle')}>Cancel</Button>
+          </div>
+        </div>
+      ) : mode === 'rejecting' ? (
+        <div className="space-y-2">
+          {commentField('Why is it wrong?')}
+          <div className="flex gap-2">
+            <Button size="sm" onClick={() => submit('rejected')} disabled={send.isPending}>Mark as wrong</Button>
+            <Button size="sm" variant="outline" onClick={() => setMode('idle')}>Cancel</Button>
           </div>
         </div>
       ) : (
@@ -210,12 +229,13 @@ function Feedback({
             variant="outline"
             onClick={() => {
               setDraft(output.statements.map((s) => s.text).join('\n'));
-              setEditing(true);
+              setComment('');
+              setMode('editing');
             }}
           >
             <Pencil className="size-4" /> Correct
           </Button>
-          <Button size="sm" variant="outline" onClick={() => submit('rejected')} disabled={send.isPending}><X className="size-4" /> Wrong</Button>
+          <Button size="sm" variant="outline" onClick={() => { setComment(''); setMode('rejecting'); }} disabled={send.isPending}><X className="size-4" /> Wrong</Button>
         </div>
       )}
       <p className="text-[11px] text-muted-foreground">Your review is kept to check AI quality. It does not allow anyone to train AI on patient data.</p>

@@ -83,6 +83,28 @@ const STATUS_TONE: Record<string, Tone> = {
   sent: 'blue',
   skipped: 'gray',
   unassessed: 'gray',
+  // Section 8: cases, prescriptions, referrals, tasks
+  new: 'amber',
+  assigned: 'blue',
+  awaiting_info: 'violet',
+  routine: 'gray',
+  soon: 'blue',
+  draft: 'amber',
+  signed: 'green',
+  valid: 'green',
+  intact: 'green',
+  tampered: 'red',
+  expired: 'red',
+  unsigned: 'gray',
+  declined: 'red',
+  done: 'green',
+  provisional: 'amber',
+  withdrawn: 'gray',
+  no_issue: 'green',
+  action_needed: 'amber',
+  incident_raised: 'red',
+  current: 'green',
+  replaced: 'gray',
 };
 
 export function StatusBadge({ value, className }: { value: string | null | undefined; className?: string }) {

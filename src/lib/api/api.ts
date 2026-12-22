@@ -24,7 +24,10 @@ api.interceptors.response.use(
     // Auth calls (for example a bad verification token) report their own errors.
     const url = error.config?.url ?? '';
     const hadSession = Boolean(error.config?.headers?.Authorization);
-    if (error.response?.status === 401 && hadSession && !url.startsWith('/auth/')) {
+    // Signing a prescription re-checks the password: a wrong password there is a 401 that must not
+    // end the session (the form shows "Password is not correct").
+    const passwordCheck = /\/prescriptions\/[^/]+\/sign$/.test(url);
+    if (error.response?.status === 401 && hadSession && !url.startsWith('/auth/') && !passwordCheck) {
       safeLocalStorage.removeItem('accessToken');
       safeLocalStorage.removeItem('refreshToken');
       safeLocalStorage.removeItem('user');
