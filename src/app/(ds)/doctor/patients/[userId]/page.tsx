@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Empty, Loading, Notice, PageHeader, Section, formatDate } from '@/components/dashboard/common';
 import PatientHealthPanel, { VerifyControl } from '@/components/doctor/PatientHealthPanel';
 import PatientIntakesPanel from '@/components/doctor/PatientIntakesPanel';
+import PatientClinicalWork from '@/components/clinical/PatientClinicalWork';
 
 const statusOf = (item: object) => (item as { verificationStatus?: string }).verificationStatus;
 
@@ -238,6 +239,7 @@ export default function DoctorPatientRecordPage() {
       </div>
 
       <PatientIntakesPanel patientUserId={patient.userId} />
+      <PatientClinicalWork patientUserId={patient.userId} />
       <PatientHealthPanel patientUserId={patient.userId} />
     </div>
   );

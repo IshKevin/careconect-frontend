@@ -33,6 +33,14 @@ import {
   MessageSquareText,
   Siren,
   LifeBuoy,
+  Inbox,
+  ListTodo,
+  ArrowRightLeft,
+  BadgeCheck,
+  UserCog,
+  ShieldQuestion,
+  HelpCircle,
+  Briefcase,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
@@ -57,6 +65,10 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Find a doctor', href: '/patient/search', icon: Search },
         { name: 'Consultations', href: '/patient/consultations', icon: NotebookPen },
         { name: 'Care plans', href: '/patient/care-plans', icon: ClipboardCheck },
+        { name: 'Diagnoses and plans', href: '/patient/diagnoses', icon: Stethoscope },
+        { name: 'Prescriptions', href: '/patient/prescriptions', icon: Pill },
+        { name: 'Referrals', href: '/patient/referrals', icon: ArrowRightLeft },
+        { name: 'Questions from my doctor', href: '/patient/questions', icon: HelpCircle },
         { name: 'Messages', href: '/patient/messages', icon: MessageSquare },
       ],
     },
@@ -98,11 +110,41 @@ export const NAV: Record<string, NavGroup[]> = {
       ],
     },
     {
+      label: 'Clinical work',
+      items: [
+        { name: 'Clinical workspace', href: '/clinical', icon: Briefcase },
+        { name: 'Cases', href: '/clinical/cases', icon: Inbox },
+        { name: 'Tasks', href: '/clinical/tasks', icon: ListTodo },
+        { name: 'Referrals', href: '/clinical/referrals', icon: ArrowRightLeft },
+        { name: 'Messages', href: '/clinical/messages', icon: MessageSquare },
+        { name: 'Verify a prescription', href: '/clinical/prescriptions/verify', icon: ShieldCheck },
+      ],
+    },
+    {
       label: 'Account',
       items: [
+        { name: 'Registration', href: '/clinical/profile', icon: BadgeCheck },
         { name: 'My facilities', href: '/doctor/facilities', icon: Building2 },
         { name: 'Invoices', href: '/doctor/invoices', icon: Receipt },
         { name: 'Profile', href: '/doctor/profile', icon: UserRound },
+      ],
+    },
+  ],
+  nurse: [
+    { items: [{ name: 'Dashboard', href: '/clinical', icon: LayoutDashboard }] },
+    {
+      label: 'Care',
+      items: [
+        { name: 'Tasks', href: '/clinical/tasks', icon: ListTodo },
+        { name: 'Cases', href: '/clinical/cases', icon: Inbox },
+        { name: 'Messages', href: '/clinical/messages', icon: MessageSquare },
+      ],
+    },
+    {
+      label: 'Account',
+      items: [
+        { name: 'Registration', href: '/clinical/profile', icon: BadgeCheck },
+        { name: 'My facilities', href: '/clinical/facilities', icon: Building2 },
       ],
     },
   ],
@@ -124,6 +166,16 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Doctors', href: '/admin/doctors', icon: Stethoscope },
         { name: 'Organizations', href: '/admin/organizations', icon: Landmark },
         { name: 'Facilities', href: '/admin/facilities', icon: Building2 },
+        { name: 'Credentials', href: '/admin/credentials', icon: BadgeCheck },
+        { name: 'Profile changes', href: '/admin/profile-changes', icon: UserCog },
+      ],
+    },
+    {
+      label: 'Clinical',
+      items: [
+        { name: 'Clinical cases', href: '/clinical/cases', icon: Inbox },
+        { name: 'Safety review', href: '/admin/safety-reviews', icon: ShieldQuestion },
+        { name: 'Verify a prescription', href: '/clinical/prescriptions/verify', icon: ShieldCheck },
       ],
     },
     {

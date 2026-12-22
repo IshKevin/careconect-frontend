@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +14,8 @@ import type { MyMembership } from '@/types/admin-ops';
 const label = (value: string) => value.replace(/_/g, ' ');
 
 export default function MyFacilitiesPage() {
+  // Also served at /clinical/facilities for nurses.
+  const base = usePathname().startsWith('/clinical') ? '/clinical/facilities' : '/doctor/facilities';
   const { data, isLoading, error } = useMyMemberships();
   const accept = useAcceptInvitation();
   const leave = useLeaveMembership();
@@ -109,7 +112,7 @@ export default function MyFacilitiesPage() {
                         <span className="inline-flex gap-2">
                           {m.givesAccess ? (
                             <Button asChild size="sm" variant="outline">
-                              <Link href={`/doctor/facilities/${m.facilityId}`}>{m.role === 'facility_admin' ? 'Manage' : 'Open'}</Link>
+                              <Link href={`${base}/${m.facilityId}`}>{m.role === 'facility_admin' ? 'Manage' : 'Open'}</Link>
                             </Button>
                           ) : null}
                           <Button size="sm" variant="ghost" disabled={leave.isPending} onClick={() => onLeave(m)}>

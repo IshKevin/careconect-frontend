@@ -54,6 +54,9 @@ export function useAuthHooks() {
           case 'sponsor':
             router.push('/sponsor');
             break;
+          case 'nurse':
+            router.push('/clinical');
+            break;
           default:
             setError('Invalid user type');
         }

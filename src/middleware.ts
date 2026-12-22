@@ -3,11 +3,23 @@ import type { NextRequest } from 'next/server';
 
 interface UserCookie {
   userId: string;
-  userType: 'admin' | 'doctor' | 'patient' | 'sponsor';
+  userType: 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'patient' | 'sponsor';
   email: string;
   patientId?: string;
   doctorId?: string;
 }
+
+/** Where each kind of account starts. */
+const homeOf = (userType: UserCookie['userType']) =>
+  userType === 'admin' || userType === 'super_admin'
+    ? '/admin'
+    : userType === 'doctor'
+      ? '/doctor'
+      : userType === 'nurse'
+        ? '/clinical'
+        : userType === 'sponsor'
+          ? '/sponsor'
+          : '/patient';
 
 /**
  * Production-ready middleware for route protection.
@@ -37,7 +49,9 @@ export function middleware(request: NextRequest) {
   const isSponsorPath = pathname.startsWith('/sponsor');
   // Section 7 responder console (doctors on the roster and admins; the API enforces the roster).
   const isEmergencyConsolePath = pathname === '/emergency' || pathname.startsWith('/emergency/');
-  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath;
+  // Section 8 clinical workspace: doctors, nurses, and admins (case oversight).
+  const isClinicalPath = pathname === '/clinical' || pathname.startsWith('/clinical/');
+  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath || isClinicalPath;
 
   // 3. Handle Authentication Logic
   
@@ -51,34 +65,22 @@ export function middleware(request: NextRequest) {
   // If user is logged in but tries to access login/register
   if (isAuthPage && token && user) {
     // Redirect to their respective dashboard
-    const roleBase = user.userType === 'admin' ? '/admin' : user.userType === 'doctor' ? '/doctor' : user.userType === 'sponsor' ? '/sponsor' : '/patient';
-    return NextResponse.redirect(new URL(roleBase, request.url));
+    return NextResponse.redirect(new URL(homeOf(user.userType), request.url));
   }
 
-  // 4. Handle Role-based Authorization
+  // 4. Handle Role-based Authorization. Anyone in the wrong area goes to their own home.
   if (token && user) {
-    if (isPatientPath && user.userType !== 'patient') {
-      const target = user.userType === 'admin' ? '/admin' : '/doctor';
-      return NextResponse.redirect(new URL(target, request.url));
-    }
-    if (isDoctorPath && user.userType !== 'doctor') {
-      const target = user.userType === 'admin' ? '/admin' : '/patient';
-      return NextResponse.redirect(new URL(target, request.url));
-    }
-    if (isSponsorPath && user.userType !== 'sponsor') {
-      const target = user.userType === 'admin' ? '/admin' : user.userType === 'doctor' ? '/doctor' : '/patient';
-      return NextResponse.redirect(new URL(target, request.url));
-    }
+    const home = new URL(homeOf(user.userType), request.url);
+    const isAdmin = user.userType === 'admin' || user.userType === 'super_admin';
+    if (isPatientPath && user.userType !== 'patient') return NextResponse.redirect(home);
+    if (isDoctorPath && user.userType !== 'doctor') return NextResponse.redirect(home);
+    if (isSponsorPath && user.userType !== 'sponsor') return NextResponse.redirect(home);
     if (isEmergencyConsolePath && user.userType === 'patient') {
       return NextResponse.redirect(new URL('/patient/emergency', request.url));
     }
-    if (isEmergencyConsolePath && user.userType === 'sponsor') {
-      return NextResponse.redirect(new URL('/sponsor', request.url));
-    }
-    if (isAdminPath && user.userType !== 'admin') {
-      const target = user.userType === 'doctor' ? '/doctor' : '/patient';
-      return NextResponse.redirect(new URL(target, request.url));
-    }
+    if (isEmergencyConsolePath && !isAdmin && user.userType !== 'doctor') return NextResponse.redirect(home);
+    if (isClinicalPath && !isAdmin && user.userType !== 'doctor' && user.userType !== 'nurse') return NextResponse.redirect(home);
+    if (isAdminPath && !isAdmin) return NextResponse.redirect(home);
   }
 
   return NextResponse.next();

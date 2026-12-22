@@ -1,4 +1,4 @@
-export type UserRole = 'patient' | 'doctor' | 'admin' | 'super_admin' | 'sponsor';
+export type UserRole = 'patient' | 'doctor' | 'nurse' | 'admin' | 'super_admin' | 'sponsor';
 
 export interface UserProfile {
   firstName: string;
@@ -30,7 +30,7 @@ export interface CreateUserRequest {
   email: string;
   phoneNumber: string;
   password: string;
-  userType: 'patient' | 'admin' | 'doctor' | 'sponsor';
+  userType: 'patient' | 'admin' | 'doctor' | 'nurse' | 'sponsor';
   firstName: string;
   lastName: string;
   accountStatus?: 'active' | 'suspended' | 'pending';
