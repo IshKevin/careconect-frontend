@@ -147,6 +147,9 @@ const STATUS_TONE: Record<string, Tone> = {
   not_matched: 'red',
   requested: 'amber',
   dispatch_confirmed: 'green',
+  // Section 14: message deliveries
+  queued: 'amber',
+  sending: 'blue',
 };
 
 /** label: text to show instead of the raw status (the colour still follows value). */

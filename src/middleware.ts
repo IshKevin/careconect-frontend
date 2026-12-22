@@ -58,7 +58,9 @@ export function middleware(request: NextRequest) {
   // Section 11: help & support for every signed-in account; incident reports for clinicians, staff and admins.
   const isSupportPath = pathname === '/support' || pathname.startsWith('/support/');
   const isIncidentPath = pathname === '/incidents' || pathname.startsWith('/incidents/');
-  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath || isClinicalPath || isFacilityPath || isSupportPath || isIncidentPath;
+  // Section 14: notifications and notification settings for every signed-in account.
+  const isNotificationsPath = pathname === '/notifications' || pathname.startsWith('/notifications/');
+  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath || isClinicalPath || isFacilityPath || isSupportPath || isIncidentPath || isNotificationsPath;
 
   // 3. Handle Authentication Logic
   

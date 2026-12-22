@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Activity, RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -47,7 +48,12 @@ export default function MonitoringPage() {
                   <tr key={c.key}>
                     <td className="font-medium text-slate-900">{c.label}</td>
                     <td><StatusBadge value={c.state} /><span className="sr-only">{STATE_TEXT[c.state]}</span></td>
-                    <td className="text-sm">{c.detail}</td>
+                    <td className="text-sm">
+                      {c.detail}
+                      {c.key === 'notifications' ? (
+                        <Link href="/admin/notifications" className="ml-2 whitespace-nowrap font-medium text-brand-700 hover:underline">See messages</Link>
+                      ) : null}
+                    </td>
                     <td className="text-right tabular-nums text-xs">{c.latencyMs !== undefined ? `${c.latencyMs} ms` : '—'}</td>
                   </tr>
                 ))}

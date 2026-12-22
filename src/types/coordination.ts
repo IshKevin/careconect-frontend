@@ -82,6 +82,7 @@ export const COVERAGE_STATUS_TEXT: Record<CoverageStatus, string> = {
 export interface Coverage {
   coverageId: string;
   patientUserId: string;
+  patientName: string | null;
   insurerId: string | null;
   insurerName: string | null;
   insurerListed: boolean;
@@ -113,8 +114,9 @@ export interface CoverageInput {
   policyNumber?: string;
   groupNumber?: string;
   holder?: CoverageHolder;
-  validFrom?: string;
-  validTo?: string;
+  /** On PATCH, null clears the date and leaving it out keeps it. */
+  validFrom?: string | null;
+  validTo?: string | null;
 }
 
 export type CheckResult = 'eligible' | 'not_eligible' | 'unknown' | 'error';

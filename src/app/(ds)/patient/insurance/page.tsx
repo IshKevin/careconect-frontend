@@ -177,8 +177,9 @@ function CoverageDialog({ coverage, onClose }: { coverage: Coverage | null; onCl
         policyNumber: form.policyNumber.trim(),
         groupNumber: form.groupNumber.trim(),
         holder: form.holder,
-        validFrom: form.validFrom || undefined,
-        validTo: form.validTo || undefined,
+        // Editing: a cleared date is sent as null so the server clears it. Adding: left out.
+        validFrom: form.validFrom || (coverage ? null : undefined),
+        validTo: form.validTo || (coverage ? null : undefined),
       });
       toast.success(coverage ? 'Insurance updated' : 'Insurance added. It shows as not verified until it is confirmed with your insurer.');
       onClose();

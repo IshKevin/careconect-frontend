@@ -34,6 +34,7 @@ function WorkWaitingPanel({ w }: { w: WorkWaiting }) {
     ...(w.sponsorVerifications !== undefined ? [{ label: 'Sponsors to verify', count: w.sponsorVerifications, href: '/admin/sponsors' }] : []),
     ...(w.insuranceVerifications !== undefined ? [{ label: 'Insurance to confirm', count: w.insuranceVerifications, href: '/admin/insurance' }] : []),
     ...(w.openClaims !== undefined ? [{ label: 'Open insurance claims', count: w.openClaims, href: '/admin/claims' }] : []),
+    ...(w.failedMessages !== undefined ? [{ label: 'Failed messages', count: w.failedMessages, hint: 'Not delivered and not yet followed up', href: '/admin/notifications', urgent: w.failedMessages > 0 }] : []),
   ];
   return (
     <Section title="Work waiting" description="Queues that need an admin. Open one to work through it.">

@@ -141,8 +141,7 @@ const blobError = async (error: unknown) => {
 const downloadFhir = async (url: string, params?: Params) => {
   try {
     const res = await api.get<Blob>(url, { params: clean(params), responseType: 'blob', headers: { Accept: 'application/fhir+json' } });
-    // The browser only exposes Content-Disposition across origins when the API lists it in
-    // Access-Control-Expose-Headers; otherwise the server's own naming pattern is used.
+    // The server's file name (Content-Disposition, exposed through CORS); its naming pattern if absent.
     const name = filenameFrom(res.headers['content-disposition']) ?? `isanomed-record-${kigaliToday()}.json`;
     const blob = res.data instanceof Blob ? res.data : new Blob([JSON.stringify(res.data)], { type: 'application/fhir+json' });
     const href = URL.createObjectURL(blob);

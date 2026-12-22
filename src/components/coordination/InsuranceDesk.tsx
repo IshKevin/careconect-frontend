@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Empty, Loading, Notice, Section, StatusBadge, errorText } from '@/components/dashboard/common';
 import { Field, FormDialog, SELECT, day, fieldProps, httpStatus, shortId, when, type FieldErrors } from '@/components/coordination/shared';
-import { AdminPatientPicker, FacilityPatientPicker, useFacilityPatients, type PickedPatient } from '@/components/coordination/PatientPicker';
-import { useAdminPerson, useCoordinationMutation, useCoverageChecks, useInsuranceQueue, usePatientCoverages } from '@/hooks/useCoordination';
+import { AdminPatientPicker, FacilityPatientPicker, type PickedPatient } from '@/components/coordination/PatientPicker';
+import { useCoordinationMutation, useCoverageChecks, useInsuranceQueue, usePatientCoverages } from '@/hooks/useCoordination';
 import * as CC from '@/lib/api/coordination';
 import {
   CHECK_METHODS,
@@ -30,9 +30,7 @@ const RESULT_TEXT: Record<string, string> = { eligible: 'Eligible', not_eligible
 
 export function InsuranceDesk({ facilityId }: { facilityId?: string }) {
   const queue = useInsuranceQueue();
-  const facilityPatients = useFacilityPatients(facilityId ?? '');
   const [patient, setPatient] = useState<PickedPatient | null>(null);
-  const names = new Map((facilityId ? facilityPatients.patients : []).map((p) => [p.userId, p.name]));
   const rows = (queue.data ?? []).slice(0, QUEUE_LIMIT);
 
   return (
@@ -48,14 +46,14 @@ export function InsuranceDesk({ facilityId }: { facilityId?: string }) {
               <li key={c.coverageId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                 <div className="min-w-0">
                   <p className="font-medium text-slate-900">
-                    {facilityId ? names.get(c.patientUserId) ?? `Patient ${shortId(c.patientUserId)}` : <AdminPatientName userId={c.patientUserId} />}
+                    {c.patientName ?? `Patient ${shortId(c.patientUserId)}`}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {c.insurerName ?? 'Insurer not listed'} · member {c.memberNumber}{c.policyNumber ? ` · policy ${c.policyNumber}` : ''} · added {day(c.createdAt)}
                   </p>
                 </div>
                 <Button size="sm" variant="outline"
-                  onClick={() => setPatient({ userId: c.patientUserId, name: names.get(c.patientUserId) ?? `Patient ${shortId(c.patientUserId)}` })}>
+                  onClick={() => setPatient({ userId: c.patientUserId, name: c.patientName ?? `Patient ${shortId(c.patientUserId)}` })}>
                   Open
                 </Button>
               </li>
@@ -80,11 +78,6 @@ export function InsuranceDesk({ facilityId }: { facilityId?: string }) {
       </Section>
     </div>
   );
-}
-
-function AdminPatientName({ userId }: { userId: string }) {
-  const { data } = useAdminPerson(userId);
-  return <>{data?.name ?? `Patient ${shortId(userId)}`}</>;
 }
 
 function PatientCoverages({ patientId }: { patientId: string }) {

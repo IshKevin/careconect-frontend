@@ -203,6 +203,8 @@ export interface WorkWaiting {
   sponsorVerifications?: number;
   insuranceVerifications?: number;
   openClaims?: number;
+  /** Section 14: failed messages nobody has dealt with yet (older servers leave it out). */
+  failedMessages?: number;
 }
 
 export interface AdminPerson { userId: string; email: string; userType: string; name: string }
