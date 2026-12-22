@@ -113,6 +113,28 @@ const STATUS_TONE: Record<string, Tone> = {
   incident_raised: 'red',
   current: 'green',
   replaced: 'gray',
+  // Section 11: support, incidents, monitoring, clinical content
+  waiting_on_requester: 'violet',
+  reported: 'red',
+  investigating: 'amber',
+  actions_pending: 'violet',
+  low: 'gray',
+  normal: 'gray',
+  high: 'amber',
+  moderate: 'amber',
+  major: 'red',
+  critical: 'red',
+  firing: 'red',
+  ok: 'green',
+  degraded: 'amber',
+  down: 'red',
+  not_configured: 'gray',
+  off: 'gray',
+  draft_allowed: 'amber',
+  draft_refused: 'red',
+  approved_without_record: 'red',
+  missing: 'red',
+  limited: 'blue',
 };
 
 export function StatusBadge({ value, className }: { value: string | null | undefined; className?: string }) {

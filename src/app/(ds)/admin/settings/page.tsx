@@ -11,6 +11,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Loading, Notice, PageHeader, Section, errorText } from '@/components/dashboard/common';
 import { useAiUsage } from '@/hooks/useIntake';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuthHooks } from '@/hooks/useAuth';
+import { useSettingsHistory } from '@/hooks/usePlatform';
+import { ConfirmChange, show, when } from '@/components/platform/shared';
 
 // Stored on the server (GET/PATCH /admin/settings, table system_settings). Each setting has a real effect;
 // see careconect-bn/src/services/settings.service.ts.
@@ -43,7 +47,38 @@ const EDITABLE: (keyof Settings)[] = [
   'emergencyEscalationMinutes',
 ];
 
+// AD06: changing these asks for a reason and the admin's password (switching AI off needs only a reason).
+const SENSITIVE: (keyof Settings)[] = [
+  'allowSelfSignup',
+  'emailNotifications',
+  'maintenanceMode',
+  'aiExtractEnabled',
+  'aiInterviewEnabled',
+  'aiSummaryEnabled',
+  'emergencyNumber',
+  'emergencyEscalationMinutes',
+];
+const AI_SWITCHES: (keyof Settings)[] = ['aiExtractEnabled', 'aiInterviewEnabled', 'aiSummaryEnabled'];
+
+const LABELS: Record<string, string> = {
+  supportEmail: 'Support email',
+  allowSelfSignup: 'Self sign-up',
+  emailNotifications: 'Appointment and payment emails',
+  maintenanceMode: 'Maintenance mode',
+  maintenanceMessage: 'Maintenance message',
+  patientChangeCutoffHours: 'Change cut-off (hours)',
+  aiExtractEnabled: 'AI: structure the description',
+  aiInterviewEnabled: 'AI: follow-up questions',
+  aiSummaryEnabled: 'AI: summary for the doctor',
+  emergencyNumber: 'Emergency number',
+  emergencyEscalationMinutes: 'Escalate after (minutes)',
+};
+
 export default function SettingsPage() {
+  const qc = useQueryClient();
+  const { user } = useAuthHooks();
+  const isSuperAdmin = user?.userType === 'super_admin';
+  const [confirming, setConfirming] = useState(false);
   const [saved, setSaved] = useState<Settings | null>(null);
   const [form, setForm] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -77,17 +112,25 @@ export default function SettingsPage() {
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setForm((f) => (f ? { ...f, [key]: value } : f));
 
+  const changedKeys = Object.keys(changes) as (keyof Settings)[];
+  const sensitive = changedKeys.filter((k) => SENSITIVE.includes(k));
+  const onlyAiOff = sensitive.length > 0 && sensitive.every((k) => AI_SWITCHES.includes(k) && changes[k] === false);
+  const superAdminOnly = changedKeys.filter((k) => (AI_SWITCHES.includes(k) && changes[k] === true) || k === 'emergencyNumber');
+
+  const save = async (confirm?: { reason: string; password?: string }) => {
+    const res = await api.patch<{ success: boolean; data: Settings }>('/admin/settings', { ...changes, ...(confirm ?? {}) });
+    setSaved(res.data.data);
+    setForm(res.data.data);
+    qc.invalidateQueries({ queryKey: ['platform'] });
+    toast.success('Settings saved');
+  };
+
   const onSave = async () => {
     if (!dirty) return;
-    if (changes.maintenanceMode === true && !window.confirm('Turn on maintenance mode? Patients, doctors and sponsors will not be able to make changes until you turn it off.')) {
-      return;
-    }
+    if (sensitive.length) return setConfirming(true);
     setSaving(true);
     try {
-      const res = await api.patch<{ success: boolean; data: Settings }>('/admin/settings', changes);
-      setSaved(res.data.data);
-      setForm(res.data.data);
-      toast.success('Settings saved');
+      await save();
     } catch (err) {
       toast.error(errorText(err, 'Settings could not be saved.'));
     } finally {
@@ -122,6 +165,25 @@ export default function SettingsPage() {
           <button className="font-medium underline" onClick={load}>Try again</button>
         </Notice>
       ) : null}
+
+      {superAdminOnly.length && !isSuperAdmin ? (
+        <Notice tone="warning">Only a super admin can switch AI back on or change the emergency number. Undo that change, or ask a super admin.</Notice>
+      ) : null}
+
+      <ConfirmChange
+        open={confirming}
+        onOpenChange={setConfirming}
+        title="Confirm this change"
+        needsPassword={!onlyAiOff}
+        confirmLabel="Save changes"
+        description={
+          <>
+            You are changing {sensitive.map((k) => LABELS[k] ?? k).join(', ')}.
+            {changes.maintenanceMode === true ? ' Patients, doctors and sponsors will not be able to make changes until maintenance mode is turned off.' : ''}
+          </>
+        }
+        onConfirm={(c) => save(c)}
+      />
 
       {form?.maintenanceMode && saved?.maintenanceMode ? (
         <Notice tone="warning">Maintenance mode is on. Only admins can make changes right now.</Notice>
@@ -227,6 +289,8 @@ export default function SettingsPage() {
           </Section>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{actions}</div>
+
+          <SettingsHistory />
         </>
       ) : null}
     </div>
@@ -290,5 +354,39 @@ function AiUsageTable() {
         Intakes: {data.intakes.reduce((n, i) => n + i.count, 0)} started, {data.intakes.filter((i) => i.mode === 'fixed_form').reduce((n, i) => n + i.count, 0)} used the standard questions, {data.intakes.filter((i) => i.status === 'emergency').reduce((n, i) => n + i.count, 0)} ended as emergencies.
       </p>
     </div>
+  );
+}
+
+// AD06: every change, who made it, why, and whether the password was asked.
+function SettingsHistory() {
+  const { data, isLoading, error } = useSettingsHistory();
+  return (
+    <Section flush title="Change history" description="Every settings change, newest first. Changes to protected settings show the reason given.">
+      {isLoading ? <div className="p-5"><Loading rows={2} /></div> : error ? <div className="p-5"><Notice tone="error">{errorText(error)}</Notice></div> : !data?.length ? (
+        <p className="p-5 text-sm text-muted-foreground">No changes recorded yet.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs text-muted-foreground">
+              <tr><th className="px-5 py-2 font-medium">When</th><th className="px-5 py-2 font-medium">Change</th><th className="px-5 py-2 font-medium">Reason</th><th className="px-5 py-2 font-medium">By</th></tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {data.map((c, i) => (
+                <tr key={c.changeId ?? i} className="align-top">
+                  <td className="whitespace-nowrap px-5 py-2 text-xs">{when(c.changedAt)}</td>
+                  <td className="px-5 py-2">
+                    {Object.entries(c.changes).map(([k, v]) => (
+                      <div key={k}><span className="font-medium">{LABELS[k] ?? k}</span>: {show(v.from)} → {show(v.to)}</div>
+                    ))}
+                  </td>
+                  <td className="px-5 py-2">{c.reason ?? '—'}{c.stepUp ? <span className="ml-1 text-xs text-muted-foreground">(password confirmed)</span> : null}</td>
+                  <td className="px-5 py-2 font-mono text-xs">{c.changedBy ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Section>
   );
 }
