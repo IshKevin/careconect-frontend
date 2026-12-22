@@ -18,10 +18,11 @@ type Settings = {
   emailNotifications: boolean;
   maintenanceMode: boolean;
   maintenanceMessage: string;
+  patientChangeCutoffHours: number;
   updatedAt?: string | null;
 };
 
-const EDITABLE: (keyof Settings)[] = ['supportEmail', 'allowSelfSignup', 'emailNotifications', 'maintenanceMode', 'maintenanceMessage'];
+const EDITABLE: (keyof Settings)[] = ['supportEmail', 'allowSelfSignup', 'emailNotifications', 'maintenanceMode', 'maintenanceMessage', 'patientChangeCutoffHours'];
 
 export default function SettingsPage() {
   const [saved, setSaved] = useState<Settings | null>(null);
@@ -123,11 +124,29 @@ export default function SettingsPage() {
             </SettingRow>
           </Section>
 
+          <Section title="Appointments" description="Facility policy for changes made by patients and sponsors.">
+            <SettingRow
+              id="patientChangeCutoffHours"
+              label="Change cut-off (hours)"
+              description="Patients cannot cancel or move an appointment that starts within this many hours (0 to 72). Doctors can still change it."
+            >
+              <Input
+                id="patientChangeCutoffHours"
+                type="number"
+                min={0}
+                max={72}
+                step={1}
+                value={form.patientChangeCutoffHours ?? 2}
+                onChange={(e) => set('patientChangeCutoffHours', Math.max(0, Math.min(72, Math.round(Number(e.target.value) || 0))))}
+              />
+            </SettingRow>
+          </Section>
+
           <Section title="Notifications" description="Emails sent to patients.">
             <SettingRow
               id="emailNotifications"
               label="Appointment and payment emails"
-              description="Booking confirmations and payment receipts. Password-reset and verification emails are always sent."
+              description="Booking confirmations, changes, cancellations, reminders and payment receipts. Password-reset and verification emails are always sent."
               inline
             >
               <Switch id="emailNotifications" checked={form.emailNotifications} onCheckedChange={(v) => set('emailNotifications', v)} />

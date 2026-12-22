@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Empty, Loading, Notice, PageHeader, Section, StatCard, StatusBadge, formatDate } from '@/components/dashboard/common';
 import { cn } from '@/lib/utils';
+import RecordSource from '@/components/patient/RecordSource';
 
 const selectClass =
   'h-10 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
@@ -198,6 +199,7 @@ export default function MedicalHistoryPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-semibold text-slate-900">{item.conditionName}</h3>
                   <StatusBadge value={item.status ?? 'unknown'} />
+                  <RecordSource item={item} />
                 </div>
                 <p className="text-sm text-muted-foreground">
                   Onset {formatDate(item.onsetDate)}

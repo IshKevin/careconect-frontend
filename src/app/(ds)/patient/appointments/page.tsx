@@ -7,8 +7,9 @@ import VideoCall from '@/components/consultation/VideoCall';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, formatDate, formatRwf, isOpenAppointment } from '@/components/dashboard/common';
+import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText, formatDate, formatRwf, isOpenAppointment } from '@/components/dashboard/common';
 import { cn } from '@/lib/utils';
+import { useAppConfig } from '@/hooks/useAppConfig';
 
 // Native <select> styled like the ui Input (the handlers below read e.target.name / value).
 const selectClass =
@@ -58,6 +59,7 @@ interface ApiResponse<T> {
 
 export default function PatientAppointmentsPage() {
   const { user } = useAuthHooks();
+  const { patientChangeCutoffHours: cutoffHours } = useAppConfig();
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
@@ -110,13 +112,7 @@ export default function PatientAppointmentsPage() {
       setAppointments(Array.isArray(res.data.data) ? res.data.data : []);
       setAppointmentsPagination(res.data.pagination || null);
     } catch (err: unknown) {
-      let msg = 'Failed to fetch appointments';
-      if (typeof err === 'string') msg = err;
-      else if (err && typeof err === 'object' && 'response' in err) {
-        const axiosErr = err as { response: { data?: { message?: string; error?: string } } };
-        msg = axiosErr.response.data?.message || axiosErr.response.data?.error || msg;
-      } else if (err instanceof Error) msg = err.message;
-      setError(msg); setAppointments([]);
+      setError(errorText(err, 'Failed to fetch appointments')); setAppointments([]);
     } finally {
       setLoadingState(p => ({ ...p, fetchingAppointments: false }));
     }
@@ -137,13 +133,7 @@ export default function PatientAppointmentsPage() {
       setDoctors(Array.isArray(res.data.data) ? res.data.data : []);
       setDoctorsPagination(res.data.pagination || null);
     } catch (err: unknown) {
-      let msg = 'Failed to fetch doctors';
-      if (typeof err === 'string') msg = err;
-      else if (err && typeof err === 'object' && 'response' in err) {
-        const axiosErr = err as { response: { data?: { message?: string; error?: string } } };
-        msg = axiosErr.response.data?.message || axiosErr.response.data?.error || msg;
-      } else if (err instanceof Error) msg = err.message;
-      setError(msg); setDoctors([]);
+      setError(errorText(err, 'Failed to fetch doctors')); setDoctors([]);
     } finally {
       setLoadingState(p => ({ ...p, fetchingDoctors: false }));
     }
@@ -172,8 +162,10 @@ export default function PatientAppointmentsPage() {
 
   // Coming from the doctor search (/patient/appointments?doctorId=…): preselect that doctor.
   useEffect(() => {
-    const doctorId = new URLSearchParams(window.location.search).get('doctorId');
-    if (doctorId) setNewAppointment(p => ({ ...p, doctorId }));
+    const params = new URLSearchParams(window.location.search);
+    const doctorId = params.get('doctorId');
+    const date = params.get('date');
+    if (doctorId) setNewAppointment(p => ({ ...p, doctorId, ...(date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? { scheduledDate: date } : {}) }));
   }, []);
 
   useEffect(() => {
@@ -207,13 +199,7 @@ export default function PatientAppointmentsPage() {
       setNewAppointment({ doctorId: '', appointmentType: 'consultation', scheduledDate: '', scheduledTime: '', reason: '', notes: '' });
       setAvailabilitySlots([]);
     } catch (err: unknown) {
-      let msg = 'Failed to book appointment';
-      if (typeof err === 'string') msg = err;
-      else if (err && typeof err === 'object' && 'response' in err) {
-        const axiosErr = err as { response: { data?: { message?: string; error?: string } } };
-        msg = axiosErr.response.data?.message || axiosErr.response.data?.error || msg;
-      } else if (err instanceof Error) msg = err.message;
-      setError(msg);
+      setError(errorText(err, 'Failed to book appointment'));
     } finally { setLoadingState(p => ({ ...p, booking: false })); }
   };
 
@@ -231,20 +217,13 @@ export default function PatientAppointmentsPage() {
       setSelectedAppointmentId(null);
       setRescheduleAppointment({ scheduledDate: '', scheduledTime: '' });
     } catch (err: unknown) {
-      let msg = 'Failed to reschedule appointment';
-      if (typeof err === 'string') msg = err;
-      else if (err && typeof err === 'object' && 'response' in err) {
-        const axiosErr = err as { response: { data?: { message?: string; error?: string } } };
-        msg = axiosErr.response.data?.message || axiosErr.response.data?.error || msg;
-      } else if (err instanceof Error) msg = err.message;
-      setError(msg);
+      setError(errorText(err, 'Failed to reschedule appointment'));
     } finally { setLoadingState(p => ({ ...p, rescheduling: false })); }
   };
 
   const handleCancelAppointment = async (appointmentId: string) => {
     if (!confirm('Are you sure you want to cancel this appointment?')) return;
     if (!user || user.userType !== 'patient') { setError('You must be a patient to cancel an appointment'); return; }
-    if (!cancelAppointment.cancellationReason.trim()) { setError('Cancellation reason is required'); return; }
 
     setLoadingState(p => ({ ...p, canceling: true })); setError(null);
     try {
@@ -253,13 +232,7 @@ export default function PatientAppointmentsPage() {
       setSelectedAppointmentId(null);
       setCancelAppointment({ cancellationReason: '' });
     } catch (err: unknown) {
-      let msg = 'Failed to cancel appointment';
-      if (typeof err === 'string') msg = err;
-      else if (err && typeof err === 'object' && 'response' in err) {
-        const axiosErr = err as { response: { data?: { message?: string; error?: string } } };
-        msg = axiosErr.response.data?.message || axiosErr.response.data?.error || msg;
-      } else if (err instanceof Error) msg = err.message;
-      setError(msg);
+      setError(errorText(err, 'Failed to cancel appointment'));
     } finally { setLoadingState(p => ({ ...p, canceling: false })); }
   };
 
@@ -437,17 +410,9 @@ export default function PatientAppointmentsPage() {
                           onSubmit={(e) => { e.preventDefault(); handleCancelAppointment(a.appointmentId); }}
                           className="grid gap-3"
                         >
-                          <label className="grid gap-1.5">
-                            <span className={labelClass}>Cancellation reason *</span>
-                            <Textarea
-                              name="cancellationReason"
-                              value={cancelAppointment.cancellationReason}
-                              onChange={(e) => handleInputChange(e, setCancelAppointment, cancelAppointment)}
-                              placeholder="Please provide a reason"
-                              rows={3}
-                              required
-                            />
-                          </label>
+                          <p className="text-sm text-muted-foreground">
+                            You can cancel or move an appointment up to {cutoffHours} hour{cutoffHours === 1 ? '' : 's'} before it starts. After that, contact the doctor or facility.
+                          </p>
                           <div className="flex flex-wrap gap-2 pt-1">
                             <Button type="submit" variant="destructive" disabled={loadingState.canceling}>
                               <CalendarX2 /> {loadingState.canceling ? 'Canceling…' : 'Cancel Appointment'}

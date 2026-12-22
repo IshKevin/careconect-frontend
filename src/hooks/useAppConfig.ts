@@ -7,9 +7,11 @@ export type AppConfig = {
   supportEmail: string;
   allowSelfSignup: boolean;
   maintenance: { enabled: boolean; message: string | null };
+  /** Patients cannot cancel or move an appointment that starts within this many hours. */
+  patientChangeCutoffHours: number;
 };
 
-const DEFAULTS: AppConfig = { supportEmail: 'support@isanomed.org', allowSelfSignup: true, maintenance: { enabled: false, message: null } };
+const DEFAULTS: AppConfig = { supportEmail: 'support@isanomed.org', allowSelfSignup: true, maintenance: { enabled: false, message: null }, patientChangeCutoffHours: 2 };
 
 export function useAppConfig() {
   const query = useQuery({

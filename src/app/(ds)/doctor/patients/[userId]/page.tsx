@@ -9,6 +9,9 @@ import { useAuthHooks } from '@/hooks/useAuth';
 import type { Allergy, MedicalHistory, Medication, PatientProfile } from '@/types/patient';
 import { Button } from '@/components/ui/Button';
 import { Empty, Loading, Notice, PageHeader, Section, formatDate } from '@/components/dashboard/common';
+import PatientHealthPanel, { VerifyControl } from '@/components/doctor/PatientHealthPanel';
+
+const statusOf = (item: object) => (item as { verificationStatus?: string }).verificationStatus;
 
 interface PatientSummary {
   userId: string;
@@ -142,8 +145,6 @@ export default function DoctorPatientRecordPage() {
             <div><dt className="text-xs text-muted-foreground">Blood type</dt><dd className="mt-1 font-medium">{profile.bloodType || 'Not recorded'}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Height</dt><dd className="mt-1 font-medium">{profile.height ? `${profile.height} cm` : 'Not recorded'}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Weight</dt><dd className="mt-1 font-medium">{profile.weight ? `${profile.weight} kg` : 'Not recorded'}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Emergency contact</dt><dd className="mt-1 font-medium">{profile.emergencyContactName || 'Not recorded'}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Emergency phone</dt><dd className="mt-1 font-medium">{profile.emergencyContactPhone || 'Not recorded'}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Preferred pharmacy</dt><dd className="mt-1 font-medium">{profile.preferredPharmacy || 'Not recorded'}</dd></div>
           </dl>
         ) : (
@@ -163,6 +164,7 @@ export default function DoctorPatientRecordPage() {
                     {entry.resolvedDate ? ` · resolved ${formatDate(entry.resolvedDate)}` : ''}
                   </p>
                   {entry.notes ? <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{entry.notes}</p> : null}
+                  <VerifyControl patientUserId={patient.userId} kind="history" recordId={entry.historyId} status={statusOf(entry)} />
                 </li>
               ))}
             </ul>
@@ -180,6 +182,7 @@ export default function DoctorPatientRecordPage() {
                   </p>
                   {allergy.symptoms ? <p className="mt-2 text-sm text-slate-700">Symptoms: {allergy.symptoms}</p> : null}
                   {allergy.treatmentNotes ? <p className="mt-1 text-sm text-slate-700">{allergy.treatmentNotes}</p> : null}
+                  <VerifyControl patientUserId={patient.userId} kind="allergy" recordId={allergy.allergyId} status={statusOf(allergy)} />
                 </li>
               ))}
             </ul>
@@ -197,6 +200,7 @@ export default function DoctorPatientRecordPage() {
                     {' · '}{medication.isActive ? 'Active' : 'Inactive'}
                   </p>
                   {medication.sideEffects ? <p className="mt-2 text-sm text-slate-700">Side effects: {medication.sideEffects}</p> : null}
+                  <VerifyControl patientUserId={patient.userId} kind="medication" recordId={medication.medicationId} status={statusOf(medication)} />
                 </li>
               ))}
             </ul>
@@ -231,6 +235,8 @@ export default function DoctorPatientRecordPage() {
           )}
         </Section>
       </div>
+
+      <PatientHealthPanel patientUserId={patient.userId} />
     </div>
   );
 }

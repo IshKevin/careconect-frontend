@@ -10,6 +10,7 @@ import { Empty, Loading, Notice, PageHeader, Section, StatCard, errorText, forma
 import { useAddMedication, useDeleteMedication, useMedications, useUpdateMedication } from '@/hooks/usePatient';
 import type { CreateMedicationRequest, Medication, MedicationRoute } from '@/types/patient';
 import { cn } from '@/lib/utils';
+import RecordSource from '@/components/patient/RecordSource';
 
 // Medications are stored on the server (GET/POST/PUT/DELETE /patient/medications), so the patient's doctor sees them too.
 
@@ -238,6 +239,7 @@ export default function MedicationsPage() {
                             <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset', m.isActive ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-slate-50 text-slate-500 ring-slate-500/20')}>
                               {m.isActive ? 'Current' : 'Stopped'}
                             </span>
+                            <RecordSource item={m} />
                           </div>
                           {details ? <p className="text-sm text-slate-600">{details}</p> : null}
                           {m.startDate || m.endDate ? (

@@ -7,6 +7,8 @@ import { AlertCircle, Loader2, Mic, MicOff, PhoneOff, UserRound, Video, VideoOff
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { useJoinVideoCall, JoinDetails } from '@/hooks/useVideo';
+import { useAuthHooks } from '@/hooks/useAuth';
+import { useSetConsent } from '@/hooks/usePatientHealth';
 
 // Internal WebRTC call. Media flows browser-to-browser (encrypted); the API server only relays
 // offers, answers and ICE candidates over Socket.IO in the /video namespace.
@@ -36,6 +38,10 @@ type Props = {
 export default function VideoCall({ appointmentId }: Props) {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
+  // PA06: a video consultation needs the patient's agreement; the server refuses the call without it.
+  const [needsConsent, setNeedsConsent] = useState(false);
+  const { user } = useAuthHooks();
+  const setConsent = useSetConsent();
   const [message, setMessage] = useState<string | null>(null);
   const [micOn, setMicOn] = useState(true);
   const [cameraOn, setCameraOn] = useState(true);
@@ -167,8 +173,12 @@ export default function VideoCall({ appointmentId }: Props) {
       details = await join.mutateAsync(appointmentId);
     } catch (error) {
       setPhase('error');
-      if (isAxiosError(error) && error.response?.status === 403) {
-        setMessage(error.response.data?.message || OUTSIDE_WINDOW_MESSAGE);
+      const body = isAxiosError(error) ? (error.response?.data as { message?: string; error?: { code?: string; message?: string } } | undefined) : undefined;
+      if (body?.error?.code === 'CONSENT_REQUIRED' && user?.userType === 'patient') {
+        setNeedsConsent(true);
+        setMessage('Video consultations have limits: the doctor cannot examine you in person and may ask you to visit a facility. Do you agree to continue by video?');
+      } else if (isAxiosError(error) && (error.response?.status === 403 || error.response?.status === 400)) {
+        setMessage(body?.error?.message || body?.message || OUTSIDE_WINDOW_MESSAGE);
       } else {
         setMessage('Could not start the video call. Please try again.');
       }
@@ -184,7 +194,18 @@ export default function VideoCall({ appointmentId }: Props) {
     }
   };
 
+  const agreeAndJoin = async () => {
+    try {
+      await setConsent.mutateAsync({ purpose: 'telemedicine', decision: 'granted' });
+      setNeedsConsent(false);
+      await handleJoin();
+    } catch {
+      setMessage('Your agreement could not be saved. Please try again.');
+    }
+  };
+
   const handleClose = () => {
+    setNeedsConsent(false);
     teardown();
     setMicOn(true);
     setCameraOn(true);
@@ -249,6 +270,11 @@ export default function VideoCall({ appointmentId }: Props) {
                 </span>
                 <p className="max-w-sm text-sm font-medium text-white">{status.title}</p>
                 {statusText && statusText !== status.title ? <p className="max-w-sm text-sm text-slate-400">{statusText}</p> : null}
+                {needsConsent ? (
+                  <Button size="sm" onClick={agreeAndJoin} disabled={setConsent.isPending}>
+                    {setConsent.isPending ? 'Saving…' : 'I agree, join the call'}
+                  </Button>
+                ) : null}
               </div>
             )}
 

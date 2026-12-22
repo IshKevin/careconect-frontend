@@ -24,6 +24,7 @@ import { useInvoices } from "@/hooks/usePayments";
 import { Button } from "@/components/ui/Button";
 import { Empty, Loading, PageHeader, Section, StatCard, StatusBadge, formatRwf } from "@/components/dashboard/common";
 import VideoCall from "@/components/consultation/VideoCall";
+import HealthHighlights from "@/components/patient/HealthHighlights";
 import type { Appointment } from "@/types/appointment";
 
 // Appointment date and time as one Date (scheduledDate may be "YYYY-MM-DD" or a full ISO string).
@@ -98,6 +99,8 @@ export default function Page() {
         />
         <StatCard label="Medications" value={isLoadingMeds ? "—" : (medications?.length ?? 0)} hint="on your record" icon={Pill} tone="violet" />
       </div>
+
+      <HealthHighlights />
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Next appointment */}
@@ -193,6 +196,7 @@ export default function Page() {
               { href: "/patient/search", label: "Book appointment", hint: "Find a doctor and pick a time", icon: CalendarPlus },
               { href: "/patient/invoices", label: "Pay invoices", hint: "Settle your consultation bills", icon: CreditCard },
               { href: "/patient/medical-history", label: "Health record", hint: "Conditions, allergies, medications", icon: FileHeart },
+              { href: "/patient/symptoms", label: "Symptom check-in", hint: "Note how you feel for your doctor", icon: Stethoscope },
             ].map(({ href, label, hint, icon: Icon }) => (
               <Link
                 key={href}

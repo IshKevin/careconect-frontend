@@ -12,6 +12,7 @@ import { Empty, Notice, PageHeader } from '@/components/dashboard/common';
 interface Doctor {
   doctorId: string;
   specialty: string;
+  facilityName?: string | null;
   user: {
     profile?: {
       firstName: string;
@@ -31,6 +32,8 @@ export default function SearchDoctorsPage() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>('All');
+  // PC01: only doctors with an open slot on this day (checked by the server against their schedule).
+  const [availableOn, setAvailableOn] = useState('');
 
   useEffect(() => {
     const fetchDoctors = async () => {
@@ -38,7 +41,7 @@ export default function SearchDoctorsPage() {
       setError(null);
       try {
         const response = await api.get<ApiResponse<Doctor[]>>('/doctors/public/search', {
-          params: { limit: 100 },
+          params: { limit: 100, ...(availableOn ? { availableOn } : {}) },
         });
         setDoctors(Array.isArray(response.data.data) ? response.data.data : []);
       } catch (err: unknown) {
@@ -49,7 +52,7 @@ export default function SearchDoctorsPage() {
       }
     };
     fetchDoctors();
-  }, []);
+  }, [availableOn]);
 
   const specialties = useMemo(() => {
     const s = new Set(doctors.map(d => d.specialty));
@@ -59,7 +62,8 @@ export default function SearchDoctorsPage() {
   const filteredDoctors = useMemo(() => {
     return doctors.filter(d => {
       const name = `${d.user.profile?.firstName} ${d.user.profile?.lastName}`.toLowerCase();
-      const matchSearch = name.includes(searchQuery.toLowerCase()) || d.specialty.toLowerCase().includes(searchQuery.toLowerCase());
+      const q = searchQuery.toLowerCase();
+      const matchSearch = name.includes(q) || d.specialty.toLowerCase().includes(q) || (d.facilityName ?? '').toLowerCase().includes(q);
       const matchSpecialty = selectedSpecialty === 'All' || d.specialty === selectedSpecialty;
       return matchSearch && matchSpecialty;
     });
@@ -76,13 +80,13 @@ export default function SearchDoctorsPage() {
 
       {/* Search and filters */}
       <div className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)] sm:p-5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_220px]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_220px_180px]">
           <label className="grid gap-1.5">
             <span className="text-sm font-medium text-slate-700">Search</span>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
               <Input
-                placeholder="Doctor name or specialty…"
+                placeholder="Doctor, specialty or facility…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
@@ -104,6 +108,11 @@ export default function SearchDoctorsPage() {
                 ))}
               </select>
             </div>
+          </label>
+
+          <label className="grid gap-1.5">
+            <span className="text-sm font-medium text-slate-700">Available on</span>
+            <Input type="date" min={new Date().toISOString().slice(0, 10)} value={availableOn} onChange={(e) => setAvailableOn(e.target.value)} />
           </label>
         </div>
       </div>
@@ -143,11 +152,12 @@ export default function SearchDoctorsPage() {
                       <Stethoscope className="size-3.5 shrink-0" />
                       <span className="truncate">{doctor.specialty}</span>
                     </p>
+                    {doctor.facilityName ? <p className="truncate text-xs text-muted-foreground">{doctor.facilityName}</p> : null}
                   </div>
                 </div>
 
                 <Button asChild className="mt-auto w-full">
-                  <Link href={`/patient/appointments?doctorId=${encodeURIComponent(doctor.doctorId)}#book`}>
+                  <Link href={`/patient/appointments?doctorId=${encodeURIComponent(doctor.doctorId)}${availableOn ? `&date=${availableOn}` : ''}#book`}>
                     <Calendar /> Book appointment
                   </Link>
                 </Button>
@@ -159,7 +169,7 @@ export default function SearchDoctorsPage() {
             <Empty
               icon={UserRound}
               action={
-                <Button variant="outline" size="sm" onClick={() => { setSearchQuery(''); setSelectedSpecialty('All'); }}>
+                <Button variant="outline" size="sm" onClick={() => { setSearchQuery(''); setSelectedSpecialty('All'); setAvailableOn(''); }}>
                   Clear all filters
                 </Button>
               }

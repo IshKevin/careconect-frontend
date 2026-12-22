@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { BadgeCheck, Pencil, Plus, Search, ShieldAlert, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, ShieldAlert, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -10,6 +10,7 @@ import { Empty, Loading, Notice, PageHeader, Section, errorText, formatDate } fr
 import { useAddAllergy, useAllergies, useDeleteAllergy, useUpdateAllergy } from '@/hooks/usePatient';
 import type { Allergy, AllergenType, CreateAllergyRequest, Severity } from '@/types/patient';
 import { cn } from '@/lib/utils';
+import RecordSource from '@/components/patient/RecordSource';
 
 // Allergies are stored on the server (GET/POST/PUT/DELETE /patient/allergies), so the patient's doctor sees them too.
 
@@ -205,9 +206,7 @@ export default function AllergiesPage() {
                           <p className="font-medium text-slate-900">{a.allergenName}</p>
                           <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset', SEVERITY_CLASS[severity])}>{severity}</span>
                           <span className="text-xs text-muted-foreground">{TYPES.find((t) => t.value === a.allergenType)?.label ?? a.allergenType}</span>
-                          {a.verifiedByDoctor ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-700"><BadgeCheck className="size-3.5" /> Confirmed by your doctor</span>
-                          ) : null}
+                          <RecordSource item={a} />
                         </div>
                         {a.symptoms ? <p className="text-sm text-slate-600">Reaction: {a.symptoms}</p> : null}
                         {a.treatmentNotes ? <p className="text-sm text-slate-600">{a.treatmentNotes}</p> : null}

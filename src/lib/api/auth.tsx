@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { User } from '../../types/auth';
 import { safeLocalStorage } from '../storage';
+import api from './api';
 
 interface AuthContextType {
   user: User | null;
@@ -75,6 +76,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    // End the session on the server too, so the token stops working everywhere it may have been copied.
+    // Fire-and-forget: signing out locally must not wait on, or fail because of, the network.
+    const accessToken = safeLocalStorage.getItem('accessToken');
+    if (accessToken) {
+      api.post('/auth/logout', undefined, { headers: { Authorization: `Bearer ${accessToken}` } }).catch(() => undefined);
+    }
     setUserState(null);
     setIsAuthenticated(false);
     safeLocalStorage.removeItem('accessToken');

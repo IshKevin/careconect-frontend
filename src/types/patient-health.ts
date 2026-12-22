@@ -1,0 +1,172 @@
+// Section 5 (patient application) API types. They mirror careconect-bn/src/routes/patient-health.router.ts.
+
+export type ConsentPurpose = 'privacy_notice' | 'telemedicine' | 'ai_assistance' | 'research_analytics' | 'marketing';
+
+export interface ConsentState {
+  purpose: ConsentPurpose;
+  title: string;
+  description: string;
+  enforced: string;
+  withdrawable: boolean;
+  currentVersion: string;
+  status: 'granted' | 'withdrawn' | 'not_set';
+  agreedVersion: string | null;
+  recordedAt: string | null;
+  needsReview: boolean;
+}
+
+export interface ConsentHistoryItem {
+  consentId: string;
+  purpose: ConsentPurpose;
+  status: 'granted' | 'withdrawn';
+  policyVersion: string;
+  recordedAt: string;
+}
+
+export type ContactVerificationStatus = 'unverified' | 'pending' | 'verified' | 'declined';
+
+export interface EmergencyContact {
+  contactId: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  relationship: string | null;
+  isPrimary: boolean;
+  verificationStatus: ContactVerificationStatus;
+  verificationSentAt: string | null;
+  verifiedAt: string | null;
+}
+
+export interface EmergencyContactInput {
+  name: string;
+  phone: string;
+  email?: string | null;
+  relationship?: string | null;
+  isPrimary?: boolean;
+}
+
+export interface AccessEvent {
+  id: string;
+  at: string;
+  who: string;
+  role: string;
+  what: string;
+  outcome: 'allowed' | 'refused' | 'in progress';
+}
+
+export type MeasurementFlag = 'normal' | 'low' | 'high' | 'urgent';
+
+export interface MeasurementType {
+  type: string;
+  label: string;
+  units: string[];
+  twoValues: boolean;
+}
+
+export interface Measurement {
+  measurementId: string;
+  type: string;
+  label: string;
+  value: number;
+  value2: number | null;
+  unit: string;
+  flag: MeasurementFlag;
+  measuredAt: string;
+  source: 'patient' | 'clinician' | 'device';
+  notes: string | null;
+  advice?: string | null;
+}
+
+export interface MeasurementInput {
+  type: string;
+  value: number;
+  value2?: number;
+  unit: string;
+  measuredAt: string;
+  notes?: string;
+}
+
+export type SymptomTrend = 'new' | 'better' | 'same' | 'worse';
+
+export interface SymptomCheckin {
+  checkinId: string;
+  symptoms: string[];
+  severity: number;
+  startedOn: string | null;
+  trend: SymptomTrend;
+  warningSigns: string[];
+  notes: string | null;
+  createdAt: string;
+  urgent?: boolean;
+  advice?: string;
+}
+
+export interface SymptomInput {
+  symptoms: string[];
+  severity: number;
+  startedOn?: string;
+  trend: SymptomTrend;
+  warningSigns?: string[];
+  notes?: string;
+}
+
+export interface CarePlan {
+  planId: string;
+  title: string;
+  status: 'active' | 'completed' | 'cancelled';
+  version: number;
+  goals: string[];
+  instructions: string;
+  reviewDate: string | null;
+  changeNote: string | null;
+  approvedAt: string;
+  createdAt: string;
+  updatedAt: string;
+  doctorId: string;
+  doctorSpecialty: string | null;
+  doctorFirstName: string | null;
+  doctorLastName: string | null;
+}
+
+export interface CarePlanVersion {
+  version: number;
+  goals: string[];
+  instructions: string;
+  reviewDate: string | null;
+  changeNote: string | null;
+  approvedAt: string;
+}
+
+export interface CarePlanInput {
+  title?: string;
+  goals: string[];
+  instructions: string;
+  reviewDate?: string | null;
+  changeNote?: string;
+}
+
+export interface TimelineEvent {
+  id: string;
+  kind: 'appointment' | 'consultation' | 'measurement' | 'symptom_checkin' | 'care_plan' | 'condition' | 'allergy' | 'medication';
+  occurredAt: string;
+  title: string;
+  detail: string | null;
+  source: string;
+  link: string | null;
+}
+
+export interface TimelinePage {
+  events: TimelineEvent[];
+  nextBefore: string | null;
+}
+
+export interface PatientPreferences {
+  preferredCommunicationMethod: 'email' | 'sms' | 'phone' | 'app_notification';
+  appointmentReminderTiming: number;
+  appointmentReminders: boolean;
+  language: 'en' | 'rw';
+  textSize: 'normal' | 'large' | 'larger';
+  updatedAt: string | null;
+}
+
+export type RecordKind = 'allergy' | 'medication' | 'history';

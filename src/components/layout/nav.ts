@@ -21,6 +21,15 @@ import {
   Clock,
   ClipboardList,
   Link2,
+  Landmark,
+  Activity,
+  Stethoscope as SymptomIcon,
+  ClipboardCheck,
+  History,
+  NotebookPen,
+  PhoneCall,
+  ShieldCheck,
+  Eye,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
@@ -36,15 +45,21 @@ export const NAV: Record<string, NavGroup[]> = {
       items: [
         { name: 'Appointments', href: '/patient/appointments', icon: CalendarDays },
         { name: 'Find a doctor', href: '/patient/search', icon: Search },
+        { name: 'Consultations', href: '/patient/consultations', icon: NotebookPen },
+        { name: 'Care plans', href: '/patient/care-plans', icon: ClipboardCheck },
         { name: 'Messages', href: '/patient/messages', icon: MessageSquare },
       ],
     },
     {
       label: 'Health record',
       items: [
+        { name: 'Timeline', href: '/patient/timeline', icon: History },
+        { name: 'Measurements', href: '/patient/measurements', icon: Activity },
+        { name: 'Symptom check-in', href: '/patient/symptoms', icon: SymptomIcon },
         { name: 'Medical history', href: '/patient/medical-history', icon: FileHeart },
         { name: 'Allergies', href: '/patient/allergies', icon: ShieldAlert },
         { name: 'Medications', href: '/patient/medications', icon: Pill },
+        { name: 'Emergency contacts', href: '/patient/emergency-contacts', icon: PhoneCall },
       ],
     },
     {
@@ -52,6 +67,8 @@ export const NAV: Record<string, NavGroup[]> = {
       items: [
         { name: 'Invoices', href: '/patient/invoices', icon: Receipt },
         { name: 'Sponsors', href: '/patient/sponsors', icon: HeartHandshake },
+        { name: 'Privacy & consent', href: '/patient/consents', icon: ShieldCheck },
+        { name: 'Who viewed my record', href: '/patient/access-history', icon: Eye },
         { name: 'Preferences', href: '/patient/preferences', icon: SlidersHorizontal },
         { name: 'Profile', href: '/patient/profile', icon: UserRound },
       ],
@@ -72,6 +89,7 @@ export const NAV: Record<string, NavGroup[]> = {
     {
       label: 'Account',
       items: [
+        { name: 'My facilities', href: '/doctor/facilities', icon: Building2 },
         { name: 'Invoices', href: '/doctor/invoices', icon: Receipt },
         { name: 'Profile', href: '/doctor/profile', icon: UserRound },
       ],
@@ -93,6 +111,7 @@ export const NAV: Record<string, NavGroup[]> = {
       items: [
         { name: 'Users', href: '/admin/users', icon: Users },
         { name: 'Doctors', href: '/admin/doctors', icon: Stethoscope },
+        { name: 'Organizations', href: '/admin/organizations', icon: Landmark },
         { name: 'Facilities', href: '/admin/facilities', icon: Building2 },
       ],
     },

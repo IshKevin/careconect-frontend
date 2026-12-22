@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
@@ -9,9 +10,10 @@ import { Building2, X } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatCard, StatusBadge, errorText, formatRwf } from '@/components/dashboard/common';
 import { useCreateFacility, useFacilities, useFacilitySettlement, useUpdateFacility } from '@/hooks/useDashboards';
+import { useOrganizations } from '@/hooks/useFacilityWorkspace';
 import type { FacilityType, VerificationStatus } from '@/types/admin-ops';
 
-const TYPES: FacilityType[] = ['hospital', 'clinic', 'private_practice', 'health_center'];
+const TYPES: FacilityType[] = ['hospital', 'clinic', 'private_practice', 'health_center', 'pharmacy', 'laboratory'];
 const STATUSES: VerificationStatus[] = ['pending', 'verified', 'rejected', 'suspended'];
 
 // Native select styled like the ui Input.
@@ -19,10 +21,13 @@ const NATIVE_SELECT =
   'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm capitalize shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:opacity-50';
 const LABEL = 'text-sm font-medium text-slate-700';
 
-const emptyForm = { name: '', facilityType: 'clinic' as FacilityType, registrationNumber: '', district: '', contactEmail: '', contactPhone: '' };
+const emptyForm = { organizationId: '', name: '', facilityType: 'clinic' as FacilityType, registrationNumber: '', district: '', contactEmail: '', contactPhone: '' };
 
 export default function AdminFacilitiesPage() {
   const { data: facilities, isLoading, error } = useFacilities();
+  const organizations = useOrganizations();
+  // A facility can only be registered under an organization that is not suspended or closed.
+  const openOrganizations = (organizations.data ?? []).filter((o) => o.status === 'pending' || o.status === 'active');
   const create = useCreateFacility();
   const update = useUpdateFacility();
   const [form, setForm] = useState(emptyForm);
@@ -33,6 +38,7 @@ export default function AdminFacilitiesPage() {
     e.preventDefault();
     try {
       await create.mutateAsync({
+        organizationId: form.organizationId,
         name: form.name.trim(),
         facilityType: form.facilityType,
         registrationNumber: form.registrationNumber.trim(),
@@ -60,11 +66,22 @@ export default function AdminFacilitiesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Facilities"
-        description="Verify a facility before assigning doctors. Settlement is calculated per facility."
+        description="Every facility belongs to an organization. Verify a facility before assigning doctors. Settlement is calculated per facility."
+        actions={<Button asChild variant="outline"><Link href="/admin/organizations">Organizations</Link></Button>}
       />
 
       <Section title="Register a facility" description="New facilities start as pending until verified.">
+        {organizations.data && openOrganizations.length === 0 ? (
+          <Notice tone="warning">Register an organization first: every facility must belong to one.</Notice>
+        ) : null}
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="f-org" className={LABEL}>Organization</Label>
+            <select id="f-org" required value={form.organizationId} onChange={(e) => setForm({ ...form, organizationId: e.target.value })} className={cn(NATIVE_SELECT, 'normal-case')}>
+              <option value="" disabled>Choose…</option>
+              {openOrganizations.map((o) => <option key={o.organizationId} value={o.organizationId}>{o.name}</option>)}
+            </select>
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="f-name" className={LABEL}>Name</Label>
             <Input id="f-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -109,6 +126,7 @@ export default function AdminFacilitiesPage() {
             <thead>
               <tr>
                 <th>Name</th>
+                <th>Organization</th>
                 <th>Type</th>
                 <th>Reg. no.</th>
                 <th className="text-right">Doctors</th>
@@ -121,6 +139,10 @@ export default function AdminFacilitiesPage() {
               {facilities.map((f) => (
                 <tr key={f.facilityId} className={selected === f.facilityId ? 'bg-brand-50/60' : undefined}>
                   <td className="whitespace-nowrap font-medium text-slate-900">{f.name}</td>
+                  <td className="whitespace-nowrap text-slate-700">
+                    {f.organizationName ?? '—'}
+                    {f.organizationStatus && f.organizationStatus !== 'active' ? <StatusBadge className="ml-2" value={f.organizationStatus} /> : null}
+                  </td>
                   <td className="whitespace-nowrap capitalize text-slate-700">{f.facilityType.replace(/_/g, ' ')}</td>
                   <td className="whitespace-nowrap text-slate-700">{f.registrationNumber}</td>
                   <td className="text-right tabular-nums text-slate-700">{f.doctorCount}</td>
@@ -136,7 +158,10 @@ export default function AdminFacilitiesPage() {
                       {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </td>
-                  <td className="text-right">
+                  <td className="whitespace-nowrap text-right">
+                    <Button asChild variant="outline" size="sm" className="mr-2">
+                      <Link href={`/admin/facilities/${f.facilityId}`}>Manage</Link>
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"

@@ -28,7 +28,7 @@ export const errorText = (error: unknown, fallback = 'Something went wrong. Plea
 
 /** An appointment that can still be joined, rescheduled or cancelled (not finished or called off). */
 export const isOpenAppointment = (status: string | null | undefined) =>
-  !['completed', 'cancelled', 'no_show', 'rescheduled'].includes((status ?? '').toLowerCase());
+  !['completed', 'cancelled', 'no_show'].includes((status ?? '').toLowerCase());
 
 type Tone = 'green' | 'blue' | 'amber' | 'red' | 'violet' | 'gray';
 
@@ -44,6 +44,10 @@ const TONE_CLASSES: Record<Tone, { badge: string; dot: string }> = {
 const STATUS_TONE: Record<string, Tone> = {
   pending: 'amber',
   pending_verification: 'amber',
+  pending_approval: 'amber',
+  invited: 'blue',
+  closed: 'gray',
+  removed: 'gray',
   in_progress: 'amber',
   active: 'green',
   verified: 'green',

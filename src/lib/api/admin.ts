@@ -11,6 +11,9 @@ import {
     Facility,
     FacilityCreateInput,
     FacilitySettlement,
+    Organization,
+    OrganizationCreateInput,
+    OrganizationStatus,
     ReconciliationRun,
     Refund,
     RefundStatus,
@@ -96,3 +99,14 @@ export const getReconciliationRuns = async () =>
 
 export const getReconciliationRun = async (runId: string) =>
     (await api.get<{ success: boolean; data: ReconciliationRun }>(`/admin/reconciliation/runs/${runId}`)).data.data;
+
+// ---- Organizations (PF07) ----
+
+export const getOrganizations = async () =>
+    (await api.get<{ success: boolean; data: Organization[] }>('/admin/organizations')).data.data;
+
+export const createOrganization = async (body: OrganizationCreateInput) =>
+    (await api.post<{ success: boolean; data: Organization }>('/admin/organizations', body)).data.data;
+
+export const updateOrganization = async (organizationId: string, body: Partial<OrganizationCreateInput> & { status?: OrganizationStatus }) =>
+    (await api.patch<{ success: boolean; data: Organization }>(`/admin/organizations/${organizationId}`, body)).data.data;

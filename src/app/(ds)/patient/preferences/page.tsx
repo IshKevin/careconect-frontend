@@ -1,135 +1,123 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useAuthHooks } from '@/hooks/useAuth';
-import api from '@/lib/api/api';
-import { Bell, MessageSquare, Settings2 } from 'lucide-react';
+import Link from 'next/link';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/input';
-import { Empty, Loading, Notice, PageHeader, Section } from '@/components/dashboard/common';
+import { Switch } from '@/components/ui/switch';
+import { Loading, Notice, PageHeader, Section, errorText } from '@/components/dashboard/common';
+import { applyTextSize } from '@/components/patient/TextSize';
+import { usePatientPreferences, useSavePreferences } from '@/hooks/usePatientHealth';
+import type { PatientPreferences } from '@/types/patient-health';
 
-interface Preferences {
-  preferredCommunicationMethod: string;
-  appointmentReminderTiming: number;
-}
+// PB09: reminders, language and text size. Saved on the server, so they apply on every device.
+// Consent choices (research, news, video) are on the Privacy & consent page.
+
+const REMINDER_OPTIONS = [1, 2, 4, 12, 24, 48];
+const select = 'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm';
 
 export default function PreferencesPage() {
-  const { user } = useAuthHooks();
-  const [preferences, setPreferences] = useState<Preferences | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { data, isLoading, error } = usePatientPreferences();
+  const save = useSavePreferences();
+  const [form, setForm] = useState<PatientPreferences | null>(null);
 
   useEffect(() => {
-    const fetchPreferences = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await api.get<{ success: boolean; data: Preferences | null }>('/patient/preferences');
-        // The API answers { success, data }; data is null until the patient saves preferences.
-        setPreferences(response.data?.data ?? null);
-      } catch (err: unknown) {
-        console.error('Fetch preferences error:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPreferences();
-  }, []);
+    if (data) setForm(data);
+  }, [data]);
 
-  if (!user || user.userType !== 'patient') {
-    return (
-      <Notice tone="error">Please log in as a patient to manage your preferences.</Notice>
-    );
-  }
-
-  const method = preferences?.preferredCommunicationMethod
-    ? String(preferences.preferredCommunicationMethod).toLowerCase()
-    : '';
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form) return;
+    try {
+      const saved = await save.mutateAsync({
+        preferredCommunicationMethod: form.preferredCommunicationMethod,
+        appointmentReminderTiming: form.appointmentReminderTiming,
+        appointmentReminders: form.appointmentReminders,
+        language: form.language,
+        textSize: form.textSize,
+      });
+      applyTextSize(saved.textSize);
+      toast.success('Preferences saved');
+    } catch (err) {
+      toast.error(errorText(err));
+    }
+  };
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Preferences" description="How we contact you and when we remind you about appointments." />
-
-      {error && <Notice tone="error">{error}</Notice>}
-
-      <Section title="Your current settings">
-        {loading ? (
-          <Loading rows={2} />
-        ) : !preferences ? (
-          <Empty icon={Settings2}>No preferences found. Default settings are active.</Empty>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
-                <MessageSquare className="size-5" />
-              </span>
-              <div>
-                <p className="text-sm text-muted-foreground">Preferred communication</p>
-                <p className="mt-0.5 font-medium text-slate-900">{prettyMethod(method)}</p>
-              </div>
+      <PageHeader title="Preferences" description="Reminders, language and text size." />
+      {error ? <Notice tone="error">{errorText(error)}</Notice> : null}
+      {isLoading || !form ? (
+        <Loading rows={3} />
+      ) : (
+        <form onSubmit={submit} className="space-y-6">
+          <Section title="Appointment reminders" description="Reminders say only the date and time, never why you are seeing a doctor.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm sm:col-span-2">
+                <span>Send me a reminder before each appointment</span>
+                <Switch checked={form.appointmentReminders} onCheckedChange={(v) => setForm({ ...form, appointmentReminders: v })} aria-label="Appointment reminders" />
+              </label>
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium text-slate-700">How long before</span>
+                <select className={select} disabled={!form.appointmentReminders} value={form.appointmentReminderTiming} onChange={(e) => setForm({ ...form, appointmentReminderTiming: Number(e.target.value) })}>
+                  {[...new Set([...REMINDER_OPTIONS, form.appointmentReminderTiming])].sort((a, b) => a - b).map((h) => (
+                    <option key={h} value={h}>{h < 24 ? `${h} hour${h === 1 ? '' : 's'}` : `${h / 24} day${h === 24 ? '' : 's'}`}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium text-slate-700">Contact me by</span>
+                <select className={select} value={form.preferredCommunicationMethod} onChange={(e) => setForm({ ...form, preferredCommunicationMethod: e.target.value as PatientPreferences['preferredCommunicationMethod'] })}>
+                  <option value="email">Email</option>
+                  <option value="sms">SMS</option>
+                  <option value="phone">Phone call</option>
+                  <option value="app_notification">App notification</option>
+                </select>
+                {form.preferredCommunicationMethod !== 'email' ? (
+                  <span className="text-xs text-amber-700">For now, reminders are sent by email only. Your choice is saved for when other channels are added.</span>
+                ) : null}
+              </label>
             </div>
+          </Section>
 
-            <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
-                <Bell className="size-5" />
-              </span>
-              <div>
-                <p className="text-sm text-muted-foreground">Appointment reminder</p>
-                <p className="mt-0.5 font-medium text-slate-900">
-                  {`${preferences.appointmentReminderTiming} hour${Number(preferences.appointmentReminderTiming) === 1 ? '' : 's'} before`}
-                </p>
-              </div>
+          <Section title="Language and text">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium text-slate-700">Language</span>
+                <select className={select} value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value as PatientPreferences['language'] })}>
+                  <option value="en">English</option>
+                  <option value="rw">Kinyarwanda</option>
+                </select>
+                {form.language === 'rw' ? (
+                  <span className="text-xs text-amber-700">Kinyarwanda screens are being translated and checked. Until then IsanoMed stays in English; your choice is saved.</span>
+                ) : null}
+              </label>
+              <fieldset className="grid gap-1.5 text-sm">
+                <legend className="mb-1.5 font-medium text-slate-700">Text size</legend>
+                <div className="flex gap-2">
+                  {(['normal', 'large', 'larger'] as const).map((size, i) => (
+                    <Button
+                      key={size}
+                      type="button"
+                      variant={form.textSize === size ? 'default' : 'outline'}
+                      aria-pressed={form.textSize === size}
+                      onClick={() => setForm({ ...form, textSize: size })}
+                      style={{ fontSize: `${0.875 + i * 0.125}rem` }}
+                    >
+                      Aa <span className="sr-only">{size}</span>
+                    </Button>
+                  ))}
+                </div>
+              </fieldset>
             </div>
-          </div>
-        )}
-      </Section>
+          </Section>
 
-      <Section title="Update preferences" description="Changing these settings is not available yet.">
-        {/* keyed so the read-only fields show the loaded values, not the defaults from the first render */}
-        <form key={`${method}-${preferences?.appointmentReminderTiming ?? ""}`} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="grid gap-1.5">
-            <span className="text-sm font-medium text-slate-700">Preferred communication</span>
-            <select
-              disabled
-              defaultValue={method || 'email'}
-              className="h-10 w-full cursor-not-allowed rounded-lg border border-input bg-slate-50 px-3 text-sm text-slate-500 outline-none"
-            >
-              <option value="email">Email</option>
-              <option value="sms">SMS</option>
-              <option value="call">Phone Call</option>
-              <option value="in-app">In-app</option>
-            </select>
-          </label>
-
-          <label className="grid gap-1.5">
-            <span className="text-sm font-medium text-slate-700">Reminder timing (hours before)</span>
-            <Input
-              disabled
-              type="number"
-              min={0}
-              defaultValue={preferences?.appointmentReminderTiming ?? 24}
-            />
-          </label>
-
-          <div className="flex justify-end sm:col-span-2">
-            <Button type="button" disabled title="Coming soon">
-              Save changes
-            </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</Button>
+            <Link className="text-sm text-brand-700 underline" href="/patient/consents">Privacy &amp; consent choices</Link>
           </div>
         </form>
-      </Section>
+      )}
     </div>
   );
-}
-
-function prettyMethod(m: string) {
-  switch (m) {
-    case 'sms': return 'SMS';
-    case 'email': return 'Email';
-    case 'call': return 'Phone Call';
-    case 'in-app':
-    case 'inapp':
-    case 'in_app': return 'In-app';
-    default: return m ? m.charAt(0).toUpperCase() + m.slice(1) : '—';
-  }
 }
