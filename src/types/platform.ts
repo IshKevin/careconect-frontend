@@ -199,6 +199,10 @@ export interface WorkWaiting {
   supportTickets: TicketCounts;
   incidents: IncidentCounts;
   serviceAlerts: { alertId: string; checkKey: string; detail: string | null; startedAt: string }[];
+  /** Section 13 (older servers leave these out). */
+  sponsorVerifications?: number;
+  insuranceVerifications?: number;
+  openClaims?: number;
 }
 
 export interface AdminPerson { userId: string; email: string; userType: string; name: string }

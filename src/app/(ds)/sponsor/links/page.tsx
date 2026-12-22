@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +12,7 @@ import { StatusBadge, Empty, Loading, Notice, PageHeader, Section, errorText, fo
 import { cn } from '@/lib/utils';
 import { useRequestSponsorLink, useSponsorLinks, useUpdateSponsorLink } from '@/hooks/useDashboards';
 import type { SponsorRelationship } from '@/types/sponsor';
+import { SPONSOR_STATUS_TEXT } from '@/types/coordination';
 
 const RELATIONSHIPS: SponsorRelationship[] = ['parent', 'child', 'spouse', 'sibling', 'guardian', 'other'];
 
@@ -45,6 +47,8 @@ export default function SponsorLinksPage() {
   };
 
   const active = links?.filter((l) => l.status === 'active').length ?? 0;
+  // Every link carries the same sponsor (this account), so the first one tells the verification state.
+  const verification = links?.find((l) => l.sponsorVerification !== undefined)?.sponsorVerification;
   const pending = links?.filter((l) => l.status === 'pending').length ?? 0;
 
   return (
@@ -53,6 +57,14 @@ export default function SponsorLinksPage() {
         title="Patient links"
         description="Ask a patient to link their account to yours. They must approve before you can book or pay for them."
       />
+
+      {verification && verification !== 'verified' ? (
+        <Notice tone="warning">
+          Your sponsor account is <strong>{SPONSOR_STATUS_TEXT[verification].toLowerCase()}</strong>. Medical access only works once IsanoMed has verified you: until
+          then you cannot see any patient’s medical information, even if they allowed it.{' '}
+          <Link className="font-medium underline" href="/sponsor/profile">Check your verification</Link>
+        </Notice>
+      ) : null}
 
       <Section title="Link a patient" description="We send the patient a request to approve from their own account.">
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end">
@@ -110,6 +122,15 @@ export default function SponsorLinksPage() {
                   </div>
                   <StatusBadge value={l.status} />
                 </div>
+                {l.status === 'active' ? (
+                  <p className="text-xs text-slate-700">
+                    {l.medicalAccessEffective
+                      ? '✓ You can see their medical information.'
+                      : l.medicalAccessGranted
+                        ? '✗ They allowed medical access, but it does not work until you are verified.'
+                        : '✗ No medical access. The patient decides this.'}
+                  </p>
+                ) : null}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                   <p className="text-xs text-muted-foreground">Requested {formatDate(l.requestedAt)}</p>
                   {l.status !== 'revoked' ? (

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useAuthHooks } from '@/hooks/useAuth';
 import api from '@/lib/api/api';
 
@@ -502,6 +503,9 @@ export default function UsersPage() {
                     <td className="whitespace-nowrap text-slate-600">{u.lastLogin ? new Date(u.lastLogin).toLocaleString() : 'Never'}</td>
                     <td className="whitespace-nowrap">
                       <div className="flex items-center gap-2">
+                        <Button asChild size="sm" variant="outline">
+                          <Link href={`/admin/identity/${u.userId}`} aria-label={`Identity checks for ${u.email}`}>Identity</Link>
+                        </Button>
                         <Button
                           type="button"
                           size="sm"

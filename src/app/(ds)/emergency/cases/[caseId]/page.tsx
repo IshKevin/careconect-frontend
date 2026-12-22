@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, ArrowLeft, MapPin, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
+import { DispatchPanel } from '@/components/emergency/DispatchPanel';
 import { useAcknowledge, useAddNote, useCloseCase, useConsoleCase, useEscalate } from '@/hooks/useEmergency';
 import { ATTENTION_LABEL, CANCEL_REASONS, CLOSE_OUTCOMES, OPEN_STATUSES, type CloseOutcome, type ConsoleCaseDetail } from '@/types/emergency';
 
@@ -136,6 +137,8 @@ function CaseView({ c }: { c: ConsoleCaseDetail }) {
         </Section>
       </div>
 
+      <DispatchPanel c={c} open={open} />
+
       {open ? <Actions c={c} /> : <ClosedSummary c={c} />}
 
       <Section title="What was detected" description="The rules matched and the facts they were checked against.">
@@ -223,6 +226,11 @@ function Actions({ c }: { c: ConsoleCaseDetail }) {
   const [outcome, setOutcome] = useState<CloseOutcome | ''>('');
   const [outcomeNotes, setOutcomeNotes] = useState('');
   const [followUp, setFollowUp] = useState('');
+  const [confirmationReference, setConfirmationReference] = useState('');
+  const [closeError, setCloseError] = useState<string | null>(null);
+  // CC13: "Ambulance sent" needs a confirmed dispatch, or the reference the ambulance service gave.
+  const dispatchConfirmed = (c.dispatches ?? []).some((d) => d.status === 'dispatch_confirmed');
+  const needsReference = outcome === 'ambulance_dispatched' && !dispatchConfirmed;
 
   const acknowledge = (takeOver: boolean) =>
     ack.mutate(takeOver, {
@@ -244,7 +252,20 @@ function Actions({ c }: { c: ConsoleCaseDetail }) {
     e.preventDefault();
     if (!outcome) return toast.error('Choose an outcome');
     if (outcome === 'other' && !outcomeNotes.trim()) return toast.error('Describe the outcome');
-    run(close, { outcome, notes: outcomeNotes.trim() || undefined, followUp: followUp.trim() || undefined }, 'Alert closed', () => undefined);
+    setCloseError(null);
+    close.mutate(
+      {
+        outcome,
+        notes: outcomeNotes.trim() || undefined,
+        followUp: followUp.trim() || undefined,
+        confirmationReference: needsReference && confirmationReference.trim() ? confirmationReference.trim() : undefined,
+      },
+      {
+        onSuccess: () => toast.success('Alert closed'),
+        // The server's message (for example the 400 for "ambulance sent" without a confirmation) is shown next to the form.
+        onError: (e) => setCloseError(errorText(e)),
+      },
+    );
   };
 
   return (
@@ -305,14 +326,32 @@ function Actions({ c }: { c: ConsoleCaseDetail }) {
               <option key={key} value={key}>{label}</option>
             ))}
           </select>
+          {needsReference ? (
+            <div className="space-y-1">
+              <label htmlFor="close-confirmation-ref" className="block text-sm font-medium text-slate-700">Ambulance service’s reference</label>
+              <input
+                id="close-confirmation-ref"
+                aria-describedby="close-confirmation-ref-hint"
+                className={field}
+                maxLength={200}
+                value={confirmationReference}
+                onChange={(e) => setConfirmationReference(e.target.value)}
+              />
+              <p id="close-confirmation-ref-hint" className="text-xs text-muted-foreground">
+                No dispatch is confirmed above. Give the reference the ambulance service gave you (for example when you called 912), or record the dispatch first.
+              </p>
+            </div>
+          ) : null}
           <textarea
             className={`${field} min-h-16`}
             maxLength={2000}
+            aria-label="What happened"
             placeholder={outcome === 'other' ? 'Describe the outcome (required)' : 'What happened (optional)'}
             value={outcomeNotes}
             onChange={(e) => setOutcomeNotes(e.target.value)}
           />
-          <input className={field} maxLength={1000} placeholder="Follow-up (optional), e.g. doctor review tomorrow" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+          <input className={field} maxLength={1000} aria-label="Follow-up" placeholder="Follow-up (optional), e.g. doctor review tomorrow" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+          {closeError ? <Notice tone="error">{closeError}</Notice> : null}
           <Button type="submit" size="sm" disabled={close.isPending || !c.owner}>Close alert</Button>
         </form>
       </div>

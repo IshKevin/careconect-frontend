@@ -4,6 +4,8 @@ import type {
   CloseOutcome,
   ConsoleCase,
   ConsoleCaseDetail,
+  Dispatch,
+  DispatchPartner,
   EmergencyInfo,
   LocationInput,
   PatientCase,
@@ -31,8 +33,17 @@ export const getCase = (caseId: string) => get<ConsoleCaseDetail>(`/emergency/ca
 export const acknowledgeCase = (caseId: string, takeOver = false) => post<ConsoleCaseDetail>(`/emergency/cases/${caseId}/acknowledge`, { takeOver });
 export const escalateCase = (caseId: string, reason: string) => post<ConsoleCaseDetail>(`/emergency/cases/${caseId}/escalate`, { reason });
 export const addCaseNote = (caseId: string, text: string) => post<ConsoleCaseDetail>(`/emergency/cases/${caseId}/notes`, { text });
-export const closeCase = (caseId: string, input: { outcome: CloseOutcome; notes?: string; followUp?: string }) =>
+export const closeCase = (caseId: string, input: { outcome: CloseOutcome; notes?: string; followUp?: string; confirmationReference?: string }) =>
   post<ConsoleCaseDetail>(`/emergency/cases/${caseId}/close`, input);
+
+// CC13: asking an approved outside responder (ambulance service) for help.
+export const getDispatchPartners = () => get<DispatchPartner[]>('/emergency/dispatch-partners');
+export const requestDispatch = (caseId: string, partnerId: string) => post<Dispatch>(`/emergency/cases/${caseId}/dispatches`, { partnerId });
+export const recordPhoneOutcome = (
+  dispatchId: string,
+  input: { outcome: 'dispatch_confirmed' | 'declined'; partnerReference?: string; etaMinutes?: number; note?: string },
+) => post<Dispatch>(`/emergency/dispatches/${dispatchId}/phone-outcome`, input);
+export const cancelDispatch = (dispatchId: string, reason: string) => post<Dispatch>(`/emergency/dispatches/${dispatchId}/cancel`, { reason });
 
 export const listResponders = () => get<Responder[]>('/emergency/responders');
 export const saveResponder = async (input: { userId?: string; email?: string; tier: 1 | 2; active?: boolean }) =>

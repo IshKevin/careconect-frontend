@@ -12,6 +12,7 @@ import { Empty, Loading, Notice, PageHeader, Section, formatDate } from '@/compo
 import PatientHealthPanel, { VerifyControl } from '@/components/doctor/PatientHealthPanel';
 import PatientIntakesPanel from '@/components/doctor/PatientIntakesPanel';
 import PatientClinicalWork from '@/components/clinical/PatientClinicalWork';
+import { FhirExportButton } from '@/components/coordination/shared';
 import LabOrdersSection from '@/components/pharmacy-lab/LabOrdersSection';
 
 const statusOf = (item: object) => (item as { verificationStatus?: string }).verificationStatus;
@@ -135,6 +136,7 @@ export default function DoctorPatientRecordPage() {
                 <ClipboardList /> Add or update notes
               </Link>
             </Button>
+            <FhirExportButton patientId={patient.userId} />
             <Button variant="outline" asChild>
               <Link href="/doctor/patients">All patients</Link>
             </Button>

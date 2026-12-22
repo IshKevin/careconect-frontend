@@ -135,15 +135,28 @@ const STATUS_TONE: Record<string, Tone> = {
   approved_without_record: 'red',
   missing: 'red',
   limited: 'blue',
+  // Section 13: partners, coverages, claims, sponsors, identity, dispatch
+  unverified: 'amber',
+  not_eligible: 'red',
+  eligible: 'green',
+  unknown: 'gray',
+  error: 'red',
+  partially_approved: 'violet',
+  not_checked: 'gray',
+  not_verified: 'amber',
+  not_matched: 'red',
+  requested: 'amber',
+  dispatch_confirmed: 'green',
 };
 
-export function StatusBadge({ value, className }: { value: string | null | undefined; className?: string }) {
+/** label: text to show instead of the raw status (the colour still follows value). */
+export function StatusBadge({ value, className, label }: { value: string | null | undefined; className?: string; label?: string }) {
   const key = (value ?? '').toLowerCase().replace(/\s+/g, '_');
   const tone = TONE_CLASSES[STATUS_TONE[key] ?? 'gray'];
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset', tone.badge, className)}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset', label ? '' : 'capitalize', tone.badge, className)}>
       <span className={cn('size-1.5 rounded-full', tone.dot)} aria-hidden />
-      {(value ?? 'unknown').replace(/_/g, ' ')}
+      {label ?? (value ?? 'unknown').replace(/_/g, ' ')}
     </span>
   );
 }

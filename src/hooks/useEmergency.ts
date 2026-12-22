@@ -91,7 +91,18 @@ export const useAcknowledge = (caseId: string) => useCaseAction(caseId, (takeOve
 export const useEscalate = (caseId: string) => useCaseAction(caseId, (reason: string) => E.escalateCase(caseId, reason));
 export const useAddNote = (caseId: string) => useCaseAction(caseId, (text: string) => E.addCaseNote(caseId, text));
 export const useCloseCase = (caseId: string) =>
-  useCaseAction(caseId, (input: { outcome: CloseOutcome; notes?: string; followUp?: string }) => E.closeCase(caseId, input));
+  useCaseAction(caseId, (input: { outcome: CloseOutcome; notes?: string; followUp?: string; confirmationReference?: string }) => E.closeCase(caseId, input));
+
+// CC13: dispatch requests return the request, not the case, so the case is reloaded after each.
+export const useDispatchPartners = (enabled = true) =>
+  useQuery({ queryKey: [...KEY, 'dispatch-partners'], queryFn: E.getDispatchPartners, enabled, staleTime: 5 * 60_000 });
+export const useDispatchAction = <A, R>(caseId: string, fn: (args: A) => Promise<R>) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ queryKey: [...KEY, 'case', caseId] }),
+  });
+};
 
 export const useResponders = () => useQuery({ queryKey: [...KEY, 'responders'], queryFn: E.listResponders });
 export const useSaveResponder = () => {

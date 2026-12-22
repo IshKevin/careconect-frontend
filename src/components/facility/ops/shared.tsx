@@ -41,7 +41,10 @@ export type TabKey =
   | 'stock'
   | 'reconciliation'
   | 'lab-orders'
-  | 'lab-tests';
+  | 'lab-tests'
+  // Section 13
+  | 'insurance'
+  | 'claims';
 
 const M = MANAGER_ROLES;
 /** Facilities that see patients; pharmacies and laboratories get their own tabs instead. */
@@ -64,6 +67,8 @@ export const TABS: { key: TabKey; label: string; roles: WorkspaceRole[]; types?:
   { key: 'workload', label: 'Workload', roles: [...M, 'receptionist'], types: CARE },
   { key: 'performance', label: 'Performance', roles: M, types: CARE },
   { key: 'billing', label: 'Billing', roles: M, types: CARE },
+  { key: 'insurance', label: 'Insurance', roles: [...M, 'receptionist'], types: CARE },
+  { key: 'claims', label: 'Insurance claims', roles: M, types: CARE },
   { key: 'notifications', label: 'Notices sent', roles: M },
   { key: 'access-reviews', label: 'Access reviews', roles: M },
   { key: 'audit', label: 'Audit', roles: M },

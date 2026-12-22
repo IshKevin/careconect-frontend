@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Receipt } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { DataTable, Empty, Loading, Notice, Section, StatCard, StatusBadge, errorText, formatDate, formatRwf } from '@/components/dashboard/common';
@@ -29,6 +30,9 @@ export default function FacilityBillingPage() {
             {STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}
           </select>
         </label>
+        <Link href={`/facility/${facilityId}/claims`} className="ml-auto text-sm font-medium text-brand-700 underline-offset-2 hover:underline">
+          Insurance claims and reconciliation →
+        </Link>
       </div>
 
       {billing.isLoading ? (

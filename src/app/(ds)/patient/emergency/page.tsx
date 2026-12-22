@@ -195,6 +195,22 @@ function OpenCase({ c, onShareLocation }: { c: PatientCase; onShareLocation: () 
             : 'Waiting for a responder. If you need help now, call the emergency number above.'}
         </p>
 
+        {c.dispatches?.length ? (
+          <div>
+            <p className="font-medium text-slate-900">Ambulance and responders</p>
+            {/* The server's wording, as given: it says help was sent only when the responder confirmed it. */}
+            <ul className="mt-1 space-y-1">
+              {c.dispatches.map((d, i) => (
+                <li key={`${d.responder}-${i}`} className={d.confirmed ? 'font-medium text-emerald-800' : 'text-slate-700'}>
+                  <span aria-hidden>{d.confirmed ? '✓ ' : '… '}</span>
+                  {d.message}
+                  {d.confirmed && d.etaMinutes !== null ? ` Expected in about ${d.etaMinutes} minutes.` : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         {c.contacts.length ? (
           <div>
             <p className="font-medium text-slate-900">Your emergency contacts</p>

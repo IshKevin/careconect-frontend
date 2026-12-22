@@ -65,6 +65,53 @@ export interface PatientCase {
   locationShared: boolean;
   contacts: { name: string; status: PatientContactStatus; detail: string | null }[];
   cancelRequested?: boolean;
+  /** CC13: outside responders asked for help. Show message as given; only confirmed means help was sent. */
+  dispatches?: PatientDispatch[];
+}
+
+export interface PatientDispatch {
+  responder: string;
+  confirmed: boolean;
+  confirmedAt: string | null;
+  etaMinutes: number | null;
+  message: string;
+}
+
+// ---- CC13: requests to outside emergency responders ----
+export type DispatchStatus = 'requested' | 'acknowledged' | 'dispatch_confirmed' | 'declined' | 'failed' | 'cancelled';
+export const LIVE_DISPATCH: DispatchStatus[] = ['requested', 'acknowledged', 'dispatch_confirmed'];
+export const DISPATCH_STATUS_TEXT: Record<DispatchStatus, string> = {
+  requested: 'Asked, no answer yet',
+  acknowledged: 'Received by responder, not confirmed',
+  dispatch_confirmed: 'Help confirmed sent',
+  declined: 'Declined',
+  failed: 'Could not be sent',
+  cancelled: 'Cancelled',
+};
+
+export interface Dispatch {
+  dispatchId: string;
+  caseId: string;
+  partnerId: string;
+  partnerName: string;
+  partnerChannel: 'api' | 'phone';
+  partnerPhone: string | null;
+  status: DispatchStatus;
+  requestedAt: string | null;
+  partnerReference: string | null;
+  confirmationSource: 'phone_call' | 'partner_api' | null;
+  confirmedAt: string | null;
+  etaMinutes: number | null;
+  lastError: string | null;
+}
+
+export interface DispatchPartner {
+  partnerId: string;
+  name: string;
+  channel: 'api' | 'phone';
+  contactPhone: string | null;
+  /** false when an API partner's secret is not set on the server. */
+  connected: boolean;
 }
 
 export interface LocationInput {
@@ -119,6 +166,8 @@ export interface ConsoleCaseDetail {
   };
   signals: { source: SignalSource; level: TriageLevel; ruleSet: string | null; matchedRules: string[]; facts: Record<string, unknown>; createdAt: string }[];
   events: { type: string; actorUserId: string | null; actorName: string | null; data: Record<string, unknown>; createdAt: string }[];
+  /** CC13: requests to outside responders (older servers leave it out). */
+  dispatches?: Dispatch[];
   notifications: {
     recipientKind: 'contact' | 'responder';
     recipientName: string;

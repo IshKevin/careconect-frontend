@@ -15,6 +15,7 @@ import TaskForm from '@/components/clinical/TaskForm';
 import TaskList from '@/components/clinical/TaskList';
 import RecordMeasurement from '@/components/clinical/RecordMeasurement';
 import { IntakeDetail } from '@/components/doctor/PatientIntakesPanel';
+import { FhirExportButton } from '@/components/coordination/shared';
 import { useCase, useClinicalMutation } from '@/hooks/useClinical';
 import { assignCase, claimCase, closeCase, escalateCase, releaseCase, setCaseUrgency } from '@/lib/api/clinical';
 import { URGENCIES, type CaseDetail, type CaseEvent, type Urgency } from '@/types/clinical';
@@ -60,10 +61,15 @@ function CaseView({ c }: { c: CaseDetail }) {
         title={<span className="flex flex-wrap items-center gap-2">{c.title} <StatusBadge value={c.urgency} /> <StatusBadge value={c.status} /></span>}
         description={`${c.patient.name} · ${[c.patient.ageBand, c.patient.sex].filter(Boolean).join(' · ')} · opened ${when(c.createdAt)} from ${words(c.source)}`}
         actions={
-          (isDoctor || isNurse) && open ? (
-            <Button asChild size="sm" variant="outline">
-              <Link href={`/clinical/messages?patient=${c.patientUserId}&case=${c.caseId}`}><MessageSquare className="size-4" /> Message the patient</Link>
-            </Button>
+          isDoctor || isNurse ? (
+            <>
+              {open ? (
+                <Button asChild size="sm" variant="outline">
+                  <Link href={`/clinical/messages?patient=${c.patientUserId}&case=${c.caseId}`}><MessageSquare className="size-4" /> Message the patient</Link>
+                </Button>
+              ) : null}
+              <FhirExportButton patientId={c.patientUserId} size="sm" />
+            </>
           ) : null
         }
       />

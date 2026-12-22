@@ -52,6 +52,10 @@ import {
   ToggleLeft,
   Gauge,
   OctagonAlert,
+  Plug,
+  Umbrella,
+  FileStack,
+  UserCheck,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { FeatureKey } from '@/types/platform';
@@ -103,6 +107,7 @@ export const NAV: Record<string, NavGroup[]> = {
       label: 'Account',
       items: [
         { name: 'Invoices', href: '/patient/invoices', icon: Receipt },
+        { name: 'Insurance', href: '/patient/insurance', icon: Umbrella },
         { name: 'Sponsors', href: '/patient/sponsors', icon: HeartHandshake },
         { name: 'Privacy & consent', href: '/patient/consents', icon: ShieldCheck },
         { name: 'Who viewed my record', href: '/patient/access-history', icon: Eye },
@@ -191,6 +196,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Dashboard', href: '/sponsor', icon: LayoutDashboard },
         { name: 'Patient links', href: '/sponsor/links', icon: Link2 },
         { name: 'Invoices', href: '/sponsor/invoices', icon: Receipt },
+        { name: 'Verification', href: '/sponsor/profile', icon: BadgeCheck },
         { name: 'Help & support', href: '/support', icon: HelpCircle },
       ],
     },
@@ -233,6 +239,16 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Audit logs', href: '/admin/audit-logs', icon: ScrollText },
         { name: 'Emergency console', href: '/emergency', icon: LifeBuoy },
         { name: 'Emergency responders', href: '/admin/emergency-responders', icon: Siren },
+      ],
+    },
+    {
+      label: 'Care coordination',
+      items: [
+        { name: 'Sponsor verification', href: '/admin/sponsors', icon: UserCheck },
+        { name: 'Insurance checks', href: '/admin/insurance', icon: Umbrella },
+        { name: 'Insurance claims', href: '/admin/claims', icon: FileStack },
+        { name: 'Insurers', href: '/admin/insurers', icon: Landmark },
+        { name: 'Outside partners', href: '/admin/integrations', icon: Plug },
       ],
     },
     {

@@ -57,6 +57,11 @@ export default function PatientSponsorsPage() {
                         {l.relationship} · requested {formatDate(l.requestedAt)}
                         {l.approvedAt ? ` · approved ${formatDate(l.approvedAt)}` : ''}
                       </p>
+                      {l.sponsorVerification ? (
+                        <p className="text-xs text-slate-700">
+                          {l.sponsorVerification === 'verified' ? '✓ Verified by IsanoMed' : '✗ Not verified by IsanoMed yet: they cannot see medical information'}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                   <StatusBadge value={l.status} />
@@ -88,7 +93,11 @@ export default function PatientSponsorsPage() {
                       End link
                     </Button>
                     <span className="text-xs text-muted-foreground">
-                      {l.medicalAccessGranted ? 'They can see your medical information.' : 'They cannot see your medical information.'}
+                      {!l.medicalAccessGranted
+                        ? 'They cannot see your medical information.'
+                        : l.medicalAccessEffective === false
+                          ? 'You allowed it, but it does not work until IsanoMed verifies this sponsor.'
+                          : 'They can see your medical information.'}
                     </span>
                   </div>
                 ) : null}

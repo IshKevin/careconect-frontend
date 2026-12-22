@@ -18,6 +18,10 @@ export interface SponsorLink {
   requestedAt: string;
   approvedAt: string | null;
   revokedAt: string | null;
+  /** CC04: the sponsor's verification state (null for a patient sponsoring a family member). */
+  sponsorVerification?: 'unverified' | 'pending' | 'verified' | 'rejected' | 'suspended' | null;
+  /** Medical access granted AND the sponsor verified: only then does access work. */
+  medicalAccessEffective?: boolean;
 }
 
 export interface SponsorDashboard {
