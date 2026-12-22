@@ -47,11 +47,18 @@ import {
   FlaskConical,
   Replace,
   Store,
+  Bot,
+  BookCheck,
+  ToggleLeft,
+  Gauge,
+  OctagonAlert,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
+import type { FeatureKey } from '@/types/platform';
 
 /** responderOnly: shown only to people on the emergency responder roster (admins always are). */
-export type NavItem = { name: string; href: string; icon: ComponentType<{ className?: string }>; responderOnly?: boolean };
+/** feature: hidden while that feature is switched off for the user (AD14). */
+export type NavItem = { name: string; href: string; icon: ComponentType<{ className?: string }>; responderOnly?: boolean; feature?: FeatureKey };
 export type NavGroup = { label?: string; items: NavItem[] };
 
 // Navigation per role. Hrefs must match pages under src/app/(ds).
@@ -101,6 +108,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Who viewed my record', href: '/patient/access-history', icon: Eye },
         { name: 'Preferences', href: '/patient/preferences', icon: SlidersHorizontal },
         { name: 'Profile', href: '/patient/profile', icon: UserRound },
+        { name: 'Help & support', href: '/support', icon: LifeBuoy },
       ],
     },
   ],
@@ -127,6 +135,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Messages', href: '/clinical/messages', icon: MessageSquare },
         { name: 'Verify a prescription', href: '/clinical/prescriptions/verify', icon: ShieldCheck },
         { name: 'Substitution requests', href: '/clinical/substitutions', icon: Replace },
+        { name: 'Safety incidents', href: '/incidents', icon: OctagonAlert },
       ],
     },
     {
@@ -138,6 +147,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Facility notices', href: '/facility/notifications', icon: Bell },
         { name: 'Invoices', href: '/doctor/invoices', icon: Receipt },
         { name: 'Profile', href: '/doctor/profile', icon: UserRound },
+        { name: 'Help & support', href: '/support', icon: HelpCircle },
       ],
     },
   ],
@@ -149,6 +159,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Tasks', href: '/clinical/tasks', icon: ListTodo },
         { name: 'Cases', href: '/clinical/cases', icon: Inbox },
         { name: 'Messages', href: '/clinical/messages', icon: MessageSquare },
+        { name: 'Safety incidents', href: '/incidents', icon: OctagonAlert },
       ],
     },
     {
@@ -158,6 +169,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'My facilities', href: '/clinical/facilities', icon: Building2 },
         { name: 'Facility workspace', href: '/facility', icon: Briefcase },
         { name: 'Facility notices', href: '/facility/notifications', icon: Bell },
+        { name: 'Help & support', href: '/support', icon: HelpCircle },
       ],
     },
   ],
@@ -168,6 +180,8 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Notices', href: '/facility/notifications', icon: Bell },
         { name: 'Register a facility', href: '/facility/register', icon: Plus },
         { name: 'My licence', href: '/facility/licence', icon: BadgeCheck },
+        { name: 'Safety incidents', href: '/incidents', icon: OctagonAlert },
+        { name: 'Help & support', href: '/support', icon: HelpCircle },
       ],
     },
   ],
@@ -177,6 +191,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Dashboard', href: '/sponsor', icon: LayoutDashboard },
         { name: 'Patient links', href: '/sponsor/links', icon: Link2 },
         { name: 'Invoices', href: '/sponsor/invoices', icon: Receipt },
+        { name: 'Help & support', href: '/support', icon: HelpCircle },
       ],
     },
   ],
@@ -201,6 +216,8 @@ export const NAV: Record<string, NavGroup[]> = {
       items: [
         { name: 'Clinical cases', href: '/clinical/cases', icon: Inbox },
         { name: 'Safety review', href: '/admin/safety-reviews', icon: ShieldQuestion },
+        { name: 'Safety incidents', href: '/admin/incidents', icon: OctagonAlert },
+        { name: 'Clinical content', href: '/admin/clinical-content', icon: BookCheck },
         { name: 'Verify a prescription', href: '/clinical/prescriptions/verify', icon: ShieldCheck },
       ],
     },
@@ -211,6 +228,8 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Refunds', href: '/admin/refunds', icon: Undo2 },
         { name: 'Reconciliation', href: '/admin/reconciliation', icon: Scale },
         { name: 'Reports', href: '/admin/reports', icon: BarChart3 },
+        { name: 'Support requests', href: '/admin/support', icon: Inbox },
+        { name: 'Service health', href: '/admin/monitoring', icon: Gauge },
         { name: 'Audit logs', href: '/admin/audit-logs', icon: ScrollText },
         { name: 'Emergency console', href: '/emergency', icon: LifeBuoy },
         { name: 'Emergency responders', href: '/admin/emergency-responders', icon: Siren },
@@ -220,6 +239,8 @@ export const NAV: Record<string, NavGroup[]> = {
       label: 'Account',
       items: [
         { name: 'Settings', href: '/admin/settings', icon: Settings },
+        { name: 'AI configuration', href: '/admin/ai', icon: Bot },
+        { name: 'Feature switches', href: '/admin/feature-flags', icon: ToggleLeft },
         { name: 'Profile', href: '/admin/profile', icon: UserRound },
       ],
     },

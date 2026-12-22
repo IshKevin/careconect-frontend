@@ -13,13 +13,28 @@ import { useBookServiceAppointment, useDirectory, useDirectoryFacility, useServi
 import { WEEKDAYS, type DirectoryService, type Weekday } from '@/types/facility';
 import type { FacilityType } from '@/types/admin-ops';
 import { cn } from '@/lib/utils';
+import { useFeatures } from '@/hooks/usePlatform';
 
 // FA06/FA07: book a facility's approved service. Facility → service and doctor → date → free slot → book.
 // Booking a doctor directly stays on the main appointments page.
 
 const TYPES: FacilityType[] = ['hospital', 'clinic', 'private_practice', 'health_center'];
 
+// AD14: facility booking can be switched off.
 export default function BookAtFacilityPage() {
+  const { isOn } = useFeatures();
+  if (!isOn('facility_booking')) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Book at a facility" />
+        <Notice tone="warning">Booking at a facility is paused at the moment. You can still <Link href="/patient/appointments" className="underline">book a doctor directly</Link>.</Notice>
+      </div>
+    );
+  }
+  return <BookAtFacility />;
+}
+
+function BookAtFacility() {
   const router = useRouter();
   const [filters, setFilters] = useState({ q: '', district: '', type: '', specialty: '' });
   const [applied, setApplied] = useState(filters);

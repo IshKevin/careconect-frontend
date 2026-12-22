@@ -16,6 +16,40 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Button } from '@/components/ui/Button';
 import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatCard, StatusBadge, errorText, formatDate, formatRwf } from '@/components/dashboard/common';
 import { useAdminDashboard } from '@/hooks/useDashboards';
+import type { WorkWaiting } from '@/types/platform';
+
+// AD01: each queue an admin has to work through, with a link to it.
+function WorkWaitingPanel({ w }: { w: WorkWaiting }) {
+  const openIncidents = Object.values(w.incidents.open).reduce((a, b) => a + (b ?? 0), 0);
+  const serious = (w.incidents.open.critical ?? 0) + (w.incidents.open.major ?? 0);
+  const items: { label: string; count: number; hint?: string; href: string; urgent?: boolean }[] = [
+    { label: 'Service alerts', count: w.serviceAlerts.length, hint: w.serviceAlerts[0]?.detail ?? undefined, href: '/admin/monitoring', urgent: w.serviceAlerts.length > 0 },
+    { label: 'Safety incidents', count: openIncidents, hint: `${w.incidents.untriaged} without an owner${serious ? `, ${serious} serious` : ''}`, href: '/admin/incidents', urgent: serious > 0 || w.incidents.untriaged > 0 },
+    { label: 'Support requests', count: w.supportTickets.open, hint: `${w.supportTickets.unassigned} without an owner, ${w.supportTickets.urgent} urgent`, href: '/admin/support', urgent: w.supportTickets.urgent > 0 },
+    { label: 'Licences to check', count: w.credentials, href: '/admin/credentials' },
+    { label: 'Facility registrations', count: w.facilityRegistrations, href: '/admin/facility-registrations' },
+    { label: 'Services to approve', count: w.facilityServices, href: '/admin/facility-services' },
+    { label: 'Lab tests to approve', count: w.labTests, href: '/admin/lab-tests' },
+    { label: 'Refunds to decide', count: w.refunds, href: '/admin/refunds' },
+  ];
+  return (
+    <Section title="Work waiting" description="Queues that need an admin. Open one to work through it.">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((i) => (
+          <li key={i.href}>
+            <Link href={i.href} className={`block rounded-xl p-3 ring-1 transition-colors hover:bg-slate-50 ${i.urgent ? 'ring-rose-200' : 'ring-border'}`}>
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-medium text-slate-900">{i.label}</span>
+                <span className={`text-lg font-semibold tabular-nums ${i.count ? (i.urgent ? 'text-rose-700' : 'text-slate-900') : 'text-slate-400'}`}>{i.count}</span>
+              </span>
+              {i.hint ? <span className="mt-0.5 block truncate text-xs text-muted-foreground">{i.hint}</span> : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
 
 const sum = (values: Record<string, number>) => Object.values(values).reduce((a, b) => a + b, 0);
 
@@ -107,6 +141,8 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       {header}
+
+      {data.workWaiting ? <WorkWaitingPanel w={data.workWaiting} /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Users" value={data.users.total} hint={`${data.users.newLast30Days} new in 30 days`} icon={Users} />

@@ -1,3 +1,5 @@
+import type { WorkWaiting } from './platform';
+
 // Shapes for the admin dashboard, facilities, refunds and reconciliation endpoints.
 
 export type FacilityType = 'hospital' | 'clinic' | 'private_practice' | 'health_center' | 'pharmacy' | 'laboratory';
@@ -37,6 +39,8 @@ export interface AdminDashboard {
     byStatus: Record<string, number>;
     toReview: { facilityId: string; name: string; facilityType: string; createdAt: string }[];
   };
+  /** AD01: what is waiting on an admin (older servers leave it out). */
+  workWaiting?: WorkWaiting;
   reconciliation: {
     lastRunId: string;
     lastRunAt: string;

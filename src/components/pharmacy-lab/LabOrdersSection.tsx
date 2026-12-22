@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useFeatures } from '@/hooks/usePlatform';
 import { FlaskConical } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
@@ -19,16 +20,17 @@ export default function LabOrdersSection({ patientUserId, canOrder }: { patientU
   const orders = usePatientLabOrders(patientUserId);
   const cancel = usePLMutation(({ orderId, reason }: { orderId: string; reason: string }) => PL.cancelLabOrder(orderId, reason));
   const [ordering, setOrdering] = useState(false);
+  const labOn = useFeatures().isOn('lab_ordering');
   const [historyCode, setHistoryCode] = useState<string | null>(null);
 
   return (
     <Section
       title="Lab tests"
       description="Only results the laboratory has released are shown."
-      action={canOrder && !ordering ? <Button size="sm" onClick={() => setOrdering(true)}>Order lab tests</Button> : undefined}
+      action={canOrder && labOn && !ordering ? <Button size="sm" onClick={() => setOrdering(true)}>Order lab tests</Button> : canOrder && !labOn ? <span className="text-xs text-muted-foreground">Ordering lab tests is paused at the moment.</span> : undefined}
     >
       <div className="space-y-4">
-        {ordering ? <OrderForm patientUserId={patientUserId} onDone={() => setOrdering(false)} /> : null}
+        {ordering && labOn ? <OrderForm patientUserId={patientUserId} onDone={() => setOrdering(false)} /> : null}
         {historyCode ? <History patientUserId={patientUserId} code={historyCode} onClose={() => setHistoryCode(null)} /> : null}
         {orders.isLoading ? <Loading /> : orders.error ? <Notice tone="error">{errorText(orders.error)}</Notice> : !orders.data?.length ? (
           <Empty icon={FlaskConical}>No lab tests ordered.</Empty>

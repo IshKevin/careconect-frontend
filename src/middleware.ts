@@ -55,7 +55,10 @@ export function middleware(request: NextRequest) {
   const isClinicalPath = pathname === '/clinical' || pathname.startsWith('/clinical/');
   // Section 9 facility workspace: any signed-in account except sponsors (the API checks membership).
   const isFacilityPath = pathname === '/facility' || pathname.startsWith('/facility/');
-  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath || isClinicalPath || isFacilityPath;
+  // Section 11: help & support for every signed-in account; incident reports for clinicians, staff and admins.
+  const isSupportPath = pathname === '/support' || pathname.startsWith('/support/');
+  const isIncidentPath = pathname === '/incidents' || pathname.startsWith('/incidents/');
+  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath || isClinicalPath || isFacilityPath || isSupportPath || isIncidentPath;
 
   // 3. Handle Authentication Logic
   
@@ -86,6 +89,7 @@ export function middleware(request: NextRequest) {
     if (isClinicalPath && !isAdmin && user.userType !== 'doctor' && user.userType !== 'nurse') return NextResponse.redirect(home);
     if (isAdminPath && !isAdmin) return NextResponse.redirect(home);
     if (isFacilityPath && user.userType === 'sponsor') return NextResponse.redirect(home);
+    if (isIncidentPath && (user.userType === 'patient' || user.userType === 'sponsor')) return NextResponse.redirect(home);
   }
 
   return NextResponse.next();

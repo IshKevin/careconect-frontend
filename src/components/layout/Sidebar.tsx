@@ -10,6 +10,7 @@ import { Logo } from './Logo';
 import { useAppConfig } from '@/hooks/useAppConfig';
 import { useIsResponder } from '@/hooks/useEmergency';
 import { NAV, activeItem } from './nav';
+import { useFeatures } from '@/hooks/usePlatform';
 
 const ROLE_LABEL: Record<string, string> = {
   patient: 'Patient portal',
@@ -26,7 +27,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const role = user?.userType === 'super_admin' ? 'admin' : user?.userType ?? '';
   const isResponder = useIsResponder();
-  const groups = (NAV[role] ?? []).map((g) => ({ ...g, items: g.items.filter((i) => !i.responderOnly || isResponder) }));
+  const { isOn } = useFeatures();
+  const groups = (NAV[role] ?? []).map((g) => ({ ...g, items: g.items.filter((i) => (!i.responderOnly || isResponder) && (!i.feature || isOn(i.feature))) }));
   const current = activeItem(groups, pathname);
 
   return (

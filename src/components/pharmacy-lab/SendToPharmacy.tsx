@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useFeatures } from '@/hooks/usePlatform';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +15,7 @@ const SELECT = 'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm'
 
 /** PH01: the patient picks a pharmacy and how to get the medicines, and sends the prescription there. */
 export function SendToPharmacy({ prescriptionId }: { prescriptionId: string }) {
+  const features = useFeatures();
   const [open, setOpen] = useState(false);
   const [district, setDistrict] = useState('');
   const [fulfilment, setFulfilment] = useState<Fulfilment>('collection');
@@ -37,6 +39,8 @@ export function SendToPharmacy({ prescriptionId }: { prescriptionId: string }) {
     if (r) { setSent(true); setOpen(false); }
   };
 
+  // AD14: sending to a pharmacy, and delivery, can be switched off.
+  if (!features.isOn('pharmacy_orders')) return <p className="text-xs text-muted-foreground">Sending prescriptions to a pharmacy is paused at the moment. Take this prescription to a pharmacy yourself.</p>;
   if (sent) return <Notice tone="success">Sent to the pharmacy. Follow it in <Link href="/patient/pharmacy-orders" className="underline">My pharmacy orders</Link>.</Notice>;
   if (!open) return <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Send to a pharmacy</Button>;
 
@@ -44,7 +48,9 @@ export function SendToPharmacy({ prescriptionId }: { prescriptionId: string }) {
     <form onSubmit={submit} className="space-y-3 rounded-lg border border-slate-200 p-4">
       <div className="flex flex-wrap gap-4 text-sm">
         <label className="flex items-center gap-2"><input type="radio" checked={fulfilment === 'collection'} onChange={() => { setFulfilment('collection'); setFacilityId(''); }} /> I will collect it</label>
-        <label className="flex items-center gap-2"><input type="radio" checked={fulfilment === 'delivery'} onChange={() => { setFulfilment('delivery'); setFacilityId(''); }} /> Deliver it to me</label>
+        {features.isOn('pharmacy_delivery') ? (
+          <label className="flex items-center gap-2"><input type="radio" checked={fulfilment === 'delivery'} onChange={() => { setFulfilment('delivery'); setFacilityId(''); }} /> Deliver it to me</label>
+        ) : <span className="text-xs text-muted-foreground">Delivery is paused at the moment.</span>}
       </div>
       {fulfilment === 'collection' ? (
         <label className="block space-y-1 text-sm"><span className="font-medium">District (optional)</span><Input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="e.g. Gasabo" /></label>

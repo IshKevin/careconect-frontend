@@ -166,7 +166,7 @@ export default function SettingsPage() {
         </Notice>
       ) : null}
 
-      {superAdminOnly.length && !isSuperAdmin ? (
+      {superAdminOnly.length > 0 && !isSuperAdmin ? (
         <Notice tone="warning">Only a super admin can switch AI back on or change the emergency number. Undo that change, or ask a super admin.</Notice>
       ) : null}
 

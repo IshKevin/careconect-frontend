@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText, formatDate, formatRwf, isOpenAppointment } from '@/components/dashboard/common';
 import { cn } from '@/lib/utils';
 import { useAppConfig } from '@/hooks/useAppConfig';
+import { useFeatures } from '@/hooks/usePlatform';
 
 // Native <select> styled like the ui Input (the handlers below read e.target.name / value).
 const selectClass =
@@ -62,6 +63,7 @@ interface ApiResponse<T> {
 }
 
 export default function PatientAppointmentsPage() {
+  const facilityBooking = useFeatures().isOn('facility_booking');
   const { user } = useAuthHooks();
   const { patientChangeCutoffHours: cutoffHours } = useAppConfig();
 
@@ -275,9 +277,11 @@ export default function PatientAppointmentsPage() {
         description="See your visits, join a video consultation, or book, reschedule and cancel appointments."
         actions={
           <>
-            <Button asChild variant="outline">
-              <a href="/patient/appointments/facility"><Building2 /> Book at a facility</a>
-            </Button>
+            {facilityBooking ? (
+              <Button asChild variant="outline">
+                <a href="/patient/appointments/facility"><Building2 /> Book at a facility</a>
+              </Button>
+            ) : null}
             <Button asChild>
               <a href="#book"><CalendarPlus /> Book appointment</a>
             </Button>
@@ -490,9 +494,11 @@ export default function PatientAppointmentsPage() {
 
       {/* ====== Book Appointment ====== */}
       <div id="book" className="scroll-mt-24">
-        <Notice className="mb-4">
-          Want to visit a clinic or hospital? <a href="/patient/appointments/facility" className="font-medium text-brand-700 hover:underline">Book a service at a facility</a>.
-        </Notice>
+        {facilityBooking ? (
+          <Notice className="mb-4">
+            Want to visit a clinic or hospital? <a href="/patient/appointments/facility" className="font-medium text-brand-700 hover:underline">Book a service at a facility</a>.
+          </Notice>
+        ) : null}
         <Section title="Book a new appointment" description="Choose a doctor and a date to see the free time slots.">
           <form onSubmit={handleCreateAppointment} className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="grid gap-1.5">

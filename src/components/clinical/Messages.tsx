@@ -11,6 +11,7 @@ import { useEmergencyNumber } from '@/hooks/useEmergency';
 import { useCases, useClinicalMutation, useMyClinicians, useThread, useThreads } from '@/hooks/useClinical';
 import { closeThread, replyToThread, startThread, type MessageSide } from '@/lib/api/clinical';
 import { field, runWith, when } from './shared';
+import { useFeatures } from '@/hooks/usePlatform';
 
 // CL16 / PC06: secure messages between a patient and a clinician caring for them. Each conversation
 // has one patient and one clinician. Email only says a message is waiting, never its content.
@@ -21,14 +22,17 @@ export function MessagesInbox({ side, preset }: { side: MessageSide; preset?: { 
   const { data, isLoading, error } = useThreads(side);
   const { number } = useEmergencyNumber(side === 'patient');
   const [composing, setComposing] = useState(Boolean(preset?.patientUserId));
+  // AD14: while messaging is switched off, conversations can be read but not written.
+  const canWrite = useFeatures().isOn('patient_messaging');
   return (
     <div className="space-y-6">
       <PageHeader
         title="Messages"
         description={side === 'patient' ? `Write to the doctors and nurses who care for you. For an emergency, call ${number}.` : 'Conversations with your patients.'}
-        actions={!composing ? <Button size="sm" onClick={() => setComposing(true)}><Plus className="size-4" /> New message</Button> : null}
+        actions={!composing && canWrite ? <Button size="sm" onClick={() => setComposing(true)}><Plus className="size-4" /> New message</Button> : null}
       />
-      {composing ? <NewThread side={side} preset={preset} onCancel={() => setComposing(false)} /> : null}
+      {!canWrite ? <Notice tone="warning">Sending messages is paused at the moment. You can still read your conversations.</Notice> : null}
+      {composing && canWrite ? <NewThread side={side} preset={preset} onCancel={() => setComposing(false)} /> : null}
       {error ? <Notice tone="error">{errorText(error)}</Notice> : null}
       <Section title="Conversations" flush>
         {isLoading ? (
@@ -124,6 +128,7 @@ export function ThreadView({ side, threadId }: { side: MessageSide; threadId: st
   const [body, setBody] = useState('');
   const send = useClinicalMutation((text: string) => replyToThread(side, threadId, text));
   const close = useClinicalMutation(() => closeThread(threadId));
+  const canWrite = useFeatures().isOn('patient_messaging');
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [t?.messages.length]);
 
@@ -172,6 +177,8 @@ export function ThreadView({ side, threadId }: { side: MessageSide; threadId: st
           </Section>
           {t.closedAt ? (
             <Notice tone="info">This conversation was closed {when(t.closedAt)}. {side === 'patient' ? 'Start a new message if you need to.' : ''}</Notice>
+          ) : !canWrite ? (
+            <Notice tone="warning">Sending messages is paused at the moment.{side === 'patient' ? ` For an emergency, call ${number}.` : ''}</Notice>
           ) : (
             <form onSubmit={submit} className="space-y-2">
               <textarea className={`${field} min-h-20`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} aria-label="Your reply" placeholder="Write a reply…" />
