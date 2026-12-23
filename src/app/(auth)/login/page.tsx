@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { AuthForm } from '@/components/Auth/AuthForm';
 import { AuthShell } from '@/components/Auth/AuthShell';
+import { PORTAL } from '@/lib/portal';
+import { PORTAL_NAME, portalHost, portalUrl } from '@/lib/portals';
 
 export default function LoginPage() {
   return (
@@ -8,10 +10,21 @@ export default function LoginPage() {
       title="Welcome back"
       subtitle={
         <>
-          New to IsanoMed?{' '}
-          <Link href="/register" className="font-medium text-brand-700 hover:underline">
-            Create an account
-          </Link>
+          {PORTAL === 'app' ? (
+            <>
+              New to IsanoMed?{' '}
+              <Link href="/register" className="font-medium text-brand-700 hover:underline">
+                Create an account
+              </Link>
+            </>
+          ) : (
+            <>
+              {PORTAL_NAME[PORTAL]}. Patients and sponsors sign in at{' '}
+              <a href={portalUrl('app', '/login')} className="font-medium text-brand-700 hover:underline">
+                {portalHost('app')}
+              </a>
+            </>
+          )}
         </>
       }
     >

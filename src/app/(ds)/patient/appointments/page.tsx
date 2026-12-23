@@ -137,7 +137,15 @@ export default function PatientAppointmentsPage() {
       if (search.trim()) params.search = search.trim();
       const res = await api.get<ApiResponse<Doctor[]>>(`/doctors/public/search`, { params });
       setDoctors(Array.isArray(res.data.data) ? res.data.data : []);
-      setDoctorsPagination(res.data.pagination || null);
+      // The doctor search follows the shared contract's pagination ({ page, limit, total, totalPages });
+      // fill in the fields this page shows.
+      const pg = res.data.pagination as (ApiResponse<Doctor[]>['pagination'] & { totalPages?: number }) | undefined;
+      if (pg) {
+        const pages = pg.pages ?? pg.totalPages ?? Math.max(1, Math.ceil(Number(pg.total ?? 0) / (pg.limit || 10)));
+        setDoctorsPagination({ ...pg, pages, hasNext: pg.hasNext ?? pg.page < pages, hasPrev: pg.hasPrev ?? pg.page > 1 });
+      } else {
+        setDoctorsPagination(null);
+      }
     } catch (err: unknown) {
       setError(errorText(err, 'Failed to fetch doctors')); setDoctors([]);
     } finally {
@@ -186,8 +194,8 @@ export default function PatientAppointmentsPage() {
   const handleCreateAppointment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || user.userType !== 'patient') { setError('You must be a patient to book an appointment'); return; }
-    if (!newAppointment.doctorId || !newAppointment.scheduledDate || !newAppointment.scheduledTime || !newAppointment.reason) {
-      setError('Doctor, date, time, and reason are required'); return;
+    if (!newAppointment.doctorId || !newAppointment.scheduledDate || !newAppointment.scheduledTime) {
+      setError('Doctor, date and time are required'); return;
     }
     if (!isValidFutureDateTime(newAppointment.scheduledDate, newAppointment.scheduledTime)) {
       setError('Cannot schedule appointments in the past'); return;
@@ -199,7 +207,10 @@ export default function PatientAppointmentsPage() {
     setLoadingState(p => ({ ...p, booking: true })); setError(null);
     try {
       await api.post<ApiResponse<Appointment>>('/appointments/book', {
-        ...newAppointment, scheduledTime: formatTimeForAPI(newAppointment.scheduledTime),
+        doctorId: newAppointment.doctorId,
+        appointmentType: newAppointment.appointmentType,
+        scheduledDate: newAppointment.scheduledDate,
+        scheduledTime: formatTimeForAPI(newAppointment.scheduledTime),
       });
       await fetchAppointments();
       setNewAppointment({ doctorId: '', appointmentType: 'consultation', scheduledDate: '', scheduledTime: '', reason: '', notes: '' });
@@ -598,29 +609,8 @@ export default function PatientAppointmentsPage() {
               </div>
             )}
 
-            <label className="grid gap-1.5">
-              <span className={labelClass}>Reason *</span>
-              <Input
-                type="text"
-                name="reason"
-                value={newAppointment.reason}
-                onChange={(e) => handleInputChange(e, setNewAppointment, newAppointment)}
-                placeholder="e.g., Regular checkup"
-                required
-              />
-            </label>
-
-            <label className="grid gap-1.5">
-              <span className={labelClass}>Notes</span>
-              <Textarea
-                name="notes"
-                value={newAppointment.notes}
-                onChange={(e) => handleInputChange(e, setNewAppointment, newAppointment)}
-                placeholder="Additional information (optional)"
-                rows={3}
-              />
-            </label>
-
+            {/* No reason or notes here: appointments have nowhere to store them, so the doctor would never
+                see what was typed. To ask for a reason for the visit, add it to the appointment contract first. */}
             <div className="flex justify-end md:col-span-2">
               <Button type="submit" disabled={loadingState.booking} className="w-full sm:w-auto">
                 <CalendarPlus /> {loadingState.booking ? 'Booking…' : 'Book Appointment'}

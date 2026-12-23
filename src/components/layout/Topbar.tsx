@@ -1,7 +1,6 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import Link from 'next/link';
 import { useMemo } from 'react';
 import { LogOut, Menu, UserRound, ChevronDown } from 'lucide-react';
 import { useAuthHooks } from '@/hooks/useAuth';
@@ -15,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import { NAV, activeItem } from './nav';
+import { PortalLink } from '@/components/ui/PortalLink';
 
 export default function Topbar({ onMenu }: { onMenu?: () => void }) {
   const { user, handleLogout } = useAuthHooks();
@@ -62,9 +62,9 @@ export default function Topbar({ onMenu }: { onMenu?: () => void }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href={role === 'nurse' ? '/clinical/profile' : role === 'staff' ? '/facility' : `/${role}/profile`.replace('/sponsor/profile', '/sponsor')}>
+                  <PortalLink href={role === 'nurse' ? '/clinical/profile' : role === 'staff' ? '/facility' : `/${role}/profile`.replace('/sponsor/profile', '/sponsor')}>
                     <UserRound className="size-4" /> Profile
-                  </Link>
+                  </PortalLink>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleLogout} className="text-rose-600 focus:text-rose-600">
                   <LogOut className="size-4" /> Sign out

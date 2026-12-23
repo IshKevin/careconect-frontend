@@ -10,6 +10,7 @@ import TrendChart from '@/components/patient/TrendChart';
 import { useAddMeasurement, useDeleteMeasurement, useMeasurementTypes, useMeasurements } from '@/hooks/usePatientHealth';
 import type { Measurement, MeasurementTypeKey } from '@/types/patient-health';
 import { CallEmergencyButton } from '@/components/emergency/CallEmergency';
+import { useInBrowser } from '@/lib/local-time';
 
 // PB04/PB05: enter readings and see their history and trend. The server rejects impossible values
 // and wrong units, and flags readings outside the usual range.
@@ -37,6 +38,7 @@ const localNow = () => {
 };
 
 export default function MeasurementsPage() {
+  const inBrowser = useInBrowser();
   const { data: types } = useMeasurementTypes();
   const [type, setType] = useState<MeasurementTypeKey>('blood_pressure');
   const { data: readings, isLoading, error } = useMeasurements(type);
@@ -118,7 +120,7 @@ export default function MeasurementsPage() {
           </label>
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium text-slate-700">Taken at</span>
-            <Input required type="datetime-local" max={localNow()} value={form.at} onChange={(e) => setForm({ ...form, at: e.target.value })} />
+            <Input required type="datetime-local" max={inBrowser ? localNow() : undefined} value={form.at} onChange={(e) => setForm({ ...form, at: e.target.value })} />
           </label>
           <label className="grid gap-1.5 text-sm sm:col-span-3">
             <span className="font-medium text-slate-700">Note <span className="font-normal text-muted-foreground">(optional)</span></span>

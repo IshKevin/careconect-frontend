@@ -6,6 +6,7 @@ import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
+import { PortalLink } from '@/components/ui/PortalLink';
 
 const LINKS = [
   { href: '/#features', label: 'Features' },
@@ -49,7 +50,7 @@ export default function Header() {
             <Link href="/login">Sign in</Link>
           </Button>
           <Button asChild>
-            <Link href="/register">Get started</Link>
+            <PortalLink href="/register">Get started</PortalLink>
           </Button>
         </div>
 
@@ -72,7 +73,7 @@ export default function Header() {
               <Link href="/login">Sign in</Link>
             </Button>
             <Button asChild>
-              <Link href="/register">Get started</Link>
+              <PortalLink href="/register">Get started</PortalLink>
             </Button>
           </div>
         </div>

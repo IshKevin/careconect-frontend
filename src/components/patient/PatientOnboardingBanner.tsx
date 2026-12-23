@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuthHooks } from '@/hooks/useAuth';
 import { useConsents } from '@/hooks/usePatientHealth';
+import { PortalLink } from '@/components/ui/PortalLink';
 
 // PA01: until a patient has read the privacy notice (or when its wording changed), every patient
 // page shows a link to the welcome page.
@@ -24,7 +24,7 @@ function Banner() {
         {missing ? 'Welcome to IsanoMed. Take two minutes to learn how it works and how your information is used.' : 'Our privacy notice has changed. Please read the new version.'}
       </span>
       <Button size="sm" asChild>
-        <Link href="/patient/welcome">{missing ? 'Get started' : 'Read the update'}</Link>
+        <PortalLink href="/patient/welcome">{missing ? 'Get started' : 'Read the update'}</PortalLink>
       </Button>
     </div>
   );

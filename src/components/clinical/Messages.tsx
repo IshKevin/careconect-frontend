@@ -12,6 +12,7 @@ import { useCases, useClinicalMutation, useMyClinicians, useThread, useThreads }
 import { closeThread, replyToThread, startThread, type MessageSide } from '@/lib/api/clinical';
 import { field, runWith, when } from './shared';
 import { useFeatures } from '@/hooks/usePlatform';
+import { PortalLink } from '@/components/ui/PortalLink';
 
 // CL16 / PC06: secure messages between a patient and a clinician caring for them. Each conversation
 // has one patient and one clinician. Email only says a message is waiting, never its content.
@@ -153,7 +154,7 @@ export function ThreadView({ side, threadId }: { side: MessageSide; threadId: st
             description={side === 'patient' ? `With ${t.clinician.name ?? 'your clinician'}` : `With ${t.patient.name ?? 'the patient'}`}
             actions={
               <>
-                {t.caseId && side === 'clinical' ? <Button asChild size="sm" variant="outline"><Link href={`/clinical/cases/${t.caseId}`}>Open case</Link></Button> : null}
+                {t.caseId && side === 'clinical' ? <Button asChild size="sm" variant="outline"><PortalLink href={`/clinical/cases/${t.caseId}`}>Open case</PortalLink></Button> : null}
                 {side === 'clinical' && !t.closedAt ? (
                   <Button size="sm" variant="outline" disabled={close.isPending} onClick={() => runWith(close.mutateAsync(undefined), 'Conversation closed')}>Close conversation</Button>
                 ) : null}

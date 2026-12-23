@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { toast } from 'sonner';
 import { ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +8,7 @@ import { Notice, errorText } from '@/components/dashboard/common';
 import { useClinicians, useMyProfessional } from '@/hooks/useClinical';
 import { useAuthHooks } from '@/hooks/useAuth';
 import type { Profession } from '@/types/clinical';
+import { PortalLink } from '@/components/ui/PortalLink';
 
 // Small pieces shared by the section 8 pages.
 
@@ -63,7 +63,7 @@ export function ProfessionalBanner() {
         <ShieldAlert className="size-4" />
         <strong>Your professional registration is not verified.</strong> {data.reason}. Until it is, you can look around but not take
         cases, write assessments, prescribe or refer.
-        <Link href="/clinical/profile" className="font-medium underline">Go to your registration</Link>
+        <PortalLink href="/clinical/profile" className="font-medium underline">Go to your registration</PortalLink>
       </span>
     </Notice>
   );

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from './Logo';
+import { PortalLink } from '@/components/ui/PortalLink';
 
 // Public site footer (landing page).
 export default function Footer() {
@@ -18,7 +19,7 @@ export default function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm text-slate-500">
             <li><a href="#features" className="hover:text-slate-900">Features</a></li>
             <li><a href="#how-it-works" className="hover:text-slate-900">How it works</a></li>
-            <li><Link href="/register" className="hover:text-slate-900">Create an account</Link></li>
+            <li><PortalLink href="/register" className="hover:text-slate-900">Create an account</PortalLink></li>
             <li><Link href="/login" className="hover:text-slate-900">Sign in</Link></li>
           </ul>
         </div>

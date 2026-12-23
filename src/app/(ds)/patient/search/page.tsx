@@ -8,6 +8,7 @@ import { Search, Stethoscope, Calendar, Filter, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Empty, Notice, PageHeader } from '@/components/dashboard/common';
+import { localDate, useInBrowser } from '@/lib/local-time';
 
 interface Doctor {
   doctorId: string;
@@ -26,6 +27,7 @@ interface ApiResponse<T> {
 }
 
 export default function SearchDoctorsPage() {
+  const inBrowser = useInBrowser();
   const { user } = useAuthHooks();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [loading, setLoading] = useState(false);
@@ -112,7 +114,7 @@ export default function SearchDoctorsPage() {
 
           <label className="grid gap-1.5">
             <span className="text-sm font-medium text-slate-700">Available on</span>
-            <Input type="date" min={new Date().toISOString().slice(0, 10)} value={availableOn} onChange={(e) => setAvailableOn(e.target.value)} />
+            <Input type="date" min={inBrowser ? localDate() : undefined} value={availableOn} onChange={(e) => setAvailableOn(e.target.value)} />
           </label>
         </div>
       </div>

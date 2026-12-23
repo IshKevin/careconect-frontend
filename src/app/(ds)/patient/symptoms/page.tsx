@@ -10,6 +10,7 @@ import { useAddSymptomCheckin, useSymptomCheckins, useWarningSigns } from '@/hoo
 import type { SymptomTrend, WarningSignKey } from '@/types/patient-health';
 import { CallEmergencyButton, EmergencyBanner } from '@/components/emergency/CallEmergency';
 import { useEmergencyNumber } from '@/hooks/useEmergency';
+import { localDate, useInBrowser } from '@/lib/local-time';
 
 // PB03: a check-in is a record for you and your doctor, not a diagnosis. Ticking a warning sign
 // shows the emergency advice straight away, before anything is saved.
@@ -22,6 +23,7 @@ const TRENDS: { value: SymptomTrend; label: string }[] = [
 ];
 
 export default function SymptomsPage() {
+  const inBrowser = useInBrowser();
   const { data: signs } = useWarningSigns();
   const { data: checkins, isLoading, error } = useSymptomCheckins();
   const add = useAddSymptomCheckin();
@@ -122,7 +124,7 @@ export default function SymptomsPage() {
             </label>
             <label className="grid gap-1.5 text-sm">
               <span className="font-medium text-slate-700">Since</span>
-              <Input type="date" max={new Date().toISOString().slice(0, 10)} value={startedOn} onChange={(e) => setStartedOn(e.target.value)} />
+              <Input type="date" max={inBrowser ? localDate() : undefined} value={startedOn} onChange={(e) => setStartedOn(e.target.value)} />
             </label>
             <label className="grid gap-1.5 text-sm">
               <span className="font-medium text-slate-700">Change</span>
