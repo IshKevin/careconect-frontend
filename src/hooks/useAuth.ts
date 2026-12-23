@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { login, register } from '../lib/api/api';
+import api, { login, register } from '../lib/api/api';
 import { useAuth } from '../lib/api/auth';
+import { PORTAL } from '../lib/portal';
+import { allowedIn, homeIn, mainPortalOf, portalHost } from '../lib/portals';
 import { LoginCredentials, RegisterCredentials, LoginResponseData, RegisterResponseData } from '../types/auth';
 
 export function useAuthHooks() {
@@ -27,6 +29,14 @@ export function useAuthHooks() {
       if (endpoint === 'login') {
         const { accessToken, refreshToken, user } = response as LoginResponseData;
 
+        // Section 2.2: each portal serves its own audience. Do not keep a session here for an
+        // account that cannot use this portal; end it and say where to sign in.
+        if (!allowedIn(PORTAL, user.userType)) {
+          api.post('/auth/logout', undefined, { headers: { Authorization: `Bearer ${accessToken}` } }).catch(() => undefined);
+          setError(`This account signs in at ${portalHost(mainPortalOf(user.userType))}.`);
+          return;
+        }
+
         // Set user data first (which includes doctorId/patientId)
         setUser(user);
         // Then set tokens
@@ -34,35 +44,8 @@ export function useAuthHooks() {
 
         // setUser and setTokens already called above
 
-        // Role-based redirection for login
-        switch (user.userType) {
-          case 'patient':
-            if (user.patientId) {
-              // Redirecting patient
-            }
-            router.push('/patient');
-            break;
-          case 'admin':
-            router.push('/admin');
-            break;
-          case 'doctor':
-            if (user.doctorId) {
-              // Redirecting doctor
-            }
-            router.push('/doctor');
-            break;
-          case 'sponsor':
-            router.push('/sponsor');
-            break;
-          case 'nurse':
-            router.push('/clinical');
-            break;
-          case 'staff':
-            router.push('/facility');
-            break;
-          default:
-            setError('Invalid user type');
-        }
+        // Each account starts at its home in this portal.
+        router.push(homeIn(PORTAL, user.userType));
       } else {
         // For registration, we might not get tokens immediately
         const userData = response as RegisterResponseData;

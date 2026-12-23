@@ -11,6 +11,14 @@ import { useAppConfig } from '@/hooks/useAppConfig';
 import { useIsResponder } from '@/hooks/useEmergency';
 import { NAV, activeItem } from './nav';
 import { useFeatures } from '@/hooks/usePlatform';
+import { PORTAL } from '@/lib/portal';
+import { PORTAL_NAME, allowedIn, homeIn, portalOfPath, portalUrl, type Portal } from '@/lib/portals';
+
+const OTHER_PORTALS: { portal: Portal; name: string }[] = [
+  { portal: 'clinical', name: 'Clinical workspace' },
+  { portal: 'facility', name: 'Facility workspace' },
+  { portal: 'admin', name: 'Administration' },
+];
 
 const ROLE_LABEL: Record<string, string> = {
   patient: 'Patient portal',
@@ -28,7 +36,15 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const role = user?.userType === 'super_admin' ? 'admin' : user?.userType ?? '';
   const isResponder = useIsResponder();
   const { isOn } = useFeatures();
-  const groups = (NAV[role] ?? []).map((g) => ({ ...g, items: g.items.filter((i) => (!i.responderOnly || isResponder) && (!i.feature || isOn(i.feature))) }));
+  // Only this portal's pages and the shared ones; the other portals the account can use are linked at the end.
+  const here = (href: string) => {
+    const owner = portalOfPath(href);
+    return !owner || owner === PORTAL;
+  };
+  const groups = (NAV[role] ?? [])
+    .map((g) => ({ ...g, items: g.items.filter((i) => here(i.href) && (!i.responderOnly || isResponder) && (!i.feature || isOn(i.feature))) }))
+    .filter((g) => g.items.length > 0);
+  const others = OTHER_PORTALS.filter((o) => o.portal !== PORTAL && allowedIn(o.portal, user?.userType));
   const current = activeItem(groups, pathname);
 
   return (
@@ -65,6 +81,25 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           </ul>
         </div>
       ))}
+      {others.length > 0 ? (
+        <div>
+          <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Other portals</p>
+          <ul className="space-y-0.5">
+            {others.map((o) => (
+              <li key={o.portal}>
+                <a
+                  href={portalUrl(o.portal, homeIn(o.portal, user?.userType))}
+                  title={PORTAL_NAME[o.portal]}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <span className="truncate">{o.name}</span>
+                  <span className="ml-auto text-xs text-slate-400" aria-hidden>↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </nav>
   );
 }
@@ -102,7 +137,7 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
     <>
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-16 items-center border-b border-sidebar-border px-5">
-          <Logo href={`/${user?.userType === 'super_admin' ? 'admin' : user?.userType === 'nurse' ? 'clinical' : user?.userType === 'staff' ? 'facility' : user?.userType ?? ''}`} subtitle={subtitle} />
+          <Logo href={homeIn(PORTAL, user?.userType)} subtitle={subtitle} />
         </div>
         <NavList />
         <SidebarFooter />

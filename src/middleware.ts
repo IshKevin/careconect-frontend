@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { PORTAL } from '@/lib/portal';
+import { allowedIn, homeIn, mainPortalOf, portalOfPath, portalUrl } from '@/lib/portals';
 
 interface UserCookie {
   userId: string;
@@ -9,19 +11,8 @@ interface UserCookie {
   doctorId?: string;
 }
 
-/** Where each kind of account starts. */
-const homeOf = (userType: UserCookie['userType']) =>
-  userType === 'admin' || userType === 'super_admin'
-    ? '/admin'
-    : userType === 'doctor'
-      ? '/doctor'
-      : userType === 'nurse'
-        ? '/clinical'
-        : userType === 'staff'
-          ? '/facility'
-        : userType === 'sponsor'
-          ? '/sponsor'
-          : '/patient';
+/** Where each kind of account starts in this portal. */
+const homeOf = (userType: UserCookie['userType']) => homeIn(PORTAL, userType);
 
 /**
  * Production-ready middleware for route protection.
@@ -41,6 +32,21 @@ export function middleware(request: NextRequest) {
     } catch (e) {
       console.error('Middleware: Failed to parse user cookie', e);
     }
+  }
+
+  // 1b. Section 2.2: this app is one portal. Pages of another portal open there, and accounts that
+  // cannot use this portal go to their own. Sessions are per portal address.
+  const owner = portalOfPath(pathname);
+  if (owner && owner !== PORTAL) {
+    return NextResponse.redirect(portalUrl(owner, pathname + request.nextUrl.search));
+  }
+  if (token && user && !allowedIn(PORTAL, user.userType)) {
+    const theirs = mainPortalOf(user.userType);
+    return NextResponse.redirect(portalUrl(theirs, homeIn(theirs, user.userType)));
+  }
+  // Only the patient web has a public home page; staff portals start at sign-in.
+  if (pathname === '/' && PORTAL !== 'app') {
+    return NextResponse.redirect(new URL(token && user ? homeOf(user.userType) : '/login', request.url));
   }
 
   // 2. Define path classifications
