@@ -12,7 +12,7 @@ export type AlertRaisedVersion1 = IsanoMedEventEnvelopeVersion1 & {
   data: {
     patientId: string;
     level: "watch" | "urgent" | "emergency";
-    source: "sos" | "intake" | "checkin" | "measurement";
+    source: "sos" | "intake" | "checkin" | "measurement" | "crisis" | "sensor";
   };
 };
 
