@@ -36,6 +36,7 @@ export const useSettingsHistory = () => useQuery({ queryKey: [...KEY, 'settings-
 export const useAiConfiguration = () => useQuery({ queryKey: [...KEY, 'ai'], queryFn: PA.aiConfiguration });
 export const useClinicalReleases = () => useQuery({ queryKey: [...KEY, 'clinical-content'], queryFn: PA.clinicalReleases });
 export const useMonitoring = () => useQuery({ queryKey: [...KEY, 'monitoring'], queryFn: PA.monitoring, refetchInterval: 60_000 });
+export const useSecurityEvents = (status?: 'open' | 'acknowledged') => useQuery({ queryKey: [...KEY, 'security', status ?? 'all'], queryFn: () => PA.securityEvents(status), refetchInterval: 60_000 });
 export const useServiceAlerts = (status?: 'firing' | 'resolved') => useQuery({ queryKey: [...KEY, 'alerts', status ?? 'all'], queryFn: () => PA.serviceAlerts(status) });
 export const useFeatureFlags = () => useQuery({ queryKey: [...KEY, 'flags'], queryFn: PA.featureFlags });
 export const useFlagHistory = (key: string | null) => useQuery({ queryKey: [...KEY, 'flag-history', key], queryFn: () => PA.flagHistory(key!), enabled: !!key });

@@ -18,6 +18,15 @@ export type Integrity = "intact" | "tampered" | "unsigned";
  * via the `definition` "VerificationCode".
  */
 export type VerificationCode = string;
+/**
+ * One row of GET /patient/prescriptions: a Prescription the patient can see. Drafts are never sent to patients.
+ *
+ * This interface was referenced by `IsanoMedPrescriptionsVersion1`'s JSON-Schema
+ * via the `definition` "PatientPrescription".
+ */
+export type PatientPrescription = Prescription & {
+  status: "signed" | "cancelled";
+};
 
 /**
  * Writing, signing, cancelling and verifying prescriptions, and the patient's own view (clinical-orders service, /api/v1/clinical and /api/v1/patient). Sending a prescription to a pharmacy is in pharmacy-order. Every response is wrapped in the common SuccessEnvelope; the defs here describe its data. See README.md in this folder.

@@ -46,6 +46,10 @@ export interface AuditDetails {
    * Failed sign-ins only. Masked: the first letter and the domain (for example a•••@example.org).
    */
   attemptedEmail?: string;
+  /**
+   * Failed sign-ins only. A keyed hash of the typed address, so security monitoring can count how many accounts one address tried without storing them.
+   */
+  attemptedEmailKey?: string;
 }
 /**
  * Query string of GET /admin/audit-logs. Values that do not parse are ignored, not refused.

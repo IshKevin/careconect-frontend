@@ -18,6 +18,8 @@ import type {
   MyTicketRow,
   QueueTicket,
   ServiceAlert,
+  SecurityEvent,
+  SecurityEventList,
   SettingsChange,
   TicketCounts,
   TicketDetail,
@@ -55,6 +57,11 @@ export const clinicalReleases = () => get<ClinicalRelease>('/admin/clinical-cont
 export const monitoring = () => get<MonitoringOverview>('/admin/monitoring');
 export const serviceAlerts = (status?: 'firing' | 'resolved') => get<ServiceAlert[]>('/admin/monitoring/alerts', { status, limit: 100 });
 export const runChecks = () => post<{ opened: number; resolved: number; checks: number }>('/admin/monitoring/run');
+
+// ---- security events (IN09) ----
+export const securityEvents = (status?: 'open' | 'acknowledged') => get<SecurityEventList>('/admin/security-events', { status, limit: 200 });
+export const runSecurityChecks = () => post<{ opened: number }>('/admin/security-events/run');
+export const acknowledgeSecurityEvent = (eventId: string, note: string) => post<SecurityEvent>(`/admin/security-events/${eventId}/acknowledge`, { note });
 
 // ---- feature flags ----
 export const featureFlags = () => get<FeatureFlag[]>('/admin/feature-flags');

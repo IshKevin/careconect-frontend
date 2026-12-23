@@ -208,3 +208,26 @@ export interface WorkWaiting {
 }
 
 export interface AdminPerson { userId: string; email: string; userType: string; name: string }
+
+// IN09: suspicious access found in the audit log.
+export interface SecurityEvent {
+  eventId: string;
+  kind: 'password_guessing' | 'many_lockouts' | 'repeated_access_denied' | 'bulk_record_access' | string;
+  severity: 'medium' | 'high';
+  subjectKey: string;
+  userId: string | null;
+  ipAddress: string | null;
+  detail: string;
+  observations: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  status: 'open' | 'acknowledged';
+  acknowledgedBy: string | null;
+  acknowledgedAt: string | null;
+  note: string | null;
+  notifiedCount: number;
+}
+export interface SecurityEventList {
+  events: SecurityEvent[];
+  thresholds: Record<string, number>;
+}

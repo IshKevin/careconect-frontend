@@ -11,28 +11,29 @@ export type ReferralStatus = "sent" | "accepted" | "declined" | "completed" | "c
  * via the `definition` "Urgency".
  */
 export type Urgency = "routine" | "soon" | "urgent";
-/**
- * POST /clinical/patients/:patientUserId/referrals. Give at least one of toUserId (a verified doctor, not yourself), toFacilityId or toSpecialty.
- *
- * This interface was referenced by `IsanoMedReferralsVersion1`'s JSON-Schema
- * via the `definition` "CreateReferralRequest".
- */
-export type CreateReferralRequest =
-  | {
-      toUserId: unknown;
-    }
-  | {
-      toFacilityId: unknown;
-    }
-  | {
-      toSpecialty: unknown;
-    };
 
 /**
  * Doctor-to-doctor referrals: create, list (per patient, incoming, outgoing), accept or decline, complete or cancel, and the patient's own view (clinical-orders service, /api/v1/clinical and /api/v1/patient). Every response is wrapped in the common SuccessEnvelope; the defs here describe its data. See README.md in this folder.
  */
 export interface IsanoMedReferralsVersion1 {
   [k: string]: unknown | undefined;
+}
+/**
+ * POST /clinical/patients/:patientUserId/referrals. Give at least one of toUserId (a verified doctor, not yourself), toFacilityId or toSpecialty. At least one of toUserId, toFacilityId, toSpecialty is required (checked by the schema, not by this type).
+ *
+ * This interface was referenced by `IsanoMedReferralsVersion1`'s JSON-Schema
+ * via the `definition` "CreateReferralRequest".
+ */
+export interface CreateReferralRequest {
+  /**
+   * An open case about the same patient.
+   */
+  caseId?: string;
+  toUserId?: string;
+  toFacilityId?: string;
+  toSpecialty?: string;
+  reason: string;
+  urgency?: "routine" | "soon" | "urgent";
 }
 /**
  * POST /clinical/referrals/:referralId/respond. A note is required when declining.

@@ -9,7 +9,8 @@
  * App types are taken from the API functions themselves (Res<typeof fn>, Arg<typeof fn, n>) so the
  * check follows the code. Everything here is types only; nothing is emitted.
  *
- * `// MISMATCH:` marks a pair left out because the contract (not the app) looks wrong.
+ * No pair is left out at the moment. A pair skipped because the contract (not the app) looks wrong
+ * would be marked `// MISMATCH:`.
  */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
@@ -355,12 +356,8 @@ type _labTestReviewRes = Assert<Extends<Lab.LabTest, Res<typeof pharmacyLab.revi
 
 // ---------------------------------------------------------------- referral
 type _patientReferrals = Assert<Extends<Ref.Referral[], Res<typeof clinical.listPatientReferrals>>>;
-// MISMATCH: POST /clinical/patients/:id/referrals body. The generated Ref.CreateReferralRequest is only the
-// schema's anyOf ({ toUserId: unknown } | { toFacilityId: unknown } | { toSpecialty: unknown }): the generator
-// drops the object's own properties (reason, urgency, caseId) when a schema has a top-level anyOf, so the type
-// does not describe the body. Contract-side (isanomed-contracts generator). The app's ReferralInput has every
-// target optional (the form checks one is chosen); it could become a union once the contract type is fixed.
-// type _referralCreateReq = Assert<Sends<Arg<typeof clinical.createReferral, 1>, Ref.CreateReferralRequest>>;
+// The schema also requires at least one target (toUserId, toFacilityId or toSpecialty); the form checks that.
+type _referralCreateReq = Assert<Sends<Arg<typeof clinical.createReferral, 1>, Ref.CreateReferralRequest>>;
 type _referralCreateRes = Assert<Extends<Ref.Referral, Res<typeof clinical.createReferral>>>;
 type _incomingReferrals = Assert<Extends<Ref.Referral[], Res<typeof clinical.incomingReferrals>>>;
 type _outgoingReferrals = Assert<Extends<Ref.Referral[], Res<typeof clinical.outgoingReferrals>>>;
@@ -399,10 +396,8 @@ type _phoneOutcomeRes = Assert<Extends<Emerg.Dispatch, Res<typeof emergency.reco
 type _cancelDispatchReq = Assert<Sends<{ reason: Arg<typeof emergency.cancelDispatch, 1> }, Emerg.CancelDispatchRequest>>;
 type _cancelDispatchRes = Assert<Extends<Emerg.Dispatch, Res<typeof emergency.cancelDispatch>>>;
 type _responders = Assert<Extends<Emerg.Responder[], Res<typeof emergency.listResponders>>>;
-// MISMATCH: PUT /emergency/responders body. The generated Emerg.UpsertResponderRequest is only the anyOf
-// ({ userId: string } | { email: string }); tier and active are dropped by the generator (same top-level anyOf
-// problem as CreateReferralRequest). Contract-side. The app sends { userId?, email?, tier, active? }.
-// type _responderReq = Assert<Sends<Arg<typeof emergency.saveResponder, 0>, Emerg.UpsertResponderRequest>>;
+// The schema also requires userId or email; the form sends one.
+type _responderReq = Assert<Sends<Arg<typeof emergency.saveResponder, 0>, Emerg.UpsertResponderRequest>>;
 type _responderRes = Assert<Extends<Emerg.Responder[], Res<typeof emergency.saveResponder>>>;
 type _responderRemove = Assert<Extends<Emerg.Responder[], Res<typeof emergency.removeResponder>>>;
 

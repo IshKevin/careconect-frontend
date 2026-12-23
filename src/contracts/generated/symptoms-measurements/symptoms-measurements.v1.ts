@@ -69,6 +69,10 @@ export interface MeasurementCreateRequest {
    */
   value2?: number;
   notes?: string;
+  /**
+   * Made by the app for a reading saved while offline. Sending the same ID again returns the reading already saved instead of adding a second one; a different reading under an ID already used is refused (409).
+   */
+  clientRecordId?: string;
 }
 /**
  * This interface was referenced by `IsanoMedMeasurementsSymptomCheckInsAndCarePlansVersion1`'s JSON-Schema
@@ -202,6 +206,10 @@ export interface SymptomCheckinCreateRequest {
     | [WarningSignKey, WarningSignKey, WarningSignKey, WarningSignKey, WarningSignKey, WarningSignKey]
     | [WarningSignKey, WarningSignKey, WarningSignKey, WarningSignKey, WarningSignKey, WarningSignKey, WarningSignKey];
   notes?: string;
+  /**
+   * Made by the app for a check-in saved while offline. Sending the same ID again returns the check-in already saved instead of adding a second one; a different check-in under an ID already used is refused (409).
+   */
+  clientRecordId?: string;
 }
 /**
  * This interface was referenced by `IsanoMedMeasurementsSymptomCheckInsAndCarePlansVersion1`'s JSON-Schema

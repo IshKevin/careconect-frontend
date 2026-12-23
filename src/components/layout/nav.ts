@@ -248,6 +248,7 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Reports', href: '/admin/reports', icon: BarChart3 },
         { name: 'Support requests', href: '/admin/support', icon: Inbox },
         { name: 'Service health', href: '/admin/monitoring', icon: Gauge },
+        { name: 'Security events', href: '/admin/security', icon: ShieldAlert },
         { name: 'Message delivery', href: '/admin/notifications', icon: BellDot },
         { name: 'Audit logs', href: '/admin/audit-logs', icon: ScrollText },
         { name: 'Emergency console', href: '/emergency', icon: LifeBuoy },

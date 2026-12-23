@@ -54,19 +54,6 @@ export type DispatchStatus = "requested" | "acknowledged" | "dispatch_confirmed"
 export type PhoneOutcomeRequest = {
   [k: string]: unknown | undefined;
 };
-/**
- * Give userId or email. Only active doctor, admin and super_admin accounts can be responders (checked by the service).
- *
- * This interface was referenced by `IsanoMedEmergencyAlertsVersion1`'s JSON-Schema
- * via the `definition` "UpsertResponderRequest".
- */
-export type UpsertResponderRequest =
-  | {
-      userId: string;
-    }
-  | {
-      email: string;
-    };
 
 /**
  * SOS, emergency cases as patients and responders see them, responder actions, dispatch to outside emergency services, and the responder roster. Every response is wrapped in SuccessEnvelope; these defs describe `data`. See README.md in this folder.
@@ -476,4 +463,16 @@ export interface Responder {
    * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
    */
   updatedAt: string;
+}
+/**
+ * Give userId or email. Only active doctor, admin and super_admin accounts can be responders (checked by the service). At least one of userId, email is required (checked by the schema, not by this type).
+ *
+ * This interface was referenced by `IsanoMedEmergencyAlertsVersion1`'s JSON-Schema
+ * via the `definition` "UpsertResponderRequest".
+ */
+export interface UpsertResponderRequest {
+  userId?: string;
+  email?: string;
+  tier: 1 | 2;
+  active?: boolean;
 }
