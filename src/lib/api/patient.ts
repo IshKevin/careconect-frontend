@@ -1,6 +1,7 @@
 import api from './api';
 import {
     PatientProfile,
+    PatientProfileInput,
     MedicalHistory,
     CreateMedicalHistoryRequest,
     Allergy,
@@ -9,21 +10,23 @@ import {
     CreateMedicationRequest,
     PatientPreferences
 } from '../../types/patient';
+import type { MedicalSummary } from '@/contracts/generated/patient-records/patient-records.v1';
+import type { PatientPreferencesRequest } from '@/contracts/generated/patient-profile/patient-profile.v1';
 
 export const getPatientProfile = async () => {
     return (await api.get<PatientProfile>('/patient/profile')).data;
 };
 
-export const createPatientProfile = async (data: PatientProfile) => {
+export const createPatientProfile = async (data: PatientProfileInput) => {
     return (await api.post<PatientProfile>('/patient/profile', data)).data;
 };
 
-export const updatePatientProfile = async (data: PatientProfile) => {
+export const updatePatientProfile = async (data: PatientProfileInput) => {
     return (await api.put<PatientProfile>('/patient/profile', data)).data;
 };
 
 export const getMedicalSummary = async () => {
-    return (await api.get<unknown>('/patient/medical-summary')).data;
+    return (await api.get<MedicalSummary>('/patient/medical-summary')).data;
 };
 
 export const getMedicalHistory = async () => {
@@ -79,7 +82,7 @@ export const getPatientPreferences = async () => {
     return (await api.get<PatientPreferences>('/patient/preferences')).data;
 };
 
-export const updatePatientPreferences = async (data: PatientPreferences) => {
+export const updatePatientPreferences = async (data: PatientPreferencesRequest) => {
     return (await api.put<PatientPreferences>('/patient/preferences', data)).data;
 };
 

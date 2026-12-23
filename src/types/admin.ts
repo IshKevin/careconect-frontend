@@ -1,3 +1,5 @@
+import type { AuditDetails } from '@/contracts/generated/audit-event/audit-event.v1';
+
 export interface AdminSettings {
     systemMaintenance: boolean;
     maxFileUploadSize: number;
@@ -30,7 +32,7 @@ export interface AuditLog {
     id: string;
     userId?: string;
     action: string;
-    details: Record<string, unknown>;
+    details: AuditDetails;
     timestamp: string;
     ipAddress: string | null;
 }

@@ -1,18 +1,19 @@
-export interface User {
-  userId: string;
-  email: string;
-  phoneNumber: string;
-  userType: 'patient' | 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'staff' | 'sponsor';
-  accountStatus: string;
-  emailVerified: boolean | null;
-  phoneVerified: boolean | null;
-  createdAt: string;
-  updatedAt: string;
-  lastLogin: string | null;
-  loginAttempts: number | null;
-  accountLockedUntil: string | null;
-  doctorId?: string; // Added for doctors
-  patientId?: string; // Added for patients
+import type {
+  LoginResponse,
+  LoginUser,
+  RegisteredUser,
+  LoginRequest,
+} from '@/contracts/generated/auth-identity/auth-identity.v1';
+
+/** What the server sends about a signed-in or just-registered user (auth-identity contract). */
+export type SessionUser = LoginUser | RegisteredUser;
+
+/**
+ * The signed-in user the app keeps (auth context, localStorage). Same fields as the contract's
+ * LoginUser, except `profile` is always present: the auth context fills in an empty name when the
+ * server leaves it out.
+ */
+export type User = Omit<LoginUser, 'profile'> & {
   profile: {
     firstName: string;
     lastName: string;
@@ -20,8 +21,9 @@ export interface User {
     gender?: string | null;
     address?: string | null;
   };
-}
+};
 
+/** The login/register reply. The `data` is LoginResponse or RegisteredUser from the contract. */
 export interface AuthResponse {
   success: boolean;
   message?: string;
@@ -29,32 +31,8 @@ export interface AuthResponse {
   data: LoginResponseData | RegisterResponseData;
 }
 
-export interface LoginResponseData {
-  accessToken: string;
-  refreshToken: string;
-  user: User;
-}
-
-export interface RegisterResponseData {
-  patientId: string;
-  doctorId: string;
-  userId: string;
-  email: string;
-  phoneNumber: string;
-  userType: 'patient';
-  accountStatus: string;
-  emailVerified: boolean | null;
-  phoneVerified: boolean | null;
-  createdAt: string;
-  updatedAt: string;
-  lastLogin: string | null;
-  loginAttempts: number | null;
-  accountLockedUntil: string | null;
-  profile: {
-    firstName: string;
-    lastName: string;
-  };
-}
+export type LoginResponseData = LoginResponse;
+export type RegisterResponseData = RegisteredUser;
 
 export interface AuthError {
   success: false;
@@ -62,10 +40,7 @@ export interface AuthError {
   message?: string;
 }
 
-export interface LoginCredentials {
-  email: string;
-  password: string;
-}
+export type LoginCredentials = LoginRequest;
 
 export interface RegisterCredentials {
   email: string;

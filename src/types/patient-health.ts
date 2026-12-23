@@ -1,4 +1,8 @@
-// Section 5 (patient application) API types. They mirror careconect-bn/src/routes/patient-health.router.ts.
+// Section 5 (patient application) API types. They mirror careconect-bn/src/routes/patient-health.router.ts
+// and are checked against isanomed-contracts in src/contracts/compat.ts.
+import type { MeasurementTypeKey, WarningSignKey } from '@/contracts/generated/symptoms-measurements/symptoms-measurements.v1';
+
+export type { MeasurementTypeKey, WarningSignKey };
 
 export type ConsentPurpose = 'privacy_notice' | 'telemedicine' | 'ai_assistance' | 'research_analytics' | 'marketing';
 
@@ -58,7 +62,7 @@ export interface AccessEvent {
 export type MeasurementFlag = 'normal' | 'low' | 'high' | 'urgent' | 'unassessed';
 
 export interface MeasurementType {
-  type: string;
+  type: MeasurementTypeKey;
   label: string;
   units: string[];
   twoValues: boolean;
@@ -81,7 +85,7 @@ export interface Measurement {
 }
 
 export interface MeasurementInput {
-  type: string;
+  type: MeasurementTypeKey;
   value: number;
   value2?: number;
   unit: string;
@@ -113,7 +117,7 @@ export interface SymptomInput {
   severity: number;
   startedOn?: string;
   trend: SymptomTrend;
-  warningSigns?: string[];
+  warningSigns?: WarningSignKey[];
   notes?: string;
 }
 

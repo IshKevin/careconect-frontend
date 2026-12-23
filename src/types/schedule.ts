@@ -1,8 +1,7 @@
-export interface AvailabilitySlot {
-    startTime: string;
-    endTime: string;
-    isBooked: boolean;
-}
+import type { TimeSlot } from '@/contracts/generated/appointment/appointment.v1';
+
+/** One open or taken time on a doctor's day (appointment contract TimeSlot). */
+export type AvailabilitySlot = TimeSlot;
 
 export interface DoctorAvailability {
     availabilityId: string;

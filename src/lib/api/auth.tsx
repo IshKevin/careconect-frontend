@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { User } from '../../types/auth';
+import type { SessionUser, User } from '../../types/auth';
 import { safeLocalStorage } from '../storage';
 import api from './api';
 
@@ -10,7 +10,7 @@ interface AuthContextType {
   userId: string | null;
   doctorId: string | null;
   patientId: string | null;
-  setUser: (user: User | null) => void;
+  setUser: (user: User | SessionUser | null) => void;
   setTokens: (accessToken: string, refreshToken: string) => void;
   logout: () => void;
   isAuthenticated: boolean;
@@ -55,13 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const setUser = (user: User | null) => {
+  const setUser = (next: User | SessionUser | null) => {
+    // Ensure profile exists: the server may leave it out (contract: LoginUser.profile is optional).
+    const user: User | null = next ? { ...next, profile: next.profile ?? { firstName: '', lastName: '' } } : null;
     setUserState(user);
     if (user) {
-      // Ensure profile exists before storing
-      if (!user.profile) {
-        user.profile = { firstName: '', lastName: '' };
-      }
       // Store user data for persistence
       safeLocalStorage.setItem('user', JSON.stringify(user));
     } else {

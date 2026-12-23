@@ -24,6 +24,8 @@ import type {
   ServiceInput,
   Workload,
 } from '../../types/facility';
+import type { Appointment, AppointmentBookRequest } from '@/contracts/generated/appointment/appointment.v1';
+import type { Facility as SavedFacility, FacilityRegistrationResponse, UpdateFacilityProfileResponse } from '@/contracts/generated/facility-membership/facility-membership.v1';
 
 // Section 9: facility workspace (FA01–FA14). The server checks the caller's facility role on every call.
 
@@ -43,10 +45,10 @@ const f = (facilityId: string) => `/facilities/${facilityId}`;
 // ---- profile (FA02) ----
 export const getFacilityProfile = (facilityId: string) => get<FacilityProfile>(f(facilityId));
 export const updateFacilityProfile = (facilityId: string, body: ProfileInput) =>
-  patch<FacilityProfile & { changed: string[] }>(`${f(facilityId)}/profile`, body);
+  patch<UpdateFacilityProfileResponse>(`${f(facilityId)}/profile`, body);
 
 // ---- registration (FA01) ----
-export const registerFacility = (body: RegistrationInput) => post<unknown>('/facilities/registrations', body);
+export const registerFacility = (body: RegistrationInput) => post<FacilityRegistrationResponse>('/facilities/registrations', body);
 export const getMyRegistrations = () => get<MyRegistration[]>('/facilities/registrations/mine');
 
 // ---- services (FA06) ----
@@ -126,11 +128,11 @@ export const getFacilityAudit = (facilityId: string, page = 1, limit = 25) =>
 // ---- platform admin ----
 export const getPendingRegistrations = () => get<PendingRegistration[]>('/admin/facility-registrations');
 export const reviewRegistration = (facilityId: string, body: { decision: 'approve' | 'reject'; note?: string }) =>
-  post<unknown>(`/admin/facilities/${facilityId}/review`, body);
+  post<SavedFacility>(`/admin/facilities/${facilityId}/review`, body);
 export const suspendFacility = (facilityId: string, reason: string) =>
   post<{ upcomingAppointmentsKept: number }>(`/admin/facilities/${facilityId}/suspend`, { reason });
 export const reinstateFacility = (facilityId: string, note?: string) =>
-  post<unknown>(`/admin/facilities/${facilityId}/reinstate`, note ? { note } : {});
+  post<SavedFacility>(`/admin/facilities/${facilityId}/reinstate`, note ? { note } : {});
 export const getPendingServices = () => get<FacilityService[]>('/admin/facility-services/pending');
 export const reviewService = (serviceId: string, body: { decision: 'approve' | 'reject'; note?: string }) =>
   post<unknown>(`/admin/facility-services/${serviceId}/review`, body);
@@ -141,10 +143,5 @@ export const getDirectory = (params: { district?: string; type?: string; q?: str
 export const getDirectoryFacility = (facilityId: string) => get<DirectoryFacility>(`/facilities/directory/${facilityId}`);
 export const getServiceSlots = (serviceId: string, doctorId: string, date: string) =>
   get<string[]>(`/facilities/directory/services/${serviceId}/slots`, { doctorId, date });
-export const bookServiceAppointment = (body: {
-  doctorId: string;
-  serviceId: string;
-  scheduledDate: string;
-  scheduledTime: string;
-  appointmentType?: string;
-}) => post<unknown>('/appointments/book', body);
+export const bookServiceAppointment = (body: AppointmentBookRequest & { serviceId: string }) =>
+  post<Appointment>('/appointments/book', body);

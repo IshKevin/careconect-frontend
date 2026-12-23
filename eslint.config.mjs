@@ -10,6 +10,8 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  // Copied from isanomed-contracts by its generator; never edited here (see src/contracts/README.md).
+  { ignores: ["src/contracts/generated/**"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 

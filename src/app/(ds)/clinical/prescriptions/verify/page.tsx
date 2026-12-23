@@ -16,6 +16,7 @@ const VERDICT: Record<PrescriptionVerification['verdict'], { tone: 'success' | '
   valid: { tone: 'success', text: 'Valid: signed, unchanged, not cancelled and not expired.' },
   tampered: { tone: 'error', text: 'Tampered: the content does not match what the doctor signed. Do not dispense. Report it.' },
   cancelled: { tone: 'warning', text: 'Cancelled by the prescriber or an administrator. Do not dispense.' },
+  already_dispensed: { tone: 'warning', text: 'Already dispensed by a pharmacy. It cannot be used again.' },
   expired: { tone: 'warning', text: 'Expired. Do not dispense; the patient needs a new prescription.' },
 };
 

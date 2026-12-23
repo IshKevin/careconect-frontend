@@ -96,7 +96,7 @@ export interface DeliveryFilters {
 
 export interface DeliverySummary {
   /** channel → status → count, for the last 24 hours. */
-  last24Hours: Record<string, Record<string, number>>;
+  last24Hours: Partial<Record<string, Partial<Record<string, number>>>>;
   unresolvedFailures: number;
   unresolvedUrgentFailures: number;
   queued: number;

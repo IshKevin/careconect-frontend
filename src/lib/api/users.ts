@@ -1,4 +1,10 @@
 import api from './api';
+import type {
+    CurrentUser,
+    ProfileCompleteness,
+    UserAccount,
+    UserExistsResult,
+} from '@/contracts/generated/auth-identity/auth-identity.v1';
 import {
     User,
     UpdateUserProfileRequest,
@@ -6,24 +12,26 @@ import {
     UpdateUserStatusRequest
 } from '../../types/user';
 
-// The API wraps the user in { success, data }.
+type Envelope<T> = { success: boolean; data: T };
+
+// The signed-in account (auth-identity contract). Each reply is wrapped in { success, data }.
 export const getUserProfile = async () => {
-    return (await api.get<{ success: boolean; data: User }>('/users/profile')).data.data;
+    return (await api.get<Envelope<CurrentUser>>('/users/profile')).data.data;
 };
 
 export const updateUserProfile = async (data: UpdateUserProfileRequest) => {
-    return (await api.put<User>('/users/profile', data)).data;
+    return (await api.put<Envelope<UserAccount>>('/users/profile', data)).data.data;
 };
 
 export const getUserProfileCompleteness = async () => {
-    return (await api.get<{ completeness: number }>('/users/profile/completeness')).data;
+    return (await api.get<Envelope<ProfileCompleteness>>('/users/profile/completeness')).data.data;
 };
 
 export const checkUserExists = async (email?: string, phoneNumber?: string) => {
     const params = new URLSearchParams();
     if (email) params.append('email', email);
     if (phoneNumber) params.append('phoneNumber', phoneNumber);
-    return (await api.get<{ exists: boolean }>(`/users/exists?${params.toString()}`)).data;
+    return (await api.get<Envelope<UserExistsResult>>(`/users/exists?${params.toString()}`)).data.data;
 };
 
 // Admin Routes
@@ -64,5 +72,5 @@ export const deleteUser = async (userId: string) => {
 };
 
 export const updateCurrentUser = async (data: UpdateUserProfileRequest) => {
-    return (await api.patch<User>('/users/me', data)).data;
+    return (await api.patch<Envelope<UserAccount>>('/users/me', data)).data.data;
 };

@@ -46,7 +46,6 @@ export interface PharmacyOrder {
   availabilityCheckedBy: string | null;
   availabilityCheckedAt: string | null;
   decisionReason: string | null;
-  collectionCode: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -215,7 +214,8 @@ export interface MovementInput {
 
 export interface Reconciliation {
   period: { from: string; to: string };
-  orders: Record<string, number>;
+  /** Orders by status; a status with no orders may be missing. */
+  orders: Partial<Record<string, number>>;
   products: {
     productId: string;
     medicineCode: string;
@@ -387,7 +387,7 @@ export interface ResultHistoryRow {
   referenceRange: string | null;
   flag: ResultFlag | null;
   version: number;
-  releasedAt: string;
+  releasedAt: string | null;
 }
 
 export interface PendingLabTest { test: LabTest; facilityName: string }

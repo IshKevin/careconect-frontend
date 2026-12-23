@@ -321,7 +321,7 @@ export interface FacilityAuditEvent {
   actor: { userId: string | null; name: string | null; role: string | null };
   outcome: string | null;
   statusCode: number | null;
-  target: Record<string, string> | null;
+  target: Partial<Record<string, string>> | null;
   changes: Record<string, { from: unknown; to: unknown }> | null;
 }
 

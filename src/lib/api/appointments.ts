@@ -8,6 +8,9 @@ import {
     UpdateAppointmentStatusRequest,
     AdminUpdateAppointmentRequest
 } from '../../types/appointment';
+import type { SlotTime } from '@/contracts/generated/appointment/appointment.v1';
+
+type Envelope<T> = { success: boolean; data: T };
 
 // Patient Endpoints
 export const bookAppointment = async (data: BookAppointmentRequest) => {
@@ -45,12 +48,12 @@ export const rescheduleDoctorAppointment = async (appointmentId: string, data: R
 
 // Public Endpoints
 export const getAvailability = async (doctorId: string, date: string) => {
-    return (await api.get<unknown>(`/appointments/availability/${doctorId}/${date}`)).data;
+    return (await api.get<Envelope<SlotTime[]>>(`/appointments/availability/${doctorId}/${date}`)).data.data;
 };
 
 // Admin Endpoints
 export const getAllAppointments = async (query?: { page?: number; limit?: number }) => {
-    return (await api.get<{ appointments: Appointment[]; total: number }>('/appointments/', { params: query })).data;
+    return (await api.get<Envelope<Appointment[]>>('/appointments/', { params: query })).data.data;
 };
 
 export const getAppointmentById = async (appointmentId: string) => {

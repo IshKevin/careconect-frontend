@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { DataTable, Empty, Loading, Notice, PageHeader, Section, errorText } from '@/components/dashboard/common';
 import TrendChart from '@/components/patient/TrendChart';
 import { useAddMeasurement, useDeleteMeasurement, useMeasurementTypes, useMeasurements } from '@/hooks/usePatientHealth';
-import type { Measurement } from '@/types/patient-health';
+import type { Measurement, MeasurementTypeKey } from '@/types/patient-health';
 import { CallEmergencyButton } from '@/components/emergency/CallEmergency';
 
 // PB04/PB05: enter readings and see their history and trend. The server rejects impossible values
@@ -38,7 +38,7 @@ const localNow = () => {
 
 export default function MeasurementsPage() {
   const { data: types } = useMeasurementTypes();
-  const [type, setType] = useState('blood_pressure');
+  const [type, setType] = useState<MeasurementTypeKey>('blood_pressure');
   const { data: readings, isLoading, error } = useMeasurements(type);
   const add = useAddMeasurement();
   const remove = useDeleteMeasurement();

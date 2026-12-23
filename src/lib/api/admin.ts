@@ -19,6 +19,7 @@ import {
     RefundStatus,
     VerificationStatus,
 } from '../../types/admin-ops';
+import type { Facility as SavedFacility } from '@/contracts/generated/facility-membership/facility-membership.v1';
 
 export const getAdminUsers = async (query: { page?: number; limit?: number; userType?: string; accountStatus?: string }) => {
     return (await api.get<{ users: User[]; total: number }>('/admin/users', { params: query })).data;
@@ -68,10 +69,10 @@ export const getFacilities = async () =>
     (await api.get<{ success: boolean; data: Facility[] }>('/admin/facilities')).data.data;
 
 export const createFacility = async (body: FacilityCreateInput) =>
-    (await api.post<{ success: boolean; data: Facility }>('/admin/facilities', body)).data.data;
+    (await api.post<{ success: boolean; data: SavedFacility }>('/admin/facilities', body)).data.data;
 
 export const updateFacility = async (facilityId: string, body: Partial<FacilityCreateInput> & { verificationStatus?: VerificationStatus }) =>
-    (await api.patch<{ success: boolean; data: Facility }>(`/admin/facilities/${facilityId}`, body)).data.data;
+    (await api.patch<{ success: boolean; data: SavedFacility }>(`/admin/facilities/${facilityId}`, body)).data.data;
 
 export const getFacilitySettlement = async (facilityId: string) =>
     (await api.get<{ success: boolean; data: FacilitySettlement }>(`/admin/facilities/${facilityId}/settlement`)).data.data;

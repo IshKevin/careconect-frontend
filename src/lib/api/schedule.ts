@@ -8,13 +8,13 @@ import {
 } from '../../types/schedule';
 
 export const getDoctorAvailability = async (doctorId: string, date: string, includeBooked: boolean = false) => {
-    return (await api.get<AvailabilitySlot[]>(`/schedule/doctors/${doctorId}/availability`, {
+    return (await api.get<DoctorAvailability[]>(`/schedule/doctors/${doctorId}/availability`, {
         params: { date, includeBooked }
     })).data;
 };
 
 export const getSlots = async (doctorId: string, date: string, params?: { duration?: number; startTime?: string; endTime?: string }) => {
-    return (await api.get<AvailabilitySlot[]>(`/schedule/slots/${doctorId}/${date}`, { params })).data;
+    return (await api.get<{ success: boolean; data: AvailabilitySlot[] }>(`/schedule/slots/${doctorId}/${date}`, { params })).data.data;
 };
 
 export const createAvailability = async (doctorId: string, data: CreateAvailabilityRequest) => {
@@ -34,5 +34,5 @@ export const deleteAvailability = async (availabilityId: string) => {
 };
 
 export const bulkUpdateAvailability = async (data: BulkUpdateAvailabilityRequest) => {
-    return (await api.post<{ message: string }>('/schedule/bulk-update', data)).data;
+    return (await api.post<{ success: boolean; data: DoctorAvailability[] }>('/schedule/bulk-update', data)).data.data;
 };

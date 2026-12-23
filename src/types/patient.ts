@@ -1,36 +1,21 @@
-export interface PatientProfile {
-    emergencyContactName?: string;
-    emergencyContactPhone?: string;
-    emergencyContactRelationship?: string;
-    bloodType?: string;
-    height?: number;
-    weight?: number;
-    insuranceProvider?: string;
-    insurancePolicyNumber?: string;
-    insuranceGroupNumber?: string;
-    preferredPharmacy?: string;
-}
+import type {
+    MedicalHistoryCreateRequest,
+    MedicalHistoryEntry,
+} from '@/contracts/generated/patient-records/patient-records.v1';
+import type {
+    PatientPreferences as ContractPatientPreferences,
+    PatientProfile as ContractPatientProfile,
+    PatientProfileRequest,
+} from '@/contracts/generated/patient-profile/patient-profile.v1';
 
-export interface MedicalHistory {
-    historyId: string;
-    conditionType: string;
-    conditionName: string;
-    conditionCode?: string;
-    severity: 'mild' | 'moderate' | 'severe';
-    onsetDate: string;
-    resolvedDate?: string;
-    notes?: string;
-}
+/** GET /patient/profile (patient-profile contract). */
+export type PatientProfile = ContractPatientProfile;
+/** POST/PUT /patient/profile body (patient-profile contract). */
+export type PatientProfileInput = PatientProfileRequest;
 
-export interface CreateMedicalHistoryRequest {
-    conditionType: string;
-    conditionName: string;
-    conditionCode?: string;
-    severity: 'mild' | 'moderate' | 'severe';
-    onsetDate: string;
-    resolvedDate?: string;
-    notes?: string;
-}
+/** GET /patient/medical-history rows (patient-records contract). */
+export type MedicalHistory = MedicalHistoryEntry;
+export type CreateMedicalHistoryRequest = MedicalHistoryCreateRequest;
 
 export type AllergenType = 'drug' | 'food' | 'environmental' | 'other';
 export type Severity = 'mild' | 'moderate' | 'severe' | 'critical';
@@ -88,23 +73,5 @@ export interface CreateMedicationRequest {
     isActive?: boolean;
 }
 
-export interface PatientPreferences {
-    preferredCommunicationMethod: 'email' | 'sms' | 'phone';
-    appointmentReminderTiming: number;
-    dataSharingConsent: {
-        allowDataSharing: boolean;
-        consentDate: string;
-        consentVersion: string;
-    };
-    marketingConsent: boolean;
-    researchParticipationConsent: boolean;
-    familyAccessPermissions: {
-        relationship: string;
-        accessLevel: 'full' | 'read-only';
-    }[];
-    privacySettings: {
-        shareWithFamilyMembers: boolean;
-        shareWithPrimaryCare: boolean;
-        shareForResearch: boolean;
-    };
-}
+/** GET/PUT /patient/preferences (patient-profile contract). */
+export type PatientPreferences = ContractPatientPreferences;

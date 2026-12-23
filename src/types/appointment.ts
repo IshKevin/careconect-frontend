@@ -1,57 +1,52 @@
+import type {
+    AdminAppointmentUpdateRequest,
+    AppointmentBookRequest,
+    AppointmentStatus,
+    AppointmentStatusRequest,
+    AppointmentType,
+    CancelRequest,
+    DoctorBookRequest,
+    RescheduleRequest,
+} from '@/contracts/generated/appointment/appointment.v1';
+
+export type { AppointmentStatus, AppointmentType };
+
+/**
+ * An appointment as the screens read it. The server sends the appointment contract's Appointment /
+ * AppointmentListItem; this type accepts both (see src/contracts/compat.ts).
+ */
 export interface Appointment {
     appointmentId: string;
     patientId: string;
     doctorId: string;
-    appointmentType: 'consultation' | 'follow-up' | 'checkup' | 'follow_up' | 'emergency' | 'telemedicine' | 'routine_checkup';
+    appointmentType: AppointmentType;
+    appointmentStatus: AppointmentStatus;
     scheduledDate: string;
     scheduledTime: string;
-    reason: string;
+    consultationFee?: string;
+    cancellationReason?: string | null;
+    /** Not sent by the server (not in the contract); kept optional for older screens. */
+    reason?: string;
+    /** Not sent by the server (not in the contract); kept optional for older screens. */
     notes?: string;
-    status: 'scheduled' | 'completed' | 'cancelled' | 'rescheduled';
-    // What the API actually returns (status above is kept for older screens).
-    appointmentStatus?: 'scheduled' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'rescheduled' | 'no_show';
+    /** Not sent by the server (it sends appointmentStatus); kept optional for older screens. */
+    status?: 'scheduled' | 'completed' | 'cancelled' | 'rescheduled';
     doctor?: {
-        firstName: string;
-        lastName: string;
-        specialty: string;
+        /** Only in lists (AppointmentListItem). */
+        firstName?: string | null;
+        lastName?: string | null;
+        specialty: string | null;
     };
     patient?: {
-        firstName: string;
-        lastName: string;
+        email: string | null;
+        phoneNumber: string | null;
+        profile?: { firstName: string; lastName: string | null };
     };
 }
 
-export interface BookAppointmentRequest {
-    doctorId: string;
-    appointmentType: 'consultation' | 'follow-up' | 'checkup';
-    scheduledDate: string;
-    scheduledTime: string;
-    reason: string;
-    notes?: string;
-}
-
-export interface RescheduleAppointmentRequest {
-    scheduledDate: string;
-    scheduledTime: string;
-}
-
-export interface CancelAppointmentRequest {
-    cancellationReason: string;
-}
-
-export interface UpdateAppointmentStatusRequest {
-    appointmentStatus: 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
-}
-
-export interface DoctorBookAppointmentRequest {
-    patientId: string;
-    appointmentType: 'consultation' | 'follow_up' | 'emergency' | 'telemedicine' | 'routine_checkup';
-    scheduledDate: string;
-    scheduledTime: string;
-}
-
-export interface AdminUpdateAppointmentRequest {
-    appointmentStatus: 'rescheduled';
-    scheduledDate: string;
-    scheduledTime: string;
-}
+export type BookAppointmentRequest = AppointmentBookRequest;
+export type RescheduleAppointmentRequest = RescheduleRequest;
+export type CancelAppointmentRequest = CancelRequest;
+export type UpdateAppointmentStatusRequest = AppointmentStatusRequest;
+export type DoctorBookAppointmentRequest = DoctorBookRequest;
+export type AdminUpdateAppointmentRequest = AdminAppointmentUpdateRequest;

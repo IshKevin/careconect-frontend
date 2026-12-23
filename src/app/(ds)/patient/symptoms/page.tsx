@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Empty, Loading, Notice, PageHeader, Section, errorText, formatDate } from '@/components/dashboard/common';
 import { useAddSymptomCheckin, useSymptomCheckins, useWarningSigns } from '@/hooks/usePatientHealth';
-import type { SymptomTrend } from '@/types/patient-health';
+import type { SymptomTrend, WarningSignKey } from '@/types/patient-health';
 import { CallEmergencyButton, EmergencyBanner } from '@/components/emergency/CallEmergency';
 import { useEmergencyNumber } from '@/hooks/useEmergency';
 
@@ -30,7 +30,7 @@ export default function SymptomsPage() {
   const [severity, setSeverity] = useState(3);
   const [trend, setTrend] = useState<SymptomTrend>('new');
   const [startedOn, setStartedOn] = useState('');
-  const [warning, setWarning] = useState<string[]>([]);
+  const [warning, setWarning] = useState<WarningSignKey[]>([]);
   const [notes, setNotes] = useState('');
   const [result, setResult] = useState<{ urgent: boolean; level: 'urgent' | 'emergency' | null; advice: string } | null>(null);
   const { number } = useEmergencyNumber();

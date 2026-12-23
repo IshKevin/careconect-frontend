@@ -227,7 +227,7 @@ export interface Prescription {
 }
 
 export interface PrescriptionVerification {
-  verdict: 'valid' | 'tampered' | 'cancelled' | 'expired';
+  verdict: 'valid' | 'tampered' | 'cancelled' | 'already_dispensed' | 'expired';
   prescriptionId: string;
   signedAt: string | null;
   validUntil: string | null;
@@ -238,7 +238,8 @@ export interface PrescriptionVerification {
 export type ReferralStatus = 'sent' | 'accepted' | 'declined' | 'completed' | 'cancelled';
 export interface Referral {
   referralId: string;
-  patientUserId?: string;
+  /** Null on incoming referrals until accepted; absent on the patient's own list. */
+  patientUserId?: string | null;
   patientName?: string | null;
   from: { userId: string; name: string | null; facility: string | null };
   to: { userId: string | null; name: string | null; facilityId: string | null; facility: string | null; specialty: string | null };

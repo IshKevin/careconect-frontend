@@ -8,7 +8,6 @@ import type {
   LabOrderDetail,
   LabOrderInput,
   LabOrderView,
-  LabResultView,
   LabSample,
   LabTest,
   LabTestInput,
@@ -32,6 +31,9 @@ import type {
   SubstitutionForPrescriber,
   SubstitutionRequest,
 } from '../../types/pharmacy-lab';
+import type { LabOrder, LabResult, ResultReleased } from '@/contracts/generated/laboratory/laboratory.v1';
+import type { Facility as SavedFacility } from '@/contracts/generated/facility-membership/facility-membership.v1';
+import type { PharmacyProduct as SavedPharmacyProduct } from '@/contracts/generated/pharmacy-order/pharmacy-order.v1';
 
 // Section 10: pharmacy and laboratory. The server checks the caller's role and licence on every call.
 
@@ -55,9 +57,9 @@ export const cancelMyPharmacyOrder = (orderId: string, reason?: string) =>
 // ---- pharmacy staff ----
 const ph = (facilityId: string) => `/pharmacy/${facilityId}`;
 export const listProducts = (facilityId: string) => get<PharmacyProduct[]>(`${ph(facilityId)}/products`);
-export const createProduct = (facilityId: string, body: ProductInput) => post<PharmacyProduct>(`${ph(facilityId)}/products`, body);
+export const createProduct = (facilityId: string, body: ProductInput) => post<SavedPharmacyProduct>(`${ph(facilityId)}/products`, body);
 export const updateProduct = (facilityId: string, productId: string, body: Partial<Omit<ProductInput, 'medicineCode'>>) =>
-  patch<PharmacyProduct>(`${ph(facilityId)}/products/${productId}`, body);
+  patch<SavedPharmacyProduct>(`${ph(facilityId)}/products/${productId}`, body);
 export const listMovements = (facilityId: string, params: { productId?: string; from?: string; to?: string }) =>
   get<MovementRow[]>(`${ph(facilityId)}/stock/movements`, params);
 export const recordMovement = (facilityId: string, body: MovementInput) =>
@@ -102,30 +104,30 @@ export const retireLabTest = (facilityId: string, testId: string) => post<LabTes
 
 export const labInbox = (facilityId: string, status?: string) => get<LabInboxRow[]>(`${lab(facilityId)}/orders`, { status });
 export const labOrder = (facilityId: string, orderId: string) => get<LabOrderDetail>(`${lab(facilityId)}/orders/${orderId}`);
-export const acceptLabOrder = (facilityId: string, orderId: string) => post<unknown>(`${lab(facilityId)}/orders/${orderId}/accept`);
-export const rejectLabOrder = (facilityId: string, orderId: string, reason: string) => post<unknown>(`${lab(facilityId)}/orders/${orderId}/reject`, { reason });
+export const acceptLabOrder = (facilityId: string, orderId: string) => post<LabOrder>(`${lab(facilityId)}/orders/${orderId}/accept`);
+export const rejectLabOrder = (facilityId: string, orderId: string, reason: string) => post<LabOrder>(`${lab(facilityId)}/orders/${orderId}/reject`, { reason });
 export const collectSample = (facilityId: string, orderId: string, body: { specimenType: string; note?: string }) =>
   post<LabSample>(`${lab(facilityId)}/orders/${orderId}/samples`, body);
 export const moveSample = (facilityId: string, sampleId: string, action: SampleAction, note?: string) =>
   post<LabSample>(`${lab(facilityId)}/samples/${sampleId}/${action}`, note ? { note } : {});
 export const enterResult = (facilityId: string, orderId: string, itemId: string, body: ResultInput) =>
-  post<LabResultView>(`${lab(facilityId)}/orders/${orderId}/items/${itemId}/results`, body);
+  post<LabResult>(`${lab(facilityId)}/orders/${orderId}/items/${itemId}/results`, body);
 export const releaseResult = (facilityId: string, resultId: string) =>
-  post<{ result: LabResultView; orderCompleted: boolean }>(`${lab(facilityId)}/results/${resultId}/release`);
-export const discardResult = (facilityId: string, resultId: string) => post<LabResultView>(`${lab(facilityId)}/results/${resultId}/discard`);
+  post<ResultReleased>(`${lab(facilityId)}/results/${resultId}/release`);
+export const discardResult = (facilityId: string, resultId: string) => post<LabResult>(`${lab(facilityId)}/results/${resultId}/discard`);
 
 // ---- clinicians ----
 export const mySubstitutions = (status: 'pending' | 'all') => get<SubstitutionForPrescriber[]>('/clinical/substitutions', { status });
 export const decideSubstitution = (requestId: string, body: { decision: 'approved' | 'declined'; note?: string }) =>
   post<SubstitutionRequest>(`/clinical/substitutions/${requestId}/decide`, body);
 export const orderLabTests = (body: LabOrderInput) => post<LabOrderView>('/clinical/lab-orders', body);
-export const cancelLabOrder = (orderId: string, reason: string) => post<unknown>(`/clinical/lab-orders/${orderId}/cancel`, { reason });
+export const cancelLabOrder = (orderId: string, reason: string) => post<LabOrder>(`/clinical/lab-orders/${orderId}/cancel`, { reason });
 export const patientLabOrders = (patientUserId: string) => get<LabOrderView[]>(`/clinical/patients/${patientUserId}/lab-orders`);
 export const patientResultHistory = (patientUserId: string, testCode: string) =>
   get<ResultHistoryRow[]>(`/clinical/patients/${patientUserId}/lab-history/${encodeURIComponent(testCode)}`);
 
 // ---- admins ----
-export const recordLicence = (facilityId: string, body: LicenceInput) => post<unknown>(`/admin/facilities/${facilityId}/licence`, body);
+export const recordLicence = (facilityId: string, body: LicenceInput) => post<SavedFacility>(`/admin/facilities/${facilityId}/licence`, body);
 export const pendingLabTests = () => get<PendingLabTest[]>('/admin/lab-tests/pending');
 export const reviewLabTest = (testId: string, body: { decision: 'approve' | 'reject'; note?: string }) =>
   post<LabTest>(`/admin/lab-tests/${testId}/review`, body);

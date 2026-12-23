@@ -17,6 +17,7 @@ import type {
   SymptomCheckin,
   SymptomInput,
   TimelinePage,
+  WarningSignKey,
 } from '@/types/patient-health';
 
 // Section 5, patient application. The server enforces every rule (ownership, care relationship,
@@ -58,7 +59,7 @@ export const addMeasurement = (input: MeasurementInput) => post<Measurement>('/p
 export const deleteMeasurement = (measurementId: string) => del<{ removed: boolean }>(`/patient/measurements/${measurementId}`);
 
 // Symptom check-ins (PB03)
-export const getWarningSigns = () => get<{ key: string; label: string }[]>('/patient/symptoms/warning-signs');
+export const getWarningSigns = () => get<{ key: WarningSignKey; label: string }[]>('/patient/symptoms/warning-signs');
 export const getSymptomCheckins = () => get<SymptomCheckin[]>('/patient/symptoms', { limit: 100 });
 export const addSymptomCheckin = (input: SymptomInput) => post<SymptomCheckin>('/patient/symptoms', input);
 
