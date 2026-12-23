@@ -6,9 +6,6 @@ import { usePatientPreferences, useSavePreferences } from '@/hooks/usePatientHea
 import { useI18n } from './I18nProvider';
 import { isLang, type Lang } from './types';
 
-/** Languages the patient preference on the server can hold today (the contract has no French yet). */
-const SERVER_LANGS: readonly Lang[] = ['en', 'rw'];
-
 /**
  * Change the language now and keep the choice: in a cookie on this browser, and for a signed-in patient
  * also in their saved preferences, so it follows them to the mobile app, SMS and other devices.
@@ -22,7 +19,7 @@ export function useChangeLanguage() {
     (next: Lang) => {
       if (next === lang) return;
       setLang(next);
-      if (isPatient && SERVER_LANGS.includes(next)) save.mutate({ language: next as 'en' | 'rw' });
+      if (isPatient) save.mutate({ language: next });
     },
     [lang, setLang, isPatient, save],
   );

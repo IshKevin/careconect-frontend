@@ -185,7 +185,7 @@ export interface PatientPreferences {
   preferredCommunicationMethod: 'email' | 'sms' | 'phone' | 'app_notification';
   appointmentReminderTiming: number;
   appointmentReminders: boolean;
-  language: 'en' | 'rw';
+  language: 'en' | 'rw' | 'fr';
   textSize: 'normal' | 'large' | 'larger';
   /** EM09: email verified contacts if the patient sends an SOS or an emergency is detected. */
   notifyContactsInEmergency: boolean;
