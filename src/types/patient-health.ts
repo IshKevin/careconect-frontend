@@ -77,8 +77,18 @@ export interface Measurement {
   unit: string;
   flag: MeasurementFlag;
   measuredAt: string;
-  source: 'patient' | 'clinician' | 'device';
+  /** import: from an approved app or device integration (PB07); see imported. */
+  source: 'patient' | 'clinician' | 'device' | 'import';
   notes: string | null;
+  imported?: {
+    integration: string;
+    device: string | null;
+    app: string | null;
+    deviceReadingId: string | null;
+    receivedAt: string | null;
+    quality: string | null;
+    confidence: number | null;
+  } | null;
   advice?: string | null;
   /** Set when an urgent reading opened or joined an emergency case. */
   emergencyCaseId?: string | null;
@@ -158,7 +168,7 @@ export interface CarePlanInput {
 
 export interface TimelineEvent {
   id: string;
-  kind: 'appointment' | 'consultation' | 'measurement' | 'symptom_checkin' | 'care_plan' | 'condition' | 'allergy' | 'medication';
+  kind: 'appointment' | 'consultation' | 'measurement' | 'symptom_checkin' | 'care_plan' | 'condition' | 'allergy' | 'medication' | 'lifestyle';
   occurredAt: string;
   title: string;
   detail: string | null;

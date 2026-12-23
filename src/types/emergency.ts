@@ -3,7 +3,7 @@
 export type TriageLevel = 'information' | 'watch' | 'urgent' | 'emergency';
 export type CaseLevel = Exclude<TriageLevel, 'information'>;
 export type CaseStatus = 'open' | 'acknowledged' | 'escalated' | 'resolved' | 'cancelled';
-export type SignalSource = 'sos' | 'intake' | 'checkin' | 'measurement';
+export type SignalSource = 'sos' | 'intake' | 'checkin' | 'measurement' | 'crisis';
 export type NotificationStatus = 'accepted' | 'delivered' | 'failed' | 'skipped';
 
 export const OPEN_STATUSES: CaseStatus[] = ['open', 'acknowledged', 'escalated'];

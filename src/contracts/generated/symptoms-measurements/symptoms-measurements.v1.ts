@@ -102,12 +102,24 @@ export interface Measurement {
    * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
    */
   measuredAt: string;
-  source: "patient" | "clinician";
+  source: "patient" | "clinician" | "import";
   notes: string | null;
   /**
    * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
    */
   createdAt: string;
+  /**
+   * PB07: where an imported reading came from; null for readings typed in.
+   */
+  imported?: {
+    integration: string;
+    device: string | null;
+    app: string | null;
+    deviceReadingId: string | null;
+    receivedAt: string | null;
+    quality: string | null;
+    confidence: number | null;
+  } | null;
 }
 /**
  * This interface was referenced by `IsanoMedMeasurementsSymptomCheckInsAndCarePlansVersion1`'s JSON-Schema

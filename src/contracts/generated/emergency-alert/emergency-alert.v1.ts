@@ -22,7 +22,7 @@ export type CaseStatus = "open" | "acknowledged" | "escalated" | "resolved" | "c
  * This interface was referenced by `IsanoMedEmergencyAlertsVersion1`'s JSON-Schema
  * via the `definition` "SignalSource".
  */
-export type SignalSource = "sos" | "intake" | "checkin" | "measurement";
+export type SignalSource = "sos" | "intake" | "checkin" | "measurement" | "crisis";
 /**
  * This interface was referenced by `IsanoMedEmergencyAlertsVersion1`'s JSON-Schema
  * via the `definition` "CloseOutcome".

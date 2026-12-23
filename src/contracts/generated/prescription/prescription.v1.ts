@@ -596,13 +596,17 @@ export interface UpdatePrescriptionRequest {
   notes?: string;
 }
 /**
- * POST /clinical/prescriptions/:prescriptionId/sign. The prescriber re-enters their password.
+ * POST /clinical/prescriptions/:prescriptionId/sign. The prescriber re-enters their password. The medication safety checks (EM16, medication contract) run first: when they find a serious conflict, signing fails with 409 MEDICATION_SAFETY_OVERRIDE_REQUIRED (details: MedicationSafetyCheck) unless safetyOverrideReason is given; the reason is recorded.
  *
  * This interface was referenced by `IsanoMedPrescriptionsVersion1`'s JSON-Schema
  * via the `definition` "SignPrescriptionRequest".
  */
 export interface SignPrescriptionRequest {
   password: string;
+  /**
+   * Why the prescriber signs despite a serious medication safety finding.
+   */
+  safetyOverrideReason?: string;
 }
 /**
  * POST /clinical/prescriptions/:prescriptionId/cancel.

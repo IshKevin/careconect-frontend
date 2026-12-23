@@ -497,7 +497,8 @@ export interface TimelineEvent {
     | "care_plan"
     | "condition"
     | "allergy"
-    | "medication";
+    | "medication"
+    | "lifestyle";
   /**
    * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
    */

@@ -18,6 +18,7 @@ const ICONS: Record<TimelineEvent['kind'], typeof Activity> = {
   condition: FileHeart,
   allergy: ShieldAlert,
   medication: Pill,
+  lifestyle: Activity,
 };
 const SOURCE: Record<string, string> = { patient: 'You', clinician: 'Clinician', booking: 'Booking', device: 'Device', import: 'Imported' };
 

@@ -282,7 +282,7 @@ export interface SubstitutionDecisionRequest {
   note?: string;
 }
 /**
- * One line for each prescribed item. A product of a different medicine needs an approved substitution for that item.
+ * One line for each prescribed item. A product of a different medicine needs an approved substitution for that item. The medication safety checks (EM16) run on what is handed over: a serious finding needs safetyOverrideReason, otherwise 409 MEDICATION_SAFETY_OVERRIDE_REQUIRED (details: MedicationSafetyCheck).
  *
  * This interface was referenced by `IsanoMedPharmacyOrdersVersion1`'s JSON-Schema
  * via the `definition` "DispenseRequest".
@@ -306,6 +306,10 @@ export interface DispenseRequest {
       batchNumber?: string;
     }[]
   ];
+  /**
+   * Why the pharmacist dispenses despite a serious medication safety finding.
+   */
+  safetyOverrideReason?: string;
 }
 /**
  * This interface was referenced by `IsanoMedPharmacyOrdersVersion1`'s JSON-Schema

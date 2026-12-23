@@ -54,7 +54,7 @@ export interface IntakeContext {
  * via the `definition` "Trace".
  */
 export interface Trace {
-  capability: "extract" | "interview" | "summary";
+  capability: "extract" | "interview" | "summary" | "explain" | "documents";
   requestId: string;
   /**
    * Model that produced the result, as reported by the provider (it can differ from the requested model when a provider fallback served it).
@@ -91,7 +91,8 @@ export interface Error {
       | "CAPABILITY_DISABLED"
       | "MODEL_UNAVAILABLE"
       | "MODEL_REFUSED"
-      | "INVALID_OUTPUT";
+      | "INVALID_OUTPUT"
+      | "UNREADABLE_DOCUMENT";
     message: string;
     requestId?: string;
   };
@@ -2609,6 +2610,992 @@ export interface SummaryResponse {
     /**
      * Fixed text set by the service, never by the model
      */
+    notice: string;
+  };
+  trace: Trace;
+}
+/**
+ * AI08: one approved health information text to explain in plainer words, using only that text.
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "ExplainRequest".
+ */
+export interface ExplainRequest {
+  source: {
+    id: string;
+    version: string;
+    title: string;
+    /**
+     * @minItems 1
+     * @maxItems 40
+     */
+    paragraphs: [string, ...string[]];
+  };
+  language: Language;
+}
+/**
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "ExplainResponse".
+ */
+export interface ExplainResponse {
+  result: {
+    /**
+     * @minItems 1
+     * @maxItems 40
+     */
+    sentences: [
+      {
+        text: string;
+        /**
+         * Word for word from the source; checked by the service and again by the backend
+         */
+        sourceQuote: string;
+      },
+      ...{
+        text: string;
+        /**
+         * Word for word from the source; checked by the service and again by the backend
+         */
+        sourceQuote: string;
+      }[]
+    ];
+    /**
+     * Fixed AI-generated label set by the service, never by the model
+     */
+    notice: string;
+  };
+  trace: Trace;
+}
+/**
+ * AI11: one patient document (already checked for malware by the backend) and the kinds of information the clinical list allows to be extracted from it. A PDF must have a text layer; an image is read as page 1.
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "DocumentExtractRequest".
+ */
+export interface DocumentExtractRequest {
+  document: {
+    id: string;
+    contentType: "application/pdf" | "image/jpeg" | "image/png";
+    /**
+     * The file, base64 encoded (about 10 MB at most).
+     */
+    data: string;
+  };
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  extractable:
+    | [
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ]
+    | [
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        },
+        {
+          kind: string;
+          description: string;
+        }
+      ];
+  list: {
+    id: string;
+    version: string;
+  };
+  language: Language;
+}
+/**
+ * AI11: candidate items, each with the page and an exact quote. They are suggestions: the backend stores them as unverified until a person reviews each one.
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "DocumentExtractResponse".
+ */
+export interface DocumentExtractResponse {
+  result: {
+    /**
+     * @maxItems 50
+     */
+    items: {
+      kind: string;
+      text: string;
+      detail?: string | null;
+      page: number;
+      sourceQuote: string;
+      /**
+       * True when the quote was found on that page of the PDF's text layer. Always false for images.
+       */
+      quoteChecked: boolean;
+    }[];
+    pages: number;
+    textLayer: boolean;
     notice: string;
   };
   trace: Trace;
