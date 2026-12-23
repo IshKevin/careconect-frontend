@@ -125,3 +125,17 @@ export interface ErrorResponse {
   };
   metadata?: ResponseMetadata;
 }
+/**
+ * A stored file as shown to people allowed to see it (PF18). The contents are downloaded from the endpoint of the record it belongs to, only once scanStatus is clean (or not_scanned where scanning is off outside production).
+ *
+ * This interface was referenced by `IsanoMedCommonTypesVersion1`'s JSON-Schema
+ * via the `definition` "StoredFile".
+ */
+export interface StoredFile {
+  fileId: Uuid;
+  name: string;
+  contentType: "application/pdf" | "image/jpeg" | "image/png";
+  sizeBytes: number;
+  scanStatus: "pending" | "clean" | "infected" | "error" | "not_scanned";
+  createdAt: string;
+}

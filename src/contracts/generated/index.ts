@@ -9,6 +9,7 @@ export * as ClinicalSummaryClinicalSummaryV1 from './clinical-summary/clinical-s
 export * as CommonCommonV1 from './common/common.v1';
 export * as ConsentConsentV1 from './consent/consent.v1';
 export * as DataAccessRequestDataAccessRequestV1 from './data-access-request/data-access-request.v1';
+export * as DocumentsDocumentsV1 from './documents/documents.v1';
 export * as EmergencyAlertEmergencyAlertV1 from './emergency-alert/emergency-alert.v1';
 export * as EventsAlertAcknowledgedV1 from './events/alert.acknowledged.v1';
 export * as EventsAlertClosedV1 from './events/alert.closed.v1';

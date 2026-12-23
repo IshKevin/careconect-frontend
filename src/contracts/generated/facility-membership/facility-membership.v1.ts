@@ -206,6 +206,10 @@ export interface Facility {
    * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
    */
   updatedAt: string;
+  /**
+   * The uploaded licence document (PF18), opened from GET /api/v1/facilities/{facilityId}/licence-document.
+   */
+  licenceFileId?: string | null;
 }
 /**
  * Platform admins. Strict: unknown keys are refused. organizationType defaults to 'private'; a new organization starts 'pending'.
@@ -283,6 +287,10 @@ export interface FacilityListItem {
   organizationName: string;
   organizationStatus: OrganizationStatus;
   doctorCount: number;
+  /**
+   * The uploaded licence document (PF18), opened from GET /api/v1/facilities/{facilityId}/licence-document.
+   */
+  licenceFileId?: string | null;
 }
 /**
  * Platform admins. The organization must not be suspended or closed. The server strips unknown keys rather than refusing them.
@@ -417,6 +425,10 @@ export interface PendingRegistration {
   registrantEmail: string | null;
   registrantFirstName: string | null;
   registrantLastName: string | null;
+  /**
+   * The uploaded licence document (PF18), opened from GET /api/v1/facilities/{facilityId}/licence-document.
+   */
+  licenceFileId?: string | null;
 }
 /**
  * FA01: any signed-in, email-verified, non-sponsor account. Strict. Pharmacies and laboratories must give licenceNumber, licenceIssuer and an unexpired licenceExpiresOn. At most 3 pending registrations per person.
@@ -536,6 +548,10 @@ export interface FacilityProfile {
   organizationStatus: OrganizationStatus;
   myRole: (MembershipRole | "platform_admin") | null;
   accessReview?: AccessReviewStatus;
+  /**
+   * The uploaded licence document (PF18), opened from GET /api/v1/facilities/{facilityId}/licence-document.
+   */
+  licenceFileId?: string | null;
 }
 /**
  * FA02: facility admins and platform admins. Strict. Name, type and registration number are not editable here. offersCollection, offersDelivery and deliveryDistricts are for pharmacies only, and a pharmacy must offer at least one of collection or delivery.
@@ -601,6 +617,10 @@ export interface UpdateFacilityProfileResponse {
    */
   updatedAt: string;
   changed: string[];
+  /**
+   * The uploaded licence document (PF18), opened from GET /api/v1/facilities/{facilityId}/licence-document.
+   */
+  licenceFileId?: string | null;
 }
 /**
  * GET /facilities/directory item (no sign-in). Verified facilities of active organizations only, with their approved services. No staff, patient, email, licence or settlement data.

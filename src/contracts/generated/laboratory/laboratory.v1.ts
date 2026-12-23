@@ -394,6 +394,21 @@ export interface LabResultView {
   enteredAt: string;
   releasedBy: Person | null;
   releasedAt: string | null;
+  /**
+   * The laboratory's report file for this version (PF18), downloaded from GET /api/v1/lab-results/{resultId}/file.
+   */
+  attachment?: StoredFile | null;
+}
+/**
+ * A stored file as shown to people allowed to see it (PF18). The contents are downloaded from the endpoint of the record it belongs to, only once scanStatus is clean (or not_scanned where scanning is off outside production).
+ */
+export interface StoredFile {
+  fileId: string;
+  name: string;
+  contentType: "application/pdf" | "image/jpeg" | "image/png";
+  sizeBytes: number;
+  scanStatus: "pending" | "clean" | "infected" | "error" | "not_scanned";
+  createdAt: string;
 }
 /**
  * A lab order with its samples and results, as the patient, their clinicians and (with every version) the laboratory see it.
@@ -523,6 +538,7 @@ export interface LabResult {
   enteredAt: string;
   releasedBy: string | null;
   releasedAt: string | null;
+  attachmentFileId?: string | null;
 }
 /**
  * This interface was referenced by `IsanoMedLaboratoryVersion1`'s JSON-Schema
