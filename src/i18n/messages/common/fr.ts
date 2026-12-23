@@ -70,5 +70,6 @@ const fr: Dict<typeof en> = {
   tomorrow: 'Demain',
   yesterday: 'Hier',
   of: '{a} sur {b}',
+  chooseDistrict: 'Choisir un district',
 };
 export default fr;

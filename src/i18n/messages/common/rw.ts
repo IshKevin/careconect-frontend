@@ -70,5 +70,6 @@ const rw: Dict<typeof en> = {
   tomorrow: 'Ejo',
   yesterday: 'Ejo hashize',
   of: '{a} kuri {b}',
+  chooseDistrict: 'Hitamo akarere',
 };
 export default rw;

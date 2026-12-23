@@ -1,16 +1,18 @@
 'use client';
 
+import { useT } from '@/i18n/I18nProvider';
+import common from '@/i18n/messages/common';
 import { DISTRICTS_BY_PROVINCE, PROVINCE_LABELS, RWANDA_PROVINCES, canonicalDistrict, type RwandaDistrict } from '@/lib/rwanda-locations';
 
 const SELECT =
-  'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:opacity-50';
+  'h-11 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:opacity-50';
 
 /** One of Rwanda's 30 districts, grouped by province. `emptyLabel` is the "none / any" choice. */
 export function DistrictSelect({
   id,
   value,
   onChange,
-  emptyLabel = 'Choose a district',
+  emptyLabel,
   required,
   disabled,
   className,
@@ -25,6 +27,7 @@ export function DistrictSelect({
   className?: string;
   'aria-label'?: string;
 }) {
+  const tc = useT(common);
   const current = canonicalDistrict(value);
   return (
     <select
@@ -36,7 +39,7 @@ export function DistrictSelect({
       disabled={disabled}
       aria-label={ariaLabel}
     >
-      <option value="">{emptyLabel}</option>
+      <option value="">{emptyLabel ?? tc('chooseDistrict')}</option>
       {RWANDA_PROVINCES.map((p) => (
         <optgroup key={p} label={PROVINCE_LABELS[p]}>
           {DISTRICTS_BY_PROVINCE[p].map((d) => (

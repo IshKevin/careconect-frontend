@@ -67,5 +67,6 @@ const en = {
   tomorrow: 'Tomorrow',
   yesterday: 'Yesterday',
   of: '{a} of {b}',
+  chooseDistrict: 'Choose a district',
 };
 export default en;
