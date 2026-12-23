@@ -6,24 +6,34 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ChevronRight, MessageSquareText, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
+import { Empty, ErrorState, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
 import { useIntakes, useStartIntake } from '@/hooks/useIntake';
 import { useConsents } from '@/hooks/usePatientHealth';
+import { useT } from '@/i18n/I18nProvider';
+import { formatDateTime } from '@/i18n/format';
+import common from '@/i18n/messages/common';
+import text from '@/i18n/messages/intake';
 
 // Section 6.2: the patient describes a concern, then answers questions from an approved list.
 // The answers go to the doctor. IsanoMed does not diagnose.
 
+const MAX = 2000;
+
 export default function IntakeListPage() {
+  const t = useT(text);
+  const tc = useT(common);
   const router = useRouter();
-  const { data: intakes, isLoading, error } = useIntakes();
+  const { data: intakes, isLoading, error, refetch } = useIntakes();
   const { data: consents } = useConsents();
   const start = useStartIntake();
   const [concern, setConcern] = useState('');
+  const [concernError, setConcernError] = useState<string | null>(null);
   const aiConsent = consents?.find((c) => c.purpose === 'ai_assistance')?.status === 'granted';
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!concern.trim()) return toast.error('Describe your concern');
+    if (!concern.trim()) return setConcernError(t('errConcern'));
+    setConcernError(null);
     try {
       const intake = await start.mutateAsync({ concern: concern.trim() });
       router.push(`/patient/intake/${intake.intakeId}`);
@@ -34,54 +44,60 @@ export default function IntakeListPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Describe a concern" description="Tell us what is wrong and answer a few questions. Your answers go to your doctor before your appointment." />
+      <PageHeader title={t('title')} description={t('description')} />
 
       <Notice tone="error">
-        <p className="font-semibold">Not for emergencies.</p>
-        <p className="mt-1">If you have chest pain, difficulty breathing, heavy bleeding or signs of a stroke, call 912 now.</p>
-        <Button asChild size="sm" variant="destructive" className="mt-2"><a href="tel:912"><Phone className="size-4" /> Call 912</a></Button>
+        <p className="font-semibold">{t('notEmergencyTitle')}</p>
+        <p className="mt-1">{t('notEmergencyText')}</p>
+        <Button asChild variant="destructive" className="mt-2 h-11"><a href="tel:912"><Phone className="size-4" aria-hidden /> {tc('callEmergency')}</a></Button>
       </Notice>
 
-      <Section title="What is the problem?">
-        <form onSubmit={submit} className="space-y-4">
-          <label className="grid gap-1.5 text-sm">
-            <span className="font-medium text-slate-700">In your own words</span>
+      <Section title={t('whatProblem')}>
+        <form onSubmit={submit} className="space-y-4" noValidate>
+          <div className="grid gap-1.5 text-sm">
+            <label htmlFor="concern" className="font-medium text-slate-700">{t('inYourWords')}</label>
             <textarea
-              className="min-h-28 rounded-lg border border-input bg-card px-3 py-2 text-sm"
-              maxLength={2000}
-              placeholder="For example: I have had a cough and a sore throat since Monday."
+              id="concern"
+              className="min-h-28 rounded-lg border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              maxLength={MAX}
+              placeholder={t('concernPlaceholder')}
               value={concern}
-              onChange={(e) => setConcern(e.target.value)}
+              onChange={(e) => { setConcern(e.target.value); if (concernError) setConcernError(null); }}
+              aria-invalid={!!concernError}
+              aria-describedby={concernError ? 'concern-error concern-count' : 'concern-count'}
             />
-            <span className="text-xs text-muted-foreground">{concern.length}/2000</span>
-          </label>
+            {concernError ? <p id="concern-error" role="alert" className="text-xs font-medium text-rose-700">{concernError}</p> : null}
+            <span id="concern-count" className="text-xs text-muted-foreground">{t('charCount', { count: concern.length, max: MAX })}</span>
+          </div>
           <p className="text-xs text-muted-foreground">
-            {aiConsent
-              ? 'You agreed to AI assistance: an automated tool may help choose questions and summarise your answers for your doctor. A doctor makes every decision.'
-              : 'AI assistance is off, so you will get the standard questions. '}
-            {!aiConsent ? <Link href="/patient/consents" className="underline">Change this in Privacy & consent</Link> : null}
+            {aiConsent ? t('aiOn') : t('aiOff')}
+            {!aiConsent ? <> <Link href="/patient/consents" className="underline">{t('changeConsent')}</Link></> : null}
           </p>
-          <Button type="submit" disabled={start.isPending}>{start.isPending ? 'Starting…' : 'Continue'}</Button>
+          <Button type="submit" className="h-11" disabled={start.isPending}>{start.isPending ? t('starting') : tc('continue')}</Button>
         </form>
       </Section>
 
-      <Section title="Earlier">
-        {error ? <Notice tone="error">{errorText(error)}</Notice> : null}
+      <Section title={t('earlier')}>
         {isLoading ? (
           <Loading rows={2} />
+        ) : error ? (
+          <ErrorState error={error} onRetry={() => refetch()} />
         ) : !intakes?.length ? (
-          <Empty icon={MessageSquareText}>Nothing yet.</Empty>
+          <Empty icon={MessageSquareText}>{t('emptyEarlier')}</Empty>
         ) : (
           <ul className="divide-y divide-border">
             {intakes.map((i) => (
               <li key={i.intakeId}>
-                <Link href={`/patient/intake/${i.intakeId}`} className="flex items-center gap-3 py-3 text-sm hover:bg-slate-50">
+                <Link
+                  href={`/patient/intake/${i.intakeId}`}
+                  className="flex min-h-11 items-center gap-3 rounded-lg py-3 text-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-slate-900">{i.concern}</p>
-                    <p className="text-muted-foreground">{new Date(i.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                    <p className="text-muted-foreground">{formatDateTime(i.createdAt)}</p>
                   </div>
                   <StatusBadge value={i.status} />
-                  <ChevronRight className="size-4 text-slate-400" />
+                  <ChevronRight className="size-4 text-slate-400" aria-hidden />
                 </Link>
               </li>
             ))}

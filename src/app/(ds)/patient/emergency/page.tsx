@@ -4,10 +4,15 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { MapPin, Siren } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText, formatDate } from '@/components/dashboard/common';
+import { Empty, ErrorState, Loading, Notice, PageHeader, Section, StatusBadge, errorText, formatDate } from '@/components/dashboard/common';
 import { CallEmergencyButton } from '@/components/emergency/CallEmergency';
 import { useAddLocation, useCancelOwnCase, useEmergencyNumber, useOwnCases, useSos } from '@/hooks/useEmergency';
-import { CANCEL_REASONS, OPEN_STATUSES, type CancelReason, type PatientCase, type SosResult } from '@/types/emergency';
+import { CANCEL_REASONS, CLOSE_OUTCOMES, OPEN_STATUSES, type CancelReason, type CloseOutcome, type PatientCase, type SosResult } from '@/types/emergency';
+import { useT, type TFunction } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/emergency';
+import common from '@/i18n/messages/common';
+
+type Key = keyof typeof text.en;
 
 // EM07, EM08, EM10, EM14. IsanoMed is not an ambulance service: the call button is always the
 // first thing on the page and works without a connection.
@@ -17,28 +22,49 @@ const newKey = () => {
   return random.replace(/[^A-Za-z0-9]/g, '').slice(0, 40);
 };
 
-const CONTACT_STATUS: Record<string, string> = {
-  sent: 'Sent – delivery not yet confirmed',
-  delivered: 'Delivered',
-  failed: 'Could not be sent',
-  skipped: 'Not sent',
+const CONTACT_STATUS: Record<string, Key> = {
+  sent: 'contactSent',
+  delivered: 'contactDelivered',
+  failed: 'contactFailed',
+  skipped: 'contactSkipped',
 };
-const SKIP_DETAIL: Record<string, string> = {
-  contact_not_verified: 'this contact has not confirmed their email yet',
-  sms_not_available: 'no email address, and text messages are not available yet',
-  email_not_configured: 'email is not set up on this server',
-  demo_address: 'demo address',
-  provider_error: 'the email service did not accept it',
-  address_suppressed: 'emails to this address bounced before',
-  bounced: 'the email bounced',
-  complained: 'the address refused the email',
+const SKIP_DETAIL: Record<string, Key> = {
+  contact_not_verified: 'skipContactNotVerified',
+  sms_not_available: 'skipSmsNotAvailable',
+  email_not_configured: 'skipEmailNotConfigured',
+  demo_address: 'skipDemoAddress',
+  provider_error: 'skipProviderError',
+  address_suppressed: 'skipAddressSuppressed',
+  bounced: 'skipBounced',
+  complained: 'skipComplained',
 };
+// Display text for the values in src/types/emergency.ts (the English maps there stay the fallback).
+const REASON_KEY: Record<CancelReason, Key> = {
+  pressed_by_mistake: 'reasonPressedByMistake',
+  feeling_better: 'reasonFeelingBetter',
+  got_help_elsewhere: 'reasonGotHelpElsewhere',
+  other: 'reasonOther',
+};
+const OUTCOME_KEY: Record<CloseOutcome, Key> = {
+  ambulance_dispatched: 'outcomeAmbulanceDispatched',
+  advised_to_go_to_hospital: 'outcomeAdvisedToGoToHospital',
+  reached_patient_safe: 'outcomeReachedPatientSafe',
+  could_not_reach: 'outcomeCouldNotReach',
+  false_alarm: 'outcomeFalseAlarm',
+  referred_to_doctor: 'outcomeReferredToDoctor',
+  other: 'outcomeOther',
+};
+const reasonText = (t: TFunction<typeof text.en>, r: CancelReason) => (REASON_KEY[r] ? t(REASON_KEY[r]) : CANCEL_REASONS[r] ?? r);
+const outcomeText = (t: TFunction<typeof text.en>, o: string) =>
+  o in OUTCOME_KEY ? t(OUTCOME_KEY[o as CloseOutcome]) : CLOSE_OUTCOMES[o as CloseOutcome] ?? o.replace(/_/g, ' ');
 
 export default function EmergencyPage() {
+  const t = useT(text);
+  const tc = useT(common);
   const { number, remember } = useEmergencyNumber();
   const sos = useSos();
   const addLocation = useAddLocation();
-  const { data: cases, isLoading, error } = useOwnCases();
+  const { data: cases, isLoading, error, refetch } = useOwnCases();
   const pendingKey = useRef<string | null>(null);
   const [result, setResult] = useState<SosResult | null>(null);
   const [failed, setFailed] = useState(false);
@@ -46,10 +72,10 @@ export default function EmergencyPage() {
 
   const shareLocation = (caseId: string) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocationNote('This browser cannot share your location.');
+      setLocationNote(t('locationUnsupported'));
       return;
     }
-    setLocationNote('Asking for your location…');
+    setLocationNote(t('locationAsking'));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         addLocation.mutate(
@@ -63,12 +89,12 @@ export default function EmergencyPage() {
             },
           },
           {
-            onSuccess: () => setLocationNote('Your location was shared with the people helping you.'),
-            onError: () => setLocationNote('Your location could not be sent. This does not affect your alert.'),
+            onSuccess: () => setLocationNote(t('locationSentOk')),
+            onError: () => setLocationNote(t('locationSendFailed')),
           },
         );
       },
-      () => setLocationNote('Location not shared. Your alert was still sent.'),
+      () => setLocationNote(t('locationNotShared')),
       { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
     );
   };
@@ -97,51 +123,52 @@ export default function EmergencyPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Emergency" description="Get help now. In an emergency, always call first." />
+      <PageHeader title={t('title')} description={t('description')} />
 
       <section className="rounded-2xl border border-rose-200 bg-rose-50 p-5">
-        <p className="text-base font-semibold text-rose-900">In danger now? Call {number}.</p>
-        <p className="mt-1 text-sm text-rose-900/80">
-          Calling works even if this app cannot reach IsanoMed. IsanoMed is not an ambulance service.
-        </p>
+        <p className="text-base font-semibold text-rose-900">{t('dangerNow', { number })}</p>
+        <p className="mt-1 text-sm text-rose-900/80">{t('callWorksOffline')}</p>
         <CallEmergencyButton size="lg" className="mt-4 w-full sm:w-auto" />
       </section>
 
-      <Section title="Ask for help through IsanoMed" description="Alerts the IsanoMed responders on duty and, if you allowed it, your verified emergency contacts.">
+      <Section title={t('askHelpTitle')} description={t('askHelpDescription')}>
         <div className="space-y-3">
           <Button type="button" size="lg" variant="destructive" className="w-full sm:w-auto" onClick={press} disabled={sos.isPending}>
-            <Siren className="size-5" /> {sos.isPending ? 'Sending…' : failed ? 'Try again' : 'Send SOS'}
+            <Siren className="size-5" aria-hidden /> {sos.isPending ? t('sending') : failed ? tc('retry') : t('sendSos')}
           </Button>
           {failed ? (
             <Notice tone="error">
-              The alert could not be sent ({errorText(sos.error)}). Call {number} now, and press Try again when you can.
+              {t('sosFailed', { error: errorText(sos.error), number })}
             </Notice>
           ) : null}
           {result ? (
             <Notice tone="warning">
-              <p className="font-semibold">{result.duplicate ? 'Your alert was already received.' : 'Your alert was sent.'}</p>
+              <p className="font-semibold">{result.duplicate ? t('alertAlreadyReceived') : t('alertSent')}</p>
               {result.advice ? <p className="mt-1">{result.advice}</p> : null}
             </Notice>
           ) : null}
           {locationNote ? (
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="size-3.5" /> {locationNote}
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+              <MapPin className="size-3.5" aria-hidden /> {locationNote}
             </p>
           ) : null}
         </div>
       </Section>
 
-      {error ? <Notice tone="error">{errorText(error)}</Notice> : null}
       {isLoading ? (
         <Loading rows={2} />
+      ) : error && !cases ? (
+        <Section title={t('earlierAlerts')}>
+          <ErrorState error={error} onRetry={() => refetch()} />
+        </Section>
       ) : (
         <>
           {open.map((c) => (
             <OpenCase key={c.caseId} c={c} onShareLocation={() => shareLocation(c.caseId)} />
           ))}
-          <Section title="Earlier alerts">
+          <Section title={t('earlierAlerts')}>
             {!closed.length ? (
-              <Empty icon={Siren}>No earlier alerts.</Empty>
+              <Empty icon={Siren}>{t('noEarlierAlerts')}</Empty>
             ) : (
               <ul className="divide-y divide-border">
                 {closed.map((c) => (
@@ -149,7 +176,7 @@ export default function EmergencyPage() {
                     <span className="font-medium text-slate-900">{formatDate(c.createdAt)}</span>
                     <StatusBadge value={c.status} />
                     <span className="text-muted-foreground">
-                      {c.status === 'cancelled' && c.cancelReason ? CANCEL_REASONS[c.cancelReason] : c.outcome ? c.outcome.replace(/_/g, ' ') : ''}
+                      {c.status === 'cancelled' && c.cancelReason ? reasonText(t, c.cancelReason) : c.outcome ? outcomeText(t, c.outcome) : ''}
                     </span>
                   </li>
                 ))}
@@ -163,20 +190,25 @@ export default function EmergencyPage() {
 }
 
 function OpenCase({ c, onShareLocation }: { c: PatientCase; onShareLocation: () => void }) {
+  const t = useT(text);
   const cancel = useCancelOwnCase();
   const [reason, setReason] = useState<CancelReason | ''>('');
+  const [reasonMissing, setReasonMissing] = useState(false);
   const [notes, setNotes] = useState('');
   const [forwarded, setForwarded] = useState(false);
 
   const submitCancel = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reason) return toast.error('Choose a reason');
+    if (!reason) {
+      setReasonMissing(true);
+      return;
+    }
     cancel.mutate(
       { caseId: c.caseId, reason, notes: notes.trim() || undefined },
       {
         onSuccess: (data) => {
           if (data.cancelRequested) setForwarded(true);
-          else toast.success('Alert cancelled');
+          else toast.success(t('alertCancelled'));
         },
         onError: (err) => toast.error(errorText(err)),
       },
@@ -185,26 +217,24 @@ function OpenCase({ c, onShareLocation }: { c: PatientCase; onShareLocation: () 
 
   return (
     <Section
-      title={<span className="flex items-center gap-2">Current alert <StatusBadge value={c.level} /> <StatusBadge value={c.status} /></span>}
-      description={`Started ${formatDate(c.createdAt)}.`}
+      title={<span className="flex flex-wrap items-center gap-2">{t('currentAlert')} <StatusBadge value={c.level} /> <StatusBadge value={c.status} /></span>}
+      description={t('startedOn', { date: formatDate(c.createdAt) })}
     >
       <div className="space-y-4 text-sm">
         <p>
-          {c.acknowledged
-            ? 'A responder is handling your alert.'
-            : 'Waiting for a responder. If you need help now, call the emergency number above.'}
+          {c.acknowledged ? t('responderHandling') : t('waitingResponder')}
         </p>
 
         {c.dispatches?.length ? (
           <div>
-            <p className="font-medium text-slate-900">Ambulance and responders</p>
+            <p className="font-medium text-slate-900">{t('dispatchTitle')}</p>
             {/* The server's wording, as given: it says help was sent only when the responder confirmed it. */}
             <ul className="mt-1 space-y-1">
               {c.dispatches.map((d, i) => (
                 <li key={`${d.responder}-${i}`} className={d.confirmed ? 'font-medium text-emerald-800' : 'text-slate-700'}>
                   <span aria-hidden>{d.confirmed ? '✓ ' : '… '}</span>
                   {d.message}
-                  {d.confirmed && d.etaMinutes !== null ? ` Expected in about ${d.etaMinutes} minutes.` : ''}
+                  {d.confirmed && d.etaMinutes !== null ? ` ${t('etaMinutes', { minutes: d.etaMinutes })}` : ''}
                 </li>
               ))}
             </ul>
@@ -213,14 +243,18 @@ function OpenCase({ c, onShareLocation }: { c: PatientCase; onShareLocation: () 
 
         {c.contacts.length ? (
           <div>
-            <p className="font-medium text-slate-900">Your emergency contacts</p>
+            <p className="font-medium text-slate-900">{t('contactsTitle')}</p>
             <ul className="mt-1 space-y-1">
               {c.contacts.map((k, i) => (
                 <li key={`${k.name}-${i}`} className="flex flex-wrap gap-2">
                   <span>{k.name}:</span>
                   <span className={k.status === 'failed' ? 'text-rose-700' : k.status === 'delivered' ? 'text-emerald-700' : 'text-slate-600'}>
-                    {CONTACT_STATUS[k.status] ?? k.status}
-                    {k.status !== 'delivered' && k.status !== 'sent' && k.detail ? ` (${SKIP_DETAIL[k.detail] ?? k.detail.replace(/_/g, ' ')})` : ''}
+                    {k.status !== 'delivered' && k.status !== 'sent' && k.detail
+                      ? t('contactStatusWithReason', {
+                          status: CONTACT_STATUS[k.status] ? t(CONTACT_STATUS[k.status]) : k.status,
+                          reason: SKIP_DETAIL[k.detail] ? t(SKIP_DETAIL[k.detail]) : k.detail.replace(/_/g, ' '),
+                        })
+                      : CONTACT_STATUS[k.status] ? t(CONTACT_STATUS[k.status]) : k.status}
                   </span>
                 </li>
               ))}
@@ -229,38 +263,49 @@ function OpenCase({ c, onShareLocation }: { c: PatientCase; onShareLocation: () 
         ) : null}
 
         {!c.locationShared ? (
-          <Button type="button" variant="outline" size="sm" onClick={onShareLocation}>
-            <MapPin className="size-4" /> Share my location
+          <Button type="button" variant="outline" size="lg" onClick={onShareLocation}>
+            <MapPin className="size-4" aria-hidden /> {t('shareLocation')}
           </Button>
         ) : (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" /> Location shared.</p>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden /> {t('locationSharedShort')}</p>
         )}
 
         {forwarded ? (
-          <Notice tone="info">A responder is already handling this alert. We told them you are safe; they will close it.</Notice>
+          <Notice tone="info">{t('forwarded')}</Notice>
         ) : (
-          <form onSubmit={submitCancel} className="space-y-2 rounded-lg border border-border p-3">
-            <p className="font-medium text-slate-900">Safe now? Cancel this alert</p>
+          <form onSubmit={submitCancel} className="space-y-2 rounded-lg border border-border p-3" noValidate>
+            <p className="font-medium text-slate-900">{t('cancelTitle')}</p>
+            <label htmlFor={`reason-${c.caseId}`} className="block text-sm text-slate-700">{t('reasonLabel')}</label>
             <select
-              className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm"
+              id={`reason-${c.caseId}`}
+              className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive"
               value={reason}
-              onChange={(e) => setReason(e.target.value as CancelReason)}
-              aria-label="Reason"
+              onChange={(e) => {
+                setReason(e.target.value as CancelReason);
+                setReasonMissing(false);
+              }}
+              aria-invalid={reasonMissing || undefined}
+              aria-describedby={reasonMissing ? `reason-${c.caseId}-error` : undefined}
             >
-              <option value="">Choose a reason</option>
-              {Object.entries(CANCEL_REASONS).map(([key, label]) => (
-                <option key={key} value={key}>{label}</option>
+              <option value="">{t('chooseReason')}</option>
+              {(Object.keys(CANCEL_REASONS) as CancelReason[]).map((key) => (
+                <option key={key} value={key}>{reasonText(t, key)}</option>
               ))}
             </select>
+            {reasonMissing ? (
+              <p id={`reason-${c.caseId}-error`} className="text-xs text-rose-700">{t('chooseReason')}</p>
+            ) : null}
+            <label htmlFor={`notes-${c.caseId}`} className="block text-sm text-slate-700">{t('notesLabel')}</label>
             <textarea
-              className="min-h-16 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm"
+              id={`notes-${c.caseId}`}
+              className="min-h-16 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               maxLength={500}
-              placeholder="Anything to add (optional)"
+              placeholder={t('notesPlaceholder')}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
-            <Button type="submit" variant="outline" size="sm" disabled={cancel.isPending}>
-              {cancel.isPending ? 'Cancelling…' : 'Cancel alert'}
+            <Button type="submit" variant="outline" size="lg" disabled={cancel.isPending}>
+              {cancel.isPending ? t('cancelling') : t('cancelAlert')}
             </Button>
           </form>
         )}

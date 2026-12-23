@@ -4,28 +4,40 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
-import { Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
+import { ErrorState, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
 import { Field, fieldProps, when, type FieldErrors } from '@/components/coordination/shared';
 import { Facts } from '@/components/platform/shared';
 import { useCoordinationMutation, useMySponsorProfile } from '@/hooks/useCoordination';
 import * as CC from '@/lib/api/coordination';
 import { SPONSOR_STATUS_TEXT, type SponsorProfileInput, type SponsorStatus, type SponsorType } from '@/types/coordination';
+import { useT } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/sponsor';
+
+type Key = keyof typeof text.en;
 
 // CC04: the sponsor says who they are, and IsanoMed verifies it. Patients can give medical access
 // only to verified sponsors, and an organization sponsors nobody until it is verified.
 
-const STATUS_HELP: Record<SponsorStatus, string> = {
-  unverified: 'Send your details below so IsanoMed can verify you. Until then patients cannot give you access to their medical records.',
-  pending: 'IsanoMed is checking your details. Until then patients cannot give you access to their medical records.',
-  verified: 'You are verified. Patients can give you access to their medical records.',
-  rejected: 'IsanoMed could not verify your details. Correct them and send them again.',
-  suspended: 'Your sponsor account is suspended. Medical access patients gave you does not work. Contact IsanoMed support.',
+const STATUS_HELP: Record<SponsorStatus, Key> = {
+  unverified: 'helpUnverified',
+  pending: 'helpPending',
+  verified: 'helpVerified',
+  rejected: 'helpRejected',
+  suspended: 'helpSuspended',
+};
+const STATUS_LABEL: Record<SponsorStatus, Key> = {
+  unverified: 'spStatusUnverified',
+  pending: 'spStatusPending',
+  verified: 'spStatusVerified',
+  rejected: 'spStatusRejected',
+  suspended: 'spStatusSuspended',
 };
 
 type Form = { sponsorType: SponsorType; organizationName: string; registrationNumber: string; country: string; evidenceReference: string };
 
 export default function SponsorProfilePage() {
-  const { data, isLoading, error } = useMySponsorProfile();
+  const t = useT(text);
+  const { data, isLoading, error, refetch } = useMySponsorProfile();
   const [form, setForm] = useState<Form>({ sponsorType: 'individual', organizationName: '', registrationNumber: '', country: 'RW', evidenceReference: '' });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -47,9 +59,9 @@ export default function SponsorProfilePage() {
     e.preventDefault();
     const errs: FieldErrors = {};
     const org = form.sponsorType === 'organization';
-    if (org && !form.organizationName.trim()) errs.organizationName = 'Give the organization’s name.';
-    if (org && !form.registrationNumber.trim()) errs.registrationNumber = 'Give the registration number.';
-    if (form.country.trim() && !/^[A-Za-z]{2}$/.test(form.country.trim())) errs.country = 'Use the two-letter country code, e.g. RW.';
+    if (org && !form.organizationName.trim()) errs.organizationName = t('orgNameMissing');
+    if (org && !form.registrationNumber.trim()) errs.registrationNumber = t('regNumberMissing');
+    if (form.country.trim() && !/^[A-Za-z]{2}$/.test(form.country.trim())) errs.country = t('countryInvalid');
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSaveError(null);
@@ -61,69 +73,69 @@ export default function SponsorProfilePage() {
         country: form.country.trim() ? form.country.trim().toUpperCase() : undefined,
         evidenceReference: form.evidenceReference.trim() || undefined,
       });
-      toast.success('Sent for verification');
+      toast.success(t('sentForVerification'));
     } catch (err) {
       setSaveError(errorText(err));
     }
   };
 
   if (isLoading) return <Loading rows={4} />;
-  if (error || !data) return <Notice tone="error">{errorText(error, 'Your sponsor details could not be loaded.')}</Notice>;
+  if (error || !data) return <ErrorState error={error} message={errorText(error, t('profileLoadFailed'))} onRetry={() => refetch()} />;
   const suspended = data.status === 'suspended';
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Sponsor verification" description="Tell IsanoMed who you are. Medical access only works once you are verified." />
+      <PageHeader title={t('verificationTitle')} description={t('verificationDescription')} />
 
-      <Section title="Status">
+      <Section title={t('status')}>
         <div className="space-y-3 text-sm">
-          <p className="flex items-center gap-2"><StatusBadge value={data.status} label={SPONSOR_STATUS_TEXT[data.status]} /></p>
-          <p>{STATUS_HELP[data.status]}</p>
+          <p className="flex items-center gap-2"><StatusBadge value={data.status} label={STATUS_LABEL[data.status] ? t(STATUS_LABEL[data.status]) : SPONSOR_STATUS_TEXT[data.status]} /></p>
+          <p>{STATUS_HELP[data.status] ? t(STATUS_HELP[data.status]) : null}</p>
           <Facts
             rows={[
-              ['Sent', when(data.submittedAt)],
-              ['Decided', when(data.decidedAt)],
-              ...(data.decisionNote ? [['Note from IsanoMed', data.decisionNote] as [string, string]] : []),
+              [t('sent'), when(data.submittedAt)],
+              [t('decided'), when(data.decidedAt)],
+              ...(data.decisionNote ? [[t('noteFromIsanoMed'), data.decisionNote] as [string, string]] : []),
             ]}
           />
         </div>
       </Section>
 
-      <Section title="Your details" description={data.status === 'verified' ? 'Changing your details asks for verification again.' : undefined}>
+      <Section title={t('yourDetails')} description={data.status === 'verified' ? t('changesReverify') : undefined}>
         {suspended ? (
-          <Notice tone="warning">Your details cannot be changed while your account is suspended.</Notice>
+          <Notice tone="warning">{t('cannotChangeSuspended')}</Notice>
         ) : (
           <form noValidate onSubmit={send} className="space-y-4">
             {data.status === 'verified' ? (
-              <Notice tone="warning">If you send changes, you go back to “waiting for review” and medical access stops working until IsanoMed verifies you again.</Notice>
+              <Notice tone="warning">{t('verifiedChangeWarning')}</Notice>
             ) : null}
             <fieldset className="space-y-1 text-sm">
-              <legend className="font-medium text-slate-700">I am sponsoring as</legend>
+              <legend className="font-medium text-slate-700">{t('sponsoringAs')}</legend>
               <div className="flex flex-wrap gap-4">
-                <label className="flex items-center gap-2"><input type="radio" name="sp-type" checked={form.sponsorType === 'individual'} onChange={() => set({ sponsorType: 'individual' })} /> A person</label>
-                <label className="flex items-center gap-2"><input type="radio" name="sp-type" checked={form.sponsorType === 'organization'} onChange={() => set({ sponsorType: 'organization' })} /> An organization</label>
+                <label className="flex min-h-11 cursor-pointer items-center gap-2"><input type="radio" className="size-4" name="sp-type" checked={form.sponsorType === 'individual'} onChange={() => set({ sponsorType: 'individual' })} /> {t('aPerson')}</label>
+                <label className="flex min-h-11 cursor-pointer items-center gap-2"><input type="radio" className="size-4" name="sp-type" checked={form.sponsorType === 'organization'} onChange={() => set({ sponsorType: 'organization' })} /> {t('anOrganization')}</label>
               </div>
             </fieldset>
             {form.sponsorType === 'organization' ? (
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="sp-org" label="Organization name" error={errors.organizationName}>
-                  <Input {...fieldProps('sp-org', errors.organizationName)} maxLength={200} value={form.organizationName} onChange={(e) => set({ organizationName: e.target.value })} />
+                <Field id="sp-org" label={t('organizationName')} error={errors.organizationName}>
+                  <Input className="h-11" {...fieldProps('sp-org', errors.organizationName)} maxLength={200} value={form.organizationName} onChange={(e) => set({ organizationName: e.target.value })} />
                 </Field>
-                <Field id="sp-reg" label="Registration number" hint="As issued by RDB or the registering body." error={errors.registrationNumber}>
-                  <Input {...fieldProps('sp-reg', errors.registrationNumber, true)} maxLength={100} value={form.registrationNumber} onChange={(e) => set({ registrationNumber: e.target.value })} />
+                <Field id="sp-reg" label={t('registrationNumber')} hint={t('registrationHint')} error={errors.registrationNumber}>
+                  <Input className="h-11" {...fieldProps('sp-reg', errors.registrationNumber, true)} maxLength={100} value={form.registrationNumber} onChange={(e) => set({ registrationNumber: e.target.value })} />
                 </Field>
               </div>
             ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="sp-country" label="Country (optional)" hint="Two-letter code, e.g. RW." error={errors.country}>
-                <Input {...fieldProps('sp-country', errors.country, true)} maxLength={2} value={form.country} onChange={(e) => set({ country: e.target.value.toUpperCase() })} />
+              <Field id="sp-country" label={t('countryOptional')} hint={t('countryHint')} error={errors.country}>
+                <Input className="h-11" {...fieldProps('sp-country', errors.country, true)} maxLength={2} value={form.country} onChange={(e) => set({ country: e.target.value.toUpperCase() })} />
               </Field>
-              <Field id="sp-evidence" label="Supporting document (optional)" hint="A reference to a document you sent IsanoMed, e.g. an email date or file name.">
-                <Input {...fieldProps('sp-evidence', undefined, true)} maxLength={300} value={form.evidenceReference} onChange={(e) => set({ evidenceReference: e.target.value })} />
+              <Field id="sp-evidence" label={t('evidenceOptional')} hint={t('evidenceHint')}>
+                <Input className="h-11" {...fieldProps('sp-evidence', undefined, true)} maxLength={300} value={form.evidenceReference} onChange={(e) => set({ evidenceReference: e.target.value })} />
               </Field>
             </div>
             {saveError ? <Notice tone="error">{saveError}</Notice> : null}
-            <Button type="submit" disabled={submit.isPending}>{submit.isPending ? 'Sending…' : 'Send for verification'}</Button>
+            <Button type="submit" className="h-11" disabled={submit.isPending}>{submit.isPending ? t('sending') : t('sendForVerification')}</Button>
           </form>
         )}
       </Section>

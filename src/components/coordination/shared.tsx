@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate, formatDateTime } from '@/i18n/format';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { FileDown } from 'lucide-react';
@@ -8,19 +9,47 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Notice, errorText } from '@/components/dashboard/common';
 import { downloadPatientRecord } from '@/lib/api/coordination';
+import { useT, type TFunction } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/insurance';
+import common from '@/i18n/messages/common';
 
 // Small pieces shared by the section 13 pages.
 
-export const FIELD = 'w-full rounded-lg border border-input bg-card px-3 py-2 text-sm aria-[invalid=true]:border-destructive';
+export const FIELD = 'min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm aria-[invalid=true]:border-destructive';
 export const SELECT =
-  'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-[invalid=true]:border-destructive';
+  'h-11 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-[invalid=true]:border-destructive';
 export const words = (v: string | null | undefined) => (v ?? '').replace(/_/g, ' ');
-export const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
-export const day = (value: string | null | undefined) =>
-  value ? new Date(value.length === 10 ? `${value}T00:00:00` : value).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : '—';
+export const when = (iso: string | null | undefined) => formatDateTime(iso);
+export const day = (value: string | null | undefined) => formatDate(value);
 export const httpStatus = (error: unknown) => (error as { response?: { status?: number } })?.response?.status;
 export const shortId = (id: string | null | undefined) => (id ? `${id.slice(0, 8)}…` : '—');
+
+// Label maps from src/types/coordination → words in the insurance dictionary (the English maps stay the fallback).
+export type InsuranceKey = keyof typeof text.en;
+export const HOLDER_KEY: Record<string, InsuranceKey> = { self: 'holderSelf', family_member: 'holderFamily', employer: 'holderEmployer' };
+export const COVERAGE_STATUS_KEY: Record<string, InsuranceKey> = {
+  unverified: 'coverageUnverified',
+  verified: 'coverageVerified',
+  not_eligible: 'coverageNotEligible',
+  expired: 'coverageExpired',
+  removed: 'coverageRemoved',
+};
+export const METHOD_KEY: Record<string, InsuranceKey> = {
+  phone: 'methodPhone',
+  insurer_portal: 'methodPortal',
+  card_seen: 'methodCard',
+  letter: 'methodLetter',
+  integration: 'methodIntegration',
+};
+export const RESULT_KEY: Record<string, InsuranceKey> = { eligible: 'resultEligible', not_eligible: 'resultNotEligible', unknown: 'resultUnknown', error: 'resultError' };
+
+/** A value's label in the person's language: the dictionary word if known, else the English map, else the value made readable. */
+export const labelOf = (
+  t: TFunction<typeof text.en>,
+  keys: Record<string, InsuranceKey>,
+  value: string | null | undefined,
+  fallback?: Record<string, string>,
+) => (value && keys[value] ? t(keys[value]) : (value && fallback?.[value]) ?? words(value));
 
 /** Errors keyed by field name. Empty when the form is valid. */
 export type FieldErrors = Record<string, string>;
@@ -56,7 +85,7 @@ export function FormDialog({
   onOpenChange,
   title,
   description,
-  submitLabel = 'Save',
+  submitLabel,
   busy,
   error,
   onSubmit,
@@ -74,6 +103,7 @@ export function FormDialog({
   children: ReactNode;
   destructive?: boolean;
 }) {
+  const tc = useT(common);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto bg-card sm:rounded-2xl">
@@ -92,8 +122,8 @@ export function FormDialog({
           {children}
           {error ? <Notice tone="error">{error}</Notice> : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-            <Button type="submit" variant={destructive ? 'destructive' : 'default'} disabled={busy}>{busy ? 'Saving…' : submitLabel}</Button>
+            <Button type="button" variant="outline" className="h-11" onClick={() => onOpenChange(false)} disabled={busy}>{tc('cancel')}</Button>
+            <Button type="submit" className="h-11" variant={destructive ? 'destructive' : 'default'} disabled={busy}>{busy ? tc('saving') : submitLabel ?? tc('save')}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -107,7 +137,7 @@ export function ReasonDialog({
   onOpenChange,
   title,
   description,
-  label = 'Reason',
+  label,
   submitLabel,
   min = 5,
   destructive,
@@ -123,6 +153,7 @@ export function ReasonDialog({
   destructive?: boolean;
   onConfirm: (reason: string) => Promise<unknown>;
 }) {
+  const t = useT(text);
   const [reason, setReason] = useState('');
   const [fieldError, setFieldError] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
@@ -136,7 +167,7 @@ export function ReasonDialog({
     onOpenChange(next);
   };
   const submit = async () => {
-    if (reason.trim().length < min) return setFieldError(`Write at least ${min} characters.`);
+    if (reason.trim().length < min) return setFieldError(t('minChars', { min }));
     setFieldError(undefined);
     setBusy(true);
     setError(null);
@@ -151,7 +182,7 @@ export function ReasonDialog({
   };
   return (
     <FormDialog open={open} onOpenChange={close} title={title} description={description} submitLabel={submitLabel} busy={busy} error={error} onSubmit={submit} destructive={destructive}>
-      <Field id="reason-dialog-text" label={label} error={fieldError}>
+      <Field id="reason-dialog-text" label={label ?? t('reason')} error={fieldError}>
         <Textarea {...fieldProps('reason-dialog-text', fieldError)} rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />
       </Field>
     </FormDialog>
@@ -163,6 +194,7 @@ export function ReasonDialog({
  * log, and the patient sees the export in "Who viewed my record".
  */
 export function FhirExportButton({ patientId, size = 'default' }: { patientId: string; size?: 'default' | 'sm' }) {
+  const t = useT(text);
   const [open, setOpen] = useState(false);
   const [purpose, setPurpose] = useState('');
   const [fieldError, setFieldError] = useState<string | undefined>();
@@ -178,36 +210,36 @@ export function FhirExportButton({ patientId, size = 'default' }: { patientId: s
   };
   const submit = async () => {
     const p = purpose.trim();
-    if (p.length < 5 || p.length > 200) return setFieldError('Give the purpose in 5 to 200 characters.');
+    if (p.length < 5 || p.length > 200) return setFieldError(t('purposeLength'));
     setFieldError(undefined);
     setBusy(true);
     setError(null);
     try {
       const name = await downloadPatientRecord(patientId, p);
-      toast.success(`Saved ${name}`);
+      toast.success(t('savedFile', { name }));
       close(false);
     } catch (err) {
-      setError(errorText(err, 'The record could not be exported.'));
+      setError(errorText(err, t('exportFailed')));
     } finally {
       setBusy(false);
     }
   };
   return (
     <>
-      <Button type="button" variant="outline" size={size} onClick={() => setOpen(true)}>
-        <FileDown /> Export record (FHIR)
+      <Button type="button" variant="outline" size={size} className="h-11" onClick={() => setOpen(true)}>
+        <FileDown aria-hidden /> {t('exportRecord')}
       </Button>
       <FormDialog
         open={open}
         onOpenChange={close}
-        title="Export this patient’s record"
-        description="Downloads the record as a FHIR file for another care provider. The purpose is kept in the audit log and the patient can see the export."
-        submitLabel={busy ? 'Exporting…' : 'Export'}
+        title={t('exportTitle')}
+        description={t('exportHint')}
+        submitLabel={busy ? t('exporting') : t('export')}
         busy={busy}
         error={error}
         onSubmit={submit}
       >
-        <Field id="fhir-purpose" label="Purpose" hint="For example: referral to King Faisal Hospital cardiology." error={fieldError}>
+        <Field id="fhir-purpose" label={t('purpose')} hint={t('purposeHint')} error={fieldError}>
           <Textarea {...fieldProps('fhir-purpose', fieldError, true)} rows={2} maxLength={200} value={purpose} onChange={(e) => setPurpose(e.target.value)} autoFocus />
         </Field>
       </FormDialog>

@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Smartphone, XCircle } from 'lucide-react';
 import api from '@/lib/api/api';
-import { apiErrorMessage } from '@/hooks/usePayments';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
-import { Notice } from '@/components/dashboard/common';
+import { Notice, errorText, formatRwf } from '@/components/dashboard/common';
+import { useT } from '@/i18n/I18nProvider';
+import { translate } from '@/i18n/runtime';
+import text from '@/i18n/messages/payments';
+import common from '@/i18n/messages/common';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { MobileMoneyOperator, PaymentOptions, PaymentStatusResult } from '@/contracts/generated/payments/payments.v1';
 
@@ -22,14 +25,14 @@ export interface MobileMoneyInvoice {
 const OPERATOR_NAMES: Record<MobileMoneyOperator, string> = { mtn_momo: 'MTN MoMo', airtel_money: 'Airtel Money' };
 const PREFIXES: Record<MobileMoneyOperator, string[]> = { mtn_momo: ['78', '79'], airtel_money: ['72', '73'] };
 
-const FAILURE_TEXT: Record<string, string> = {
-  declined: 'The payment was declined on the phone.',
-  expired: 'The request expired before it was approved. You can try again.',
-  insufficient_funds: 'There was not enough money on the mobile money account.',
-  not_allowed: 'The operator did not allow this payment. Check the number or call your operator.',
-  provider_error: 'The operator could not process the payment. Nothing was charged. Please try again later.',
-  amount_mismatch: 'The amount did not match the bill. Staff will check it; please do not pay again yet.',
-  other: 'The payment did not go through.',
+const FAILURE_TEXT: Record<string, keyof typeof text.en> = {
+  declined: 'failDeclined',
+  expired: 'failExpired',
+  insufficient_funds: 'failInsufficientFunds',
+  not_allowed: 'failNotAllowed',
+  provider_error: 'failProviderError',
+  amount_mismatch: 'failAmountMismatch',
+  other: 'failOther',
 };
 
 const normalize = (input: string) => {
@@ -39,14 +42,15 @@ const normalize = (input: string) => {
 const operatorOf = (e164: string): MobileMoneyOperator | null =>
   (Object.keys(PREFIXES) as MobileMoneyOperator[]).find((op) => PREFIXES[op].includes(e164.slice(4, 6))) ?? null;
 
-/** null when the number fits the operator; otherwise a message for the patient. */
+/** null when the number fits the operator; otherwise a message for the patient (in the chosen language). */
 export const mobileNumberProblem = (input: string, operator: MobileMoneyOperator): string | null => {
   const e164 = normalize(input);
-  if (!e164) return 'Enter a Rwandan mobile number, for example 078 123 4567.';
+  if (!e164) return translate(text, 'numberInvalid');
   const owner = operatorOf(e164);
   if (owner === operator) return null;
-  if (owner) return `This is an ${OPERATOR_NAMES[owner]} number. Choose ${OPERATOR_NAMES[owner]}, or enter an ${OPERATOR_NAMES[operator]} number.`;
-  return `${OPERATOR_NAMES[operator]} numbers start with ${PREFIXES[operator].map((p) => `0${p}`).join(' or ')}.`;
+  if (owner) return translate(text, 'numberOtherOperator', { owner: OPERATOR_NAMES[owner], operator: OPERATOR_NAMES[operator] });
+  const [first, second] = PREFIXES[operator].map((p) => `0${p}`);
+  return translate(text, 'numberPrefixes', { operator: OPERATOR_NAMES[operator], first, second });
 };
 
 const POLL_MS = [3000, 3000, 4000, 5000, 5000, 8000, 10000];
@@ -66,11 +70,14 @@ export function MobileMoneyDialog({
   onOpenChange: (open: boolean) => void;
   onPaid: (invoiceId: string, paidAt: string | null) => void;
 }) {
+  const t = useT(text);
+  const tc = useT(common);
   const [options, setOptions] = useState<PaymentOptions | null>(null);
   const [operator, setOperator] = useState<MobileMoneyOperator | null>(null);
   const [phone, setPhone] = useState('');
   const [phase, setPhase] = useState<Phase>('form');
   const [error, setError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [masked, setMasked] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -89,6 +96,7 @@ export function MobileMoneyDialog({
     }
     setPhase('form');
     setError(null);
+    setPhoneError(null);
     setFailure(null);
     setSlow(false);
     const e164 = defaultPhone ? normalize(defaultPhone) : null;
@@ -114,7 +122,7 @@ export function MobileMoneyDialog({
           return;
         }
         if (status.status !== 'pending') {
-          setFailure(FAILURE_TEXT[status.failureReason ?? 'other'] ?? FAILURE_TEXT.other);
+          setFailure(t(FAILURE_TEXT[status.failureReason ?? 'other'] ?? 'failOther'));
           setPhase('failed');
           return;
         }
@@ -129,10 +137,8 @@ export function MobileMoneyDialog({
   const start = async () => {
     if (!invoice || !operator) return;
     const problem = mobileNumberProblem(phone, operator);
-    if (problem) {
-      setError(problem);
-      return;
-    }
+    setPhoneError(problem);
+    if (problem) return;
     setError(null);
     setSubmitting(true);
     try {
@@ -142,7 +148,7 @@ export function MobileMoneyDialog({
       setPhase('waiting');
       poll(started.referenceId, 0);
     } catch (err) {
-      setError(apiErrorMessage(err, 'Could not start the payment. Please try again.'));
+      setError(errorText(err, t('startFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -154,57 +160,70 @@ export function MobileMoneyDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Pay with mobile money</DialogTitle>
-          <DialogDescription>MTN MoMo or Airtel Money. You approve the payment on your phone with your PIN.</DialogDescription>
+          <DialogTitle>{t('mmTitle')}</DialogTitle>
+          <DialogDescription>{t('mmDescription')}</DialogDescription>
         </DialogHeader>
 
         {invoice ? (
           <div className="space-y-4">
             <div className="rounded-xl border border-border bg-slate-50 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Invoice</p>
-              <p className="mt-1 font-semibold text-slate-900">{invoice.invoiceNumber ?? `#${invoice.invoiceId.slice(0, 8)}`}</p>
-              <p className="mt-2 text-lg font-semibold text-slate-900">RWF {Math.round(Number(invoice.amountDue)).toLocaleString('en-RW')}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('invoice')}</p>
+              <p className="mt-1 font-semibold text-slate-900">{invoice.invoiceNumber ?? t('invoiceShort', { id: invoice.invoiceId.slice(0, 8) })}</p>
+              <p className="mt-2 text-lg font-semibold text-slate-900">{formatRwf(Math.round(Number(invoice.amountDue)))}</p>
             </div>
 
             {phase === 'form' ? (
               <>
-                {none ? <Notice tone="warning">Mobile money payments are not available yet. Please use another way to pay.</Notice> : null}
+                {none ? <Notice tone="warning">{t('mmNoneAvailable')}</Notice> : null}
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">Operator</legend>
+                  <legend className="text-sm font-medium">{t('mmOperator')}</legend>
                   <div className="grid grid-cols-2 gap-2">
                     {(['mtn_momo', 'airtel_money'] as MobileMoneyOperator[]).map((op) => (
                       <label
                         key={op}
-                        className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${operator === op ? 'border-primary bg-primary/5' : 'border-border'} ${available(op) ? '' : 'cursor-not-allowed opacity-50'}`}
+                        className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm focus-within:ring-2 focus-within:ring-ring ${operator === op ? 'border-primary bg-primary/5' : 'border-border'} ${available(op) ? '' : 'cursor-not-allowed opacity-50'}`}
                       >
                         <input type="radio" name="operator" value={op} checked={operator === op} disabled={!available(op)} onChange={() => setOperator(op)} />
                         {OPERATOR_NAMES[op]}
-                        {!available(op) && options ? <span className="text-xs text-muted-foreground">(not available)</span> : null}
+                        {!available(op) && options ? <span className="text-xs text-muted-foreground">{t('mmNotAvailable')}</span> : null}
                       </label>
                     ))}
                   </div>
                 </fieldset>
-                <label className="block space-y-1.5 text-sm">
-                  <span className="font-medium">Mobile money number</span>
-                  <Input inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="078 123 4567" maxLength={16} />
-                </label>
+                <div className="space-y-1.5 text-sm">
+                  <label htmlFor="mm-phone" className="font-medium">{t('mmNumber')}</label>
+                  <Input
+                    id="mm-phone"
+                    className="h-11"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={phone}
+                    onChange={(e) => { setPhone(e.target.value); setPhoneError(null); }}
+                    placeholder="078 123 4567"
+                    maxLength={16}
+                    aria-invalid={phoneError ? true : undefined}
+                    aria-describedby={phoneError ? 'mm-phone-hint mm-phone-error' : 'mm-phone-hint'}
+                  />
+                  <p id="mm-phone-hint" className="text-xs text-muted-foreground">{t('mmNumberHint')}</p>
+                  {phoneError ? <p id="mm-phone-error" role="alert" className="text-sm text-rose-700">{phoneError}</p> : null}
+                </div>
                 {error ? <Notice tone="error">{error}</Notice> : null}
-                <Button className="w-full" onClick={start} disabled={submitting || !operator || !available(operator)}>
-                  <Smartphone /> {submitting ? 'Sending the request…' : 'Send payment request'}
+                <Button className="h-11 w-full" onClick={start} disabled={submitting || !operator || !available(operator)}>
+                  <Smartphone /> {submitting ? t('mmSending') : t('mmSend')}
                 </Button>
               </>
             ) : null}
 
             {phase === 'waiting' ? (
               <Notice tone="info">
-                <span className="block font-medium">Approve the payment on your phone</span>
+                <span className="block font-medium">{t('mmApproveTitle')}</span>
                 <span className="block">
-                  {masked ? `A request was sent to ${masked}. ` : ''}
-                  Enter your mobile money PIN on the phone to approve it. This page updates by itself.
+                  {masked ? `${t('mmRequestSentTo', { phone: masked })} ` : ''}
+                  {t('mmEnterPin')}
                 </span>
                 {slow ? (
                   <span className="mt-2 block">
-                    This is taking longer than usual. You can close this window; the invoice shows as paid once the operator confirms it.
+                    {t('mmSlow')}
                   </span>
                 ) : null}
               </Notice>
@@ -212,16 +231,16 @@ export function MobileMoneyDialog({
 
             {phase === 'done' ? (
               <Notice tone="success">
-                <CheckCircle2 className="mr-1 inline size-4" /> Payment received. Thank you. Your invoice is now paid.
+                <CheckCircle2 className="mr-1 inline size-4" aria-hidden /> {t('mmPaid')}
               </Notice>
             ) : null}
 
             {phase === 'failed' ? (
               <>
                 <Notice tone="error">
-                  <XCircle className="mr-1 inline size-4" /> {failure}
+                  <XCircle className="mr-1 inline size-4" aria-hidden /> {failure}
                 </Notice>
-                <Button variant="outline" className="w-full" onClick={() => setPhase('form')}>Try again</Button>
+                <Button variant="outline" className="h-11 w-full" onClick={() => setPhase('form')}>{tc('retry')}</Button>
               </>
             ) : null}
           </div>
@@ -229,7 +248,7 @@ export function MobileMoneyDialog({
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">{phase === 'done' ? 'Close' : phase === 'waiting' ? 'Close (keep waiting)' : 'Cancel'}</Button>
+            <Button variant="outline" className="h-11">{phase === 'done' ? tc('close') : phase === 'waiting' ? t('mmCloseKeepWaiting') : tc('cancel')}</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>

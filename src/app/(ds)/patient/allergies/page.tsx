@@ -6,21 +6,37 @@ import { Pencil, Plus, Search, ShieldAlert, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Empty, Loading, Notice, PageHeader, Section, errorText, formatDate } from '@/components/dashboard/common';
+import { Empty, ErrorState, Loading, PageHeader, Section, errorText, formatDate } from '@/components/dashboard/common';
 import { useAddAllergy, useAllergies, useDeleteAllergy, useUpdateAllergy } from '@/hooks/usePatient';
 import type { Allergy, AllergenType, CreateAllergyRequest, Severity } from '@/types/patient';
 import { cn } from '@/lib/utils';
 import RecordSource from '@/components/patient/RecordSource';
+import { useT, type TFunction } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/healthRecordAllergies';
+import recordText from '@/i18n/messages/healthRecord';
+import common from '@/i18n/messages/common';
 
 // Allergies are stored on the server (GET/POST/PUT/DELETE /patient/allergies), so the patient's doctor sees them too.
 
-const TYPES: { value: AllergenType; label: string }[] = [
-  { value: 'drug', label: 'Medicine' },
-  { value: 'food', label: 'Food' },
-  { value: 'environmental', label: 'Environment (pollen, dust…)' },
-  { value: 'other', label: 'Other' },
+type Key = keyof typeof text.en;
+const TYPES: { value: AllergenType; label: Key }[] = [
+  { value: 'drug', label: 'typeDrug' },
+  { value: 'food', label: 'typeFood' },
+  { value: 'environmental', label: 'typeEnvironmental' },
+  { value: 'other', label: 'typeOther' },
 ];
+const typeText = (t: TFunction<typeof text.en>, v: AllergenType) => {
+  const o = TYPES.find((x) => x.value === v);
+  return o ? t(o.label) : v;
+};
 const SEVERITIES: Severity[] = ['mild', 'moderate', 'severe', 'critical'];
+const SEVERITY_KEY: Record<Severity, keyof typeof recordText.en> = {
+  mild: 'severityMild',
+  moderate: 'severityModerate',
+  severe: 'severitySevere',
+  critical: 'severityCritical',
+};
+const severityText = (tr: TFunction<typeof recordText.en>, s: Severity) => (SEVERITY_KEY[s] ? tr(SEVERITY_KEY[s]) : s);
 
 const SEVERITY_CLASS: Record<Severity, string> = {
   critical: 'bg-rose-100 text-rose-800 ring-rose-600/30',
@@ -30,7 +46,7 @@ const SEVERITY_CLASS: Record<Severity, string> = {
 };
 
 const selectClass =
-  'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
+  'h-11 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
 const labelClass = 'text-sm font-medium text-slate-700';
 
 type Draft = { allergenName: string; allergenType: AllergenType; reactionSeverity: Severity; symptoms: string; treatmentNotes: string };
@@ -53,37 +69,42 @@ const toRequest = (d: Draft): CreateAllergyRequest => ({
 });
 
 function AllergyFields({ draft, onChange, idPrefix }: { draft: Draft; onChange: (d: Draft) => void; idPrefix: string }) {
+  const t = useT(text);
+  const tr = useT(recordText);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-1.5">
-        <label htmlFor={`${idPrefix}-name`} className={labelClass}>Allergic to *</label>
-        <Input id={`${idPrefix}-name`} required maxLength={255} placeholder="e.g. Penicillin" value={draft.allergenName} onChange={(e) => onChange({ ...draft, allergenName: e.target.value })} />
+        <label htmlFor={`${idPrefix}-name`} className={labelClass}>{t('allergicTo')} <span aria-hidden>*</span></label>
+        <Input id={`${idPrefix}-name`} className="h-11" required aria-required maxLength={255} placeholder={t('allergicToPlaceholder')} value={draft.allergenName} onChange={(e) => onChange({ ...draft, allergenName: e.target.value })} />
       </div>
       <div className="space-y-1.5">
-        <label htmlFor={`${idPrefix}-type`} className={labelClass}>Type</label>
+        <label htmlFor={`${idPrefix}-type`} className={labelClass}>{t('type')}</label>
         <select id={`${idPrefix}-type`} className={selectClass} value={draft.allergenType} onChange={(e) => onChange({ ...draft, allergenType: e.target.value as AllergenType })}>
-          {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          {TYPES.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
         </select>
       </div>
       <div className="space-y-1.5">
-        <label htmlFor={`${idPrefix}-severity`} className={labelClass}>Severity</label>
-        <select id={`${idPrefix}-severity`} className={cn(selectClass, 'capitalize')} value={draft.reactionSeverity} onChange={(e) => onChange({ ...draft, reactionSeverity: e.target.value as Severity })}>
-          {SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
+        <label htmlFor={`${idPrefix}-severity`} className={labelClass}>{t('severity')}</label>
+        <select id={`${idPrefix}-severity`} className={selectClass} value={draft.reactionSeverity} onChange={(e) => onChange({ ...draft, reactionSeverity: e.target.value as Severity })}>
+          {SEVERITIES.map((s) => <option key={s} value={s}>{severityText(tr, s)}</option>)}
         </select>
       </div>
       <div className="space-y-1.5">
-        <label htmlFor={`${idPrefix}-symptoms`} className={labelClass}>Reaction</label>
-        <Input id={`${idPrefix}-symptoms`} placeholder="e.g. Rash, swelling" value={draft.symptoms} onChange={(e) => onChange({ ...draft, symptoms: e.target.value })} />
+        <label htmlFor={`${idPrefix}-symptoms`} className={labelClass}>{t('reaction')}</label>
+        <Input id={`${idPrefix}-symptoms`} className="h-11" placeholder={t('reactionPlaceholder')} value={draft.symptoms} onChange={(e) => onChange({ ...draft, symptoms: e.target.value })} />
       </div>
       <div className="space-y-1.5 sm:col-span-2">
-        <label htmlFor={`${idPrefix}-notes`} className={labelClass}>Notes</label>
-        <Textarea id={`${idPrefix}-notes`} rows={2} placeholder="Treatment or anything your doctor should know (optional)" value={draft.treatmentNotes} onChange={(e) => onChange({ ...draft, treatmentNotes: e.target.value })} />
+        <label htmlFor={`${idPrefix}-notes`} className={labelClass}>{t('notes')}</label>
+        <Textarea id={`${idPrefix}-notes`} rows={2} placeholder={t('notesPlaceholder')} value={draft.treatmentNotes} onChange={(e) => onChange({ ...draft, treatmentNotes: e.target.value })} />
       </div>
     </div>
   );
 }
 
 export default function AllergiesPage() {
+  const t = useT(text);
+  const tr = useT(recordText);
+  const tc = useT(common);
   const { data: allergies = [], isLoading, error, refetch } = useAllergies();
   const add = useAddAllergy();
   const update = useUpdateAllergy();
@@ -110,9 +131,9 @@ export default function AllergiesPage() {
     add.mutate(toRequest(draft), {
       onSuccess: () => {
         setDraft(EMPTY);
-        toast.success('Allergy added to your health record');
+        toast.success(t('added'));
       },
-      onError: (err) => toast.error(errorText(err, 'The allergy could not be saved.')),
+      onError: (err) => toast.error(errorText(err, t('saveFailed'))),
     });
   };
 
@@ -123,34 +144,34 @@ export default function AllergiesPage() {
       {
         onSuccess: () => {
           setEditingId(null);
-          toast.success('Allergy updated');
+          toast.success(t('updated'));
         },
-        onError: (err) => toast.error(errorText(err, 'The change could not be saved.')),
+        onError: (err) => toast.error(errorText(err, t('changeFailed'))),
       },
     );
   };
 
   const onDelete = (a: Allergy) => {
-    if (!window.confirm(`Remove "${a.allergenName}" from your allergies?`)) return;
+    if (!window.confirm(t('confirmRemove', { name: a.allergenName }))) return;
     remove.mutate(a.allergyId, {
-      onSuccess: () => toast.success('Allergy removed'),
-      onError: (err) => toast.error(errorText(err, 'The allergy could not be removed.')),
+      onSuccess: () => toast.success(t('removed')),
+      onError: (err) => toast.error(errorText(err, t('removeFailed'))),
     });
   };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Allergies"
-        description="Keep your allergies up to date. Your doctor sees this list before every consultation."
+        title={t('title')}
+        description={t('description')}
       />
 
-      <Section title="Add an allergy" description="Medicines, foods or anything else you react to.">
+      <Section title={t('addSection')} description={t('addSectionHint')}>
         <form onSubmit={onAdd} className="space-y-4">
           <AllergyFields draft={draft} onChange={setDraft} idPrefix="new" />
           <div className="flex justify-end">
-            <Button type="submit" disabled={add.isPending || !draft.allergenName.trim()}>
-              <Plus /> {add.isPending ? 'Saving…' : 'Add allergy'}
+            <Button type="submit" size="lg" disabled={add.isPending || !draft.allergenName.trim()}>
+              <Plus aria-hidden /> {add.isPending ? tc('saving') : t('addButton')}
             </Button>
           </div>
         </form>
@@ -158,13 +179,13 @@ export default function AllergiesPage() {
 
       <Section
         flush
-        title="Your allergies"
-        description={isLoading ? undefined : `${allergies.length} recorded${severeCount ? ` · ${severeCount} severe` : ''}`}
+        title={t('listTitle')}
+        description={isLoading || error ? undefined : severeCount ? t('countRecordedSevere', { count: allergies.length, severe: severeCount }) : t('countRecorded', { count: allergies.length })}
         action={
           allergies.length > 0 ? (
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <Input aria-label="Search allergies" placeholder="Search…" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+              <Input aria-label={t('searchLabel')} placeholder={t('searchPlaceholder')} value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 pl-9" />
             </div>
           ) : null
         }
@@ -172,16 +193,11 @@ export default function AllergiesPage() {
         {isLoading ? (
           <div className="p-5"><Loading /></div>
         ) : error ? (
-          <div className="p-5">
-            <Notice tone="error">
-              {errorText(error, 'Your allergies could not be loaded.')}{' '}
-              <button className="font-medium underline" onClick={() => refetch()}>Try again</button>
-            </Notice>
-          </div>
+          <ErrorState message={errorText(error, t('loadFailed'))} onRetry={() => refetch()} />
         ) : allergies.length === 0 ? (
-          <Empty icon={ShieldAlert}>No allergies recorded. If you have none, you can leave this empty.</Empty>
+          <Empty icon={ShieldAlert}>{t('empty')}</Empty>
         ) : filtered.length === 0 ? (
-          <Empty icon={Search}>No allergies match “{query}”.</Empty>
+          <Empty icon={Search}>{t('noMatch', { query })}</Empty>
         ) : (
           <ul className="divide-y divide-border">
             {filtered.map((a) => {
@@ -193,9 +209,9 @@ export default function AllergiesPage() {
                     <div className="space-y-4">
                       <AllergyFields draft={editDraft} onChange={setEditDraft} idPrefix={`edit-${a.allergyId}`} />
                       <div className="flex justify-end gap-2">
-                        <Button variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
-                        <Button onClick={() => onSave(a.allergyId)} disabled={update.isPending || !editDraft.allergenName.trim()}>
-                          {update.isPending ? 'Saving…' : 'Save changes'}
+                        <Button variant="ghost" size="lg" onClick={() => setEditingId(null)}>{tc('cancel')}</Button>
+                        <Button size="lg" onClick={() => onSave(a.allergyId)} disabled={update.isPending || !editDraft.allergenName.trim()}>
+                          {update.isPending ? tc('saving') : t('saveChanges')}
                         </Button>
                       </div>
                     </div>
@@ -204,20 +220,20 @@ export default function AllergiesPage() {
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-medium text-slate-900">{a.allergenName}</p>
-                          <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset', SEVERITY_CLASS[severity])}>{severity}</span>
-                          <span className="text-xs text-muted-foreground">{TYPES.find((t) => t.value === a.allergenType)?.label ?? a.allergenType}</span>
+                          <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset', SEVERITY_CLASS[severity])}>{severityText(tr, severity)}</span>
+                          <span className="text-xs text-muted-foreground">{typeText(t, a.allergenType)}</span>
                           <RecordSource item={a} />
                         </div>
-                        {a.symptoms ? <p className="text-sm text-slate-600">Reaction: {a.symptoms}</p> : null}
+                        {a.symptoms ? <p className="text-sm text-slate-600">{t('reactionText', { reaction: a.symptoms })}</p> : null}
                         {a.treatmentNotes ? <p className="text-sm text-slate-600">{a.treatmentNotes}</p> : null}
-                        {a.createdAt ? <p className="text-xs text-muted-foreground">Added {formatDate(a.createdAt)}</p> : null}
+                        {a.createdAt ? <p className="text-xs text-muted-foreground">{t('addedOn', { date: formatDate(a.createdAt) })}</p> : null}
                       </div>
                       <div className="flex shrink-0 gap-2">
-                        <Button size="sm" variant="outline" onClick={() => { setEditingId(a.allergyId); setEditDraft(toDraft(a)); }}>
-                          <Pencil /> Edit
+                        <Button variant="outline" className="h-11" aria-label={t('editName', { name: a.allergenName })} onClick={() => { setEditingId(a.allergyId); setEditDraft(toDraft(a)); }}>
+                          <Pencil aria-hidden /> {tc('edit')}
                         </Button>
-                        <Button size="sm" variant="ghost" className="text-rose-600 hover:bg-rose-50 hover:text-rose-700" onClick={() => onDelete(a)} disabled={remove.isPending}>
-                          <Trash2 /> Remove
+                        <Button variant="ghost" className="h-11 text-rose-600 hover:bg-rose-50 hover:text-rose-700" aria-label={t('removeName', { name: a.allergenName })} onClick={() => onDelete(a)} disabled={remove.isPending}>
+                          <Trash2 aria-hidden /> {tc('remove')}
                         </Button>
                       </div>
                     </div>

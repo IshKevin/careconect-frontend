@@ -1,6 +1,9 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import { useT } from '@/i18n/I18nProvider';
+import { formatDateTime, formatNumber, monthAndDay } from '@/i18n/format';
+import text from '@/i18n/messages/measurements';
 
 // PB05: a small trend chart for one measurement type. One or two series (blood pressure has two),
 // one y-axis, a shaded usual range, and a crosshair with a tooltip listing every series at the
@@ -25,10 +28,14 @@ const W = 640;
 const H = 220;
 const PAD = { top: 12, right: 16, bottom: 28, left: 44 };
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-const fmtFull = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const fmtDate = (iso: string) => {
+  const { day, month } = monthAndDay(iso);
+  return `${day} ${month}`;
+};
+const fmtFull = (iso: string) => formatDateTime(iso);
 
 export default function TrendChart({ points, seriesNames, unit, band }: Props) {
+  const t = useT(text);
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
 
@@ -50,7 +57,7 @@ export default function TrendChart({ points, seriesNames, unit, band }: Props) {
   }, [sorted, band]);
 
   if (sorted.length < 2) {
-    return <p className="text-sm text-muted-foreground">Add at least two readings to see a trend.</p>;
+    return <p className="text-sm text-muted-foreground">{t('chartNeedsTwo')}</p>;
   }
 
   const { times, x, y, ticks } = geometry;
@@ -58,8 +65,8 @@ export default function TrendChart({ points, seriesNames, unit, band }: Props) {
     const rect = svgRef.current!.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * W;
     let best = 0;
-    times.forEach((t, i) => {
-      if (Math.abs(x(t) - px) < Math.abs(x(times[best]) - px)) best = i;
+    times.forEach((time, i) => {
+      if (Math.abs(x(time) - px) < Math.abs(x(times[best]) - px)) best = i;
     });
     setHover(best);
   };
@@ -83,17 +90,20 @@ export default function TrendChart({ points, seriesNames, unit, band }: Props) {
           viewBox={`0 0 ${W} ${H}`}
           className="h-auto w-full touch-none select-none"
           role="img"
-          aria-label={`${seriesNames.join(' and ')} over time, in ${unit}. The readings table below lists every value.`}
+          aria-label={t('chartLabel', {
+            series: seriesNames.length > 1 ? t('chartSeriesJoin', { a: seriesNames[0], b: seriesNames[1] }) : seriesNames[0] ?? '',
+            unit,
+          })}
           onPointerMove={onMove}
           onPointerLeave={() => setHover(null)}
         >
           {band ? (
             <rect x={PAD.left} width={W - PAD.left - PAD.right} y={y(band.max)} height={Math.max(y(band.min) - y(band.max), 0)} fill="#e7f5ee" />
           ) : null}
-          {ticks.map((t) => (
-            <g key={t}>
-              <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#e5e7eb" strokeWidth={1} />
-              <text x={PAD.left - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="#666666">{t}</text>
+          {ticks.map((tick) => (
+            <g key={tick}>
+              <line x1={PAD.left} x2={W - PAD.right} y1={y(tick)} y2={y(tick)} stroke="#e5e7eb" strokeWidth={1} />
+              <text x={PAD.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="#666666">{formatNumber(tick, 1)}</text>
             </g>
           ))}
           <text x={PAD.left} y={H - 8} fontSize={11} fill="#666666">{fmtDate(sorted[0].at)}</text>
@@ -133,7 +143,7 @@ export default function TrendChart({ points, seriesNames, unit, band }: Props) {
           </div>
         ) : null}
       </div>
-      {band ? <p className="text-xs text-muted-foreground">Shaded: usual adult range ({band.min}–{band.max} {unit}). Your doctor may set a different target.</p> : null}
+      {band ? <p className="text-xs text-muted-foreground">{t('chartBand', { min: band.min, max: band.max, unit })}</p> : null}
     </figure>
   );
 }

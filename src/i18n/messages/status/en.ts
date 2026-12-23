@@ -1,0 +1,25 @@
+// Status words shown by StatusBadge. Keys are the status values the API sends.
+const en = {
+  pending: 'Pending', pending_verification: 'Awaiting check', pending_approval: 'Awaiting approval', invited: 'Invited',
+  closed: 'Closed', removed: 'Removed', in_progress: 'In progress', active: 'Active', verified: 'Verified', paid: 'Paid',
+  processed: 'Processed', completed: 'Completed', approved: 'Approved', scheduled: 'Scheduled', confirmed: 'Confirmed',
+  rescheduled: 'Moved', refunded: 'Refunded', revoked: 'Withdrawn', rejected: 'Refused', failed: 'Failed',
+  suspended: 'Suspended', cancelled: 'Cancelled', no_show: 'Missed', inactive: 'Inactive', unpaid: 'Unpaid',
+  overdue: 'Overdue', ongoing: 'Ongoing', submitted: 'Sent', emergency: 'Emergency', resolved: 'Resolved',
+  urgent: 'Urgent', watch: 'Keep watch', information: 'Information', open: 'Open', acknowledged: 'Seen',
+  escalated: 'Passed on', delivered: 'Delivered', accepted: 'Accepted', sent: 'Sent', skipped: 'Skipped',
+  waiting: 'Waiting', called: 'Called', in_service: 'Being served', left: 'Left', proposed: 'Proposed',
+  retired: 'No longer used', keep: 'Keep', remove: 'Remove', unassessed: 'Not assessed', new: 'New',
+  assigned: 'Assigned', awaiting_info: 'Needs information', routine: 'Routine', soon: 'Soon', draft: 'Draft',
+  signed: 'Signed', valid: 'Valid', intact: 'Intact', tampered: 'Changed', expired: 'Expired', unsigned: 'Not signed',
+  declined: 'Declined', done: 'Done', provisional: 'Provisional', withdrawn: 'Withdrawn', no_issue: 'No issue',
+  action_needed: 'Action needed', incident_raised: 'Incident reported', current: 'Current', replaced: 'Replaced',
+  waiting_on_requester: 'Waiting for you', reported: 'Reported', investigating: 'Being looked into',
+  actions_pending: 'Actions pending', low: 'Low', normal: 'Normal', high: 'High', moderate: 'Moderate', major: 'Major',
+  critical: 'Critical', firing: 'Alert', ok: 'OK', degraded: 'Slow', down: 'Down', not_configured: 'Not set up',
+  off: 'Off', missing: 'Missing', limited: 'Limited', unverified: 'Not verified', not_eligible: 'Not eligible',
+  eligible: 'Eligible', unknown: 'Unknown', error: 'Error', partially_approved: 'Partly approved',
+  not_checked: 'Not checked', not_verified: 'Not verified', not_matched: 'Not matched', requested: 'Requested',
+  dispatch_confirmed: 'Help on the way', queued: 'Waiting to send', sending: 'Sending',
+};
+export default en;

@@ -6,8 +6,23 @@ import { ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Empty, Loading, Notice, Section, StatusBadge, errorText } from '@/components/dashboard/common';
-import { Field, FormDialog, SELECT, day, fieldProps, httpStatus, shortId, when, type FieldErrors } from '@/components/coordination/shared';
+import { Empty, ErrorState, Loading, Notice, Section, StatusBadge, errorText } from '@/components/dashboard/common';
+import {
+  COVERAGE_STATUS_KEY,
+  Field,
+  FormDialog,
+  HOLDER_KEY,
+  METHOD_KEY,
+  RESULT_KEY,
+  SELECT,
+  day,
+  fieldProps,
+  httpStatus,
+  labelOf,
+  shortId,
+  when,
+  type FieldErrors,
+} from '@/components/coordination/shared';
 import { AdminPatientPicker, FacilityPatientPicker, type PickedPatient } from '@/components/coordination/PatientPicker';
 import { useCoordinationMutation, useCoverageChecks, useInsuranceQueue, usePatientCoverages } from '@/hooks/useCoordination';
 import * as CC from '@/lib/api/coordination';
@@ -20,6 +35,8 @@ import {
   type Coverage,
   type ManualCheckInput,
 } from '@/types/coordination';
+import { useT } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/insurance';
 
 // CC08, CC09: insurance checks by staff. Platform admins, and the facility admin or receptionist of
 // a facility where the patient has an appointment, can confirm coverage with the insurer and record
@@ -29,44 +46,50 @@ const QUEUE_LIMIT = 100;
 const RESULT_TEXT: Record<string, string> = { eligible: 'Eligible', not_eligible: 'Not eligible', unknown: 'Could not tell', error: 'Check failed' };
 
 export function InsuranceDesk({ facilityId }: { facilityId?: string }) {
+  const t = useT(text);
   const queue = useInsuranceQueue();
   const [patient, setPatient] = useState<PickedPatient | null>(null);
   const rows = (queue.data ?? []).slice(0, QUEUE_LIMIT);
+  const patientName = (c: Coverage) => c.patientName ?? t('patientShort', { id: shortId(c.patientUserId) });
 
   return (
     <div className="space-y-6">
-      <Section flush title="Waiting for a check" description="Coverages patients added that nobody has confirmed yet, for patients you can handle.">
+      <Section flush title={t('waitingForCheck')} description={t('waitingForCheckHint')}>
         {queue.isLoading ? <div className="p-5"><Loading rows={3} /></div> : queue.error ? (
-          <div className="p-5"><Notice tone="error">{errorText(queue.error, 'The queue could not be loaded.')}</Notice></div>
+          <ErrorState error={queue.error} message={errorText(queue.error, t('queueLoadFailed'))} onRetry={() => queue.refetch()} />
         ) : !rows.length ? (
-          <Empty icon={ShieldCheck}>Nothing waiting.</Empty>
+          <Empty icon={ShieldCheck}>{t('nothingWaiting')}</Empty>
         ) : (
           <ul className="divide-y divide-border text-sm">
             {rows.map((c) => (
               <li key={c.coverageId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                 <div className="min-w-0">
-                  <p className="font-medium text-slate-900">
-                    {c.patientName ?? `Patient ${shortId(c.patientUserId)}`}
-                  </p>
+                  <p className="font-medium text-slate-900">{patientName(c)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {c.insurerName ?? 'Insurer not listed'} · member {c.memberNumber}{c.policyNumber ? ` · policy ${c.policyNumber}` : ''}{c.householdHeadName ? ` · household head ${c.householdHeadName}` : ''}{c.coverageYear ? ` · year ${c.coverageYear}` : ''} · added {day(c.createdAt)}
+                    {[
+                      c.insurerName ?? t('insurerNotListed'),
+                      t('memberPart', { number: c.memberNumber }),
+                      c.policyNumber ? t('policyPart', { number: c.policyNumber }) : null,
+                      c.householdHeadName ? t('householdHeadPart', { name: c.householdHeadName }) : null,
+                      c.coverageYear ? t('yearPart', { year: c.coverageYear }) : null,
+                      t('addedPart', { date: day(c.createdAt) }),
+                    ].filter(Boolean).join(' · ')}
                   </p>
                 </div>
-                <Button size="sm" variant="outline"
-                  onClick={() => setPatient({ userId: c.patientUserId, name: c.patientName ?? `Patient ${shortId(c.patientUserId)}` })}>
-                  Open
+                <Button size="sm" variant="outline" className="h-11" onClick={() => setPatient({ userId: c.patientUserId, name: patientName(c) })}>
+                  {t('open')}
                 </Button>
               </li>
             ))}
           </ul>
         )}
-        {(queue.data?.length ?? 0) > QUEUE_LIMIT ? <p className="px-5 py-2 text-xs text-muted-foreground">Showing the oldest {QUEUE_LIMIT}.</p> : null}
+        {(queue.data?.length ?? 0) > QUEUE_LIMIT ? <p className="px-5 py-2 text-xs text-muted-foreground">{t('showingOldest', { count: QUEUE_LIMIT })}</p> : null}
       </Section>
 
-      <Section title="A patient’s insurance">
+      <Section title={t('patientInsurance')}>
         <div className="space-y-4">
           <div className="max-w-md space-y-1">
-            <label htmlFor="desk-patient" className="block text-sm font-medium text-slate-700">Patient</label>
+            <label htmlFor="desk-patient" className="block text-sm font-medium text-slate-700">{t('patient')}</label>
             {facilityId ? (
               <FacilityPatientPicker id="desk-patient" facilityId={facilityId} value={patient} onChange={setPatient} />
             ) : (
@@ -81,7 +104,8 @@ export function InsuranceDesk({ facilityId }: { facilityId?: string }) {
 }
 
 function PatientCoverages({ patientId }: { patientId: string }) {
-  const { data, isLoading, error } = usePatientCoverages(patientId);
+  const t = useT(text);
+  const { data, isLoading, error, refetch } = usePatientCoverages(patientId);
   const [recording, setRecording] = useState<Coverage | null>(null);
   const [history, setHistory] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ coverageId: string; tone: 'info' | 'error' | 'success' | 'warning'; text: string } | null>(null);
@@ -94,7 +118,7 @@ function PatientCoverages({ patientId }: { patientId: string }) {
       setNotice({
         coverageId: c.coverageId,
         tone: r.result === 'eligible' ? 'success' : r.result === 'error' ? 'error' : 'warning',
-        text: r.result === 'error' ? 'The insurer’s system could not be reached. Nothing changed. Try again or confirm by phone.' : `The insurer answered: ${RESULT_TEXT[r.result] ?? r.result}.`,
+        text: r.result === 'error' ? t('insurerUnreachable') : t('insurerAnswered', { result: labelOf(t, RESULT_KEY, r.result, RESULT_TEXT) }),
       });
     } catch (err) {
       setNotice({ coverageId: c.coverageId, tone: httpStatus(err) === 409 ? 'info' : 'error', text: errorText(err) });
@@ -102,8 +126,8 @@ function PatientCoverages({ patientId }: { patientId: string }) {
   };
 
   if (isLoading) return <Loading rows={2} />;
-  if (error || !data) return <Notice tone="error">{errorText(error, 'Coverages could not be loaded.')}</Notice>;
-  if (!data.length) return <p className="text-sm text-muted-foreground">This patient has not added any insurance.</p>;
+  if (error || !data) return <ErrorState error={error} message={errorText(error, t('patientCoveragesLoadFailed'))} onRetry={() => refetch()} />;
+  if (!data.length) return <p className="text-sm text-muted-foreground">{t('patientNoInsurance')}</p>;
 
   return (
     <>
@@ -113,25 +137,38 @@ function PatientCoverages({ patientId }: { patientId: string }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 space-y-0.5">
                 <p className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
-                  {c.insurerName ?? 'Insurer not listed'} <StatusBadge value={c.status} label={COVERAGE_STATUS_TEXT[c.status]} />
+                  {c.insurerName ?? t('insurerNotListed')} <StatusBadge value={c.status} label={labelOf(t, COVERAGE_STATUS_KEY, c.status, COVERAGE_STATUS_TEXT)} />
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Member {c.memberNumber}{c.policyNumber ? ` · policy ${c.policyNumber}` : ''}{c.groupNumber ? ` · group ${c.groupNumber}` : ''}{c.householdHeadName ? ` · household head ${c.householdHeadName}` : ''}{c.coverageYear ? ` · year ${c.coverageYear}` : ''} · holder: {HOLDERS[c.holder] ?? c.holder}
-                  {c.validFrom || c.validTo ? ` · patient says valid ${day(c.validFrom)} to ${day(c.validTo)}` : ''}
+                  {[
+                    t('memberPart', { number: c.memberNumber }),
+                    c.policyNumber ? t('policyPart', { number: c.policyNumber }) : null,
+                    c.groupNumber ? t('groupPart', { number: c.groupNumber }) : null,
+                    c.householdHeadName ? t('householdHeadPart', { name: c.householdHeadName }) : null,
+                    c.coverageYear ? t('yearPart', { year: c.coverageYear }) : null,
+                    t('holderPart', { holder: labelOf(t, HOLDER_KEY, c.holder, HOLDERS) }),
+                    c.validFrom || c.validTo ? t('patientSaysValid', { from: day(c.validFrom), to: day(c.validTo) }) : null,
+                  ].filter(Boolean).join(' · ')}
                 </p>
                 {c.verification ? (
                   <p className="text-xs text-slate-700">
-                    Confirmed {when(c.verification.checkedAt)} · {c.verification.source === 'integration' ? `by ${c.verification.partnerName ?? 'the insurer’s system'}` : METHOD_TEXT[c.verification.method] ?? c.verification.method}
-                    {' '}· covered {day(c.verification.coveredFrom)} to {day(c.verification.coveredTo)}{c.verification.reference ? ` · ref ${c.verification.reference}` : ''}
+                    {[
+                      t('confirmedStaff', { date: when(c.verification.checkedAt) }),
+                      c.verification.source === 'integration'
+                        ? t('byPartner', { partner: c.verification.partnerName ?? t('theInsurerSystem') })
+                        : labelOf(t, METHOD_KEY, c.verification.method, METHOD_TEXT),
+                      t('coveredRange', { from: day(c.verification.coveredFrom), to: day(c.verification.coveredTo) }),
+                      c.verification.reference ? t('refPart', { reference: c.verification.reference }) : null,
+                    ].filter(Boolean).join(' · ')}
                   </p>
                 ) : null}
               </div>
               {c.status !== 'removed' ? (
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={() => setRecording(c)}>Record a check</Button>
-                  <Button size="sm" variant="outline" disabled={ask.isPending} onClick={() => askInsurer(c)}>Ask the insurer’s system</Button>
-                  <Button size="sm" variant="ghost" aria-expanded={history === c.coverageId} onClick={() => setHistory(history === c.coverageId ? null : c.coverageId)}>
-                    {history === c.coverageId ? 'Hide checks' : 'Checks'}
+                  <Button size="sm" className="h-11" onClick={() => setRecording(c)}>{t('recordCheck')}</Button>
+                  <Button size="sm" variant="outline" className="h-11" disabled={ask.isPending} onClick={() => askInsurer(c)}>{t('askInsurerSystem')}</Button>
+                  <Button size="sm" variant="ghost" className="h-11" aria-expanded={history === c.coverageId} onClick={() => setHistory(history === c.coverageId ? null : c.coverageId)}>
+                    {history === c.coverageId ? t('hideChecks') : t('checks')}
                   </Button>
                 </div>
               ) : null}
@@ -147,21 +184,22 @@ function PatientCoverages({ patientId }: { patientId: string }) {
 }
 
 export function CheckHistory({ coverageId }: { coverageId: string }) {
-  const { data, isLoading, error } = useCoverageChecks(coverageId);
+  const t = useT(text);
+  const { data, isLoading, error, refetch } = useCoverageChecks(coverageId);
   if (isLoading) return <Loading rows={2} />;
-  if (error) return <Notice tone="error">{errorText(error)}</Notice>;
-  if (!data?.length) return <p className="text-xs text-muted-foreground">No checks yet.</p>;
+  if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
+  if (!data?.length) return <p className="text-xs text-muted-foreground">{t('noChecks')}</p>;
   return (
     <ol className="space-y-1.5 rounded-lg bg-slate-50 p-3 text-xs ring-1 ring-border">
       {data.map((v) => (
         <li key={v.verificationId}>
           <span className="inline-flex items-center gap-2 font-medium">
-            <StatusBadge value={v.result} label={RESULT_TEXT[v.result] ?? v.result} />
-            {v.source === 'integration' ? `Asked ${v.partnerName ?? 'the insurer’s system'}` : METHOD_TEXT[v.method] ?? v.method}
+            <StatusBadge value={v.result} label={labelOf(t, RESULT_KEY, v.result, RESULT_TEXT)} />
+            {v.source === 'integration' ? t('askedPartner', { partner: v.partnerName ?? t('theInsurerSystem') }) : labelOf(t, METHOD_KEY, v.method, METHOD_TEXT)}
           </span>
           <span className="text-muted-foreground"> · {when(v.checkedAt)}</span>
-          {v.coveredFrom || v.coveredTo ? <span> · covered {day(v.coveredFrom)} to {day(v.coveredTo)}</span> : null}
-          {v.reference ? <span> · ref {v.reference}</span> : null}
+          {v.coveredFrom || v.coveredTo ? <span> · {t('coveredRange', { from: day(v.coveredFrom), to: day(v.coveredTo) })}</span> : null}
+          {v.reference ? <span> · {t('refPart', { reference: v.reference })}</span> : null}
           {v.note ? <span className="block text-slate-600">{v.note}</span> : null}
         </li>
       ))}
@@ -170,6 +208,7 @@ export function CheckHistory({ coverageId }: { coverageId: string }) {
 }
 
 function ManualCheckDialog({ coverage, onClose }: { coverage: Coverage; onClose: () => void }) {
+  const t = useT(text);
   const [form, setForm] = useState<{ method: CheckMethod; result: ManualCheckInput['result']; coveredFrom: string; coveredTo: string; reference: string; note: string }>({
     method: 'phone', result: 'eligible', coveredFrom: '', coveredTo: '', reference: '', note: '',
   });
@@ -180,8 +219,8 @@ function ManualCheckDialog({ coverage, onClose }: { coverage: Coverage; onClose:
 
   const submit = async () => {
     const e: FieldErrors = {};
-    if (form.result === 'eligible' && !form.reference.trim()) e.reference = 'Give the insurer’s reference for this confirmation.';
-    if (form.coveredFrom && form.coveredTo && form.coveredTo < form.coveredFrom) e.coveredTo = 'The end date is before the start date.';
+    if (form.result === 'eligible' && !form.reference.trim()) e.reference = t('referenceMissing');
+    if (form.coveredFrom && form.coveredTo && form.coveredTo < form.coveredFrom) e.coveredTo = t('endBeforeStart');
     setErrors(e);
     if (Object.keys(e).length) return;
     setError(null);
@@ -194,7 +233,7 @@ function ManualCheckDialog({ coverage, onClose }: { coverage: Coverage; onClose:
         reference: form.reference.trim() || undefined,
         note: form.note.trim() || undefined,
       });
-      toast.success(r.result === 'eligible' ? 'Coverage verified' : r.result === 'not_eligible' ? 'Recorded as not eligible' : 'Check recorded. The coverage is still not verified.');
+      toast.success(r.result === 'eligible' ? t('coverageVerifiedToast') : r.result === 'not_eligible' ? t('notEligibleToast') : t('checkRecordedToast'));
       onClose();
     } catch (err) {
       setError(errorText(err));
@@ -205,37 +244,37 @@ function ManualCheckDialog({ coverage, onClose }: { coverage: Coverage; onClose:
     <FormDialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={`Record a check: ${coverage.insurerName ?? 'insurer'}, member ${coverage.memberNumber}`}
-      description="Record what the insurer told you. Only “eligible” verifies the coverage."
-      submitLabel="Record check"
+      title={t('recordCheckTitle', { insurer: coverage.insurerName ?? t('insurerLower'), number: coverage.memberNumber })}
+      description={t('recordCheckHint')}
+      submitLabel={t('recordCheckSubmit')}
       busy={record.isPending}
       error={error}
       onSubmit={submit}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="mc-method" label="How you checked">
+        <Field id="mc-method" label={t('howChecked')}>
           <select id="mc-method" className={SELECT} value={form.method} onChange={(e) => set({ method: e.target.value as CheckMethod })}>
-            {Object.entries(CHECK_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.keys(CHECK_METHODS).map((k) => <option key={k} value={k}>{labelOf(t, METHOD_KEY, k, CHECK_METHODS)}</option>)}
           </select>
         </Field>
-        <Field id="mc-result" label="What the insurer said">
+        <Field id="mc-result" label={t('whatInsurerSaid')}>
           <select id="mc-result" className={SELECT} value={form.result} onChange={(e) => set({ result: e.target.value as ManualCheckInput['result'] })}>
-            <option value="eligible">Eligible: the patient is covered</option>
-            <option value="not_eligible">Not eligible</option>
-            <option value="unknown">Could not tell</option>
+            <option value="eligible">{t('optionEligible')}</option>
+            <option value="not_eligible">{t('resultNotEligible')}</option>
+            <option value="unknown">{t('resultUnknown')}</option>
           </select>
         </Field>
-        <Field id="mc-from" label="Covered from (optional)">
-          <Input id="mc-from" type="date" value={form.coveredFrom} onChange={(e) => set({ coveredFrom: e.target.value })} />
+        <Field id="mc-from" label={t('coveredFromOptional')}>
+          <Input id="mc-from" className="h-11" type="date" value={form.coveredFrom} onChange={(e) => set({ coveredFrom: e.target.value })} />
         </Field>
-        <Field id="mc-to" label="Covered to (optional)" error={errors.coveredTo}>
-          <Input {...fieldProps('mc-to', errors.coveredTo)} type="date" value={form.coveredTo} onChange={(e) => set({ coveredTo: e.target.value })} />
+        <Field id="mc-to" label={t('coveredToOptional')} error={errors.coveredTo}>
+          <Input {...fieldProps('mc-to', errors.coveredTo)} className="h-11" type="date" value={form.coveredTo} onChange={(e) => set({ coveredTo: e.target.value })} />
         </Field>
-        <Field id="mc-ref" label={form.result === 'eligible' ? 'Insurer’s reference (required)' : 'Insurer’s reference (optional)'}
-          hint="The confirmation number or the name of the person you spoke to." error={errors.reference} className="space-y-1 sm:col-span-2">
-          <Input {...fieldProps('mc-ref', errors.reference, true)} maxLength={200} value={form.reference} onChange={(e) => set({ reference: e.target.value })} />
+        <Field id="mc-ref" label={form.result === 'eligible' ? t('referenceRequired') : t('referenceOptional')}
+          hint={t('referenceHint')} error={errors.reference} className="space-y-1 sm:col-span-2">
+          <Input {...fieldProps('mc-ref', errors.reference, true)} className="h-11" maxLength={200} value={form.reference} onChange={(e) => set({ reference: e.target.value })} />
         </Field>
-        <Field id="mc-note" label="Note (optional)" className="space-y-1 sm:col-span-2">
+        <Field id="mc-note" label={t('noteOptional')} className="space-y-1 sm:col-span-2">
           <Textarea id="mc-note" rows={2} maxLength={1000} value={form.note} onChange={(e) => set({ note: e.target.value })} />
         </Field>
       </div>

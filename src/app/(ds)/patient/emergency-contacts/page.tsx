@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { MailCheck, PhoneCall, Plus, Star, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
-import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
+import { Empty, ErrorState, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
 import {
   useAddEmergencyContact,
   useEmergencyContacts,
@@ -14,48 +14,65 @@ import {
   useUpdateEmergencyContact,
 } from '@/hooks/usePatientHealth';
 import type { EmergencyContact } from '@/types/patient-health';
+import { useT } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/emergencyContacts';
+import common from '@/i18n/messages/common';
 
 // PA05: up to five contacts. Only contacts who confirmed by email are "verified"; only those can be
 // used for alerts and are shown to your doctors.
 
 const MAX = 5;
 const blank = { name: '', phone: '+250', email: '', relationship: '' };
-const STATUS_TEXT: Record<EmergencyContact['verificationStatus'], string> = {
-  unverified: 'Not confirmed',
-  pending: 'Waiting for them to confirm',
-  verified: 'Confirmed',
-  declined: 'Declined',
+const STATUS_KEY: Record<EmergencyContact['verificationStatus'], keyof typeof text.en> = {
+  unverified: 'statusUnverified',
+  pending: 'statusPending',
+  verified: 'statusVerified',
+  declined: 'statusDeclined',
 };
+type FieldErrors = Partial<Record<'name' | 'phone' | 'email', string>>;
+const PHONE = /^\+250\d{9}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function EmergencyContactsPage() {
-  const { data: contacts, isLoading, error } = useEmergencyContacts();
+  const t = useT(text);
+  const tc = useT(common);
+  const { data: contacts, isLoading, error, refetch } = useEmergencyContacts();
   const add = useAddEmergencyContact();
   const update = useUpdateEmergencyContact();
   const remove = useRemoveEmergencyContact();
   const verify = useSendContactVerification();
   const [form, setForm] = useState(blank);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [devLink, setDevLink] = useState<string | null>(null);
 
   const startEdit = (c: EmergencyContact) => {
     setEditing(c.contactId);
+    setErrors({});
     setForm({ name: c.name, phone: c.phone, email: c.email ?? '', relationship: c.relationship ?? '' });
   };
   const reset = () => {
     setEditing(null);
+    setErrors({});
     setForm(blank);
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const input = { name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim() || null, relationship: form.relationship.trim() || null };
+    const found: FieldErrors = {};
+    if (!input.name) found.name = t('nameRequired');
+    if (!PHONE.test(input.phone)) found.phone = t('phoneInvalid');
+    if (input.email && !EMAIL.test(input.email)) found.email = t('emailInvalid');
+    setErrors(found);
+    if (Object.keys(found).length) return;
     try {
       if (editing) {
         await update.mutateAsync({ contactId: editing, input });
-        toast.success('Contact updated');
+        toast.success(t('contactUpdated'));
       } else {
         await add.mutateAsync(input);
-        toast.success('Contact added');
+        toast.success(t('contactAdded'));
       }
       reset();
     } catch (err) {
@@ -76,25 +93,33 @@ export default function EmergencyContactsPage() {
     run(async () => {
       const res = await verify.mutateAsync(c.contactId);
       setDevLink(res.devLink ?? null);
-    }, `Confirmation link sent to ${c.email}`);
+    }, t('linkSent', { email: c.email }));
 
   const full = (contacts?.length ?? 0) >= MAX;
+  const field = (name: keyof FieldErrors) => ({
+    id: `contact-${name}`,
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? `contact-${name}-error` : undefined,
+  });
+  const fieldError = (name: keyof FieldErrors) =>
+    errors[name] ? <span id={`contact-${name}-error`} className="text-xs text-rose-700">{errors[name]}</span> : null;
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Emergency contacts" description="People we can contact if you need help. Each one confirms by email before they are used." />
-      {error ? <Notice tone="error">{errorText(error)}</Notice> : null}
+      <PageHeader title={t('title')} description={t('description')} />
       {devLink ? (
         <Notice tone="info">
-          Test environment: email is not sent here. <a className="font-medium underline" href={devLink}>Open the confirmation link</a> as the contact would.
+          {t('devLinkNotice')} <a className="font-medium underline" href={devLink}>{t('devLinkOpen')}</a>
         </Notice>
       ) : null}
 
-      <Section title="Your contacts" description={`${contacts?.length ?? 0} of ${MAX}. Your doctors see only confirmed contacts.`}>
+      <Section title={t('yourContacts')} description={t('countHint', { count: contacts?.length ?? 0, max: MAX })}>
         {isLoading ? (
           <Loading rows={2} />
+        ) : error && !contacts ? (
+          <ErrorState error={error} onRetry={() => refetch()} />
         ) : !contacts?.length ? (
-          <Empty icon={PhoneCall}>No emergency contacts yet. Add someone you trust below.</Empty>
+          <Empty icon={PhoneCall}>{t('empty')}</Empty>
         ) : (
           <ul className="divide-y divide-border">
             {contacts.map((c) => (
@@ -102,33 +127,36 @@ export default function EmergencyContactsPage() {
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
                     {c.name}
-                    {c.isPrimary ? <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700"><Star className="size-3.5 fill-current" /> Primary</span> : null}
+                    {c.isPrimary ? <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700"><Star className="size-3.5 fill-current" aria-hidden /> {t('primary')}</span> : null}
                   </p>
                   <p className="text-sm text-slate-600">{[c.relationship, c.phone, c.email].filter(Boolean).join(' · ')}</p>
                   <p className="mt-1 flex items-center gap-2 text-xs">
-                    <StatusBadge value={c.verificationStatus === 'verified' ? 'verified' : c.verificationStatus === 'pending' ? 'pending' : c.verificationStatus === 'declined' ? 'rejected' : 'inactive'} />
-                    <span className="text-muted-foreground">{STATUS_TEXT[c.verificationStatus]}</span>
+                    <StatusBadge
+                      value={c.verificationStatus === 'verified' ? 'verified' : c.verificationStatus === 'pending' ? 'pending' : c.verificationStatus === 'declined' ? 'rejected' : 'inactive'}
+                      label={t(STATUS_KEY[c.verificationStatus])}
+                    />
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {c.verificationStatus !== 'verified' ? (
-                    <Button size="sm" variant="outline" disabled={!c.email || verify.isPending} title={c.email ? undefined : 'Add an email address first'} onClick={() => sendLink(c)}>
-                      <MailCheck className="size-4" /> {c.verificationStatus === 'pending' ? 'Send again' : 'Ask to confirm'}
+                    <Button className="h-11" variant="outline" disabled={!c.email || verify.isPending} title={c.email ? undefined : t('addEmailFirst')} onClick={() => sendLink(c)}>
+                      <MailCheck className="size-4" aria-hidden /> {c.verificationStatus === 'pending' ? t('sendAgain') : t('askToConfirm')}
                     </Button>
                   ) : null}
                   {!c.isPrimary ? (
-                    <Button size="sm" variant="ghost" onClick={() => run(() => update.mutateAsync({ contactId: c.contactId, input: { isPrimary: true } }), `${c.name} is now your primary contact`)}>
-                      Make primary
+                    <Button className="h-11" variant="ghost" onClick={() => run(() => update.mutateAsync({ contactId: c.contactId, input: { isPrimary: true } }), t('nowPrimary', { name: c.name }))}>
+                      {t('makePrimary')}
                     </Button>
                   ) : null}
-                  <Button size="sm" variant="ghost" onClick={() => startEdit(c)}>Edit</Button>
+                  <Button className="h-11" variant="ghost" onClick={() => startEdit(c)}>{tc('edit')}</Button>
                   <Button
-                    size="sm"
+                    className="size-11"
                     variant="ghost"
-                    aria-label={`Remove ${c.name}`}
-                    onClick={() => window.confirm(`Remove ${c.name}?`) && run(() => remove.mutateAsync(c.contactId), 'Contact removed')}
+                    aria-label={t('removeName', { name: c.name })}
+                    title={t('removeName', { name: c.name })}
+                    onClick={() => window.confirm(t('confirmRemove', { name: c.name })) && run(() => remove.mutateAsync(c.contactId), t('contactRemoved'))}
                   >
-                    <Trash2 className="size-4" />
+                    <Trash2 className="size-4" aria-hidden />
                   </Button>
                 </div>
               </li>
@@ -137,32 +165,47 @@ export default function EmergencyContactsPage() {
         )}
       </Section>
 
-      <Section title={editing ? 'Edit contact' : 'Add a contact'} description="Changing the phone or email means the contact must confirm again.">
+      <Section title={editing ? t('editContact') : t('addContact')} description={t('formHint')}>
         {full && !editing ? (
-          <Notice tone="info">You have {MAX} contacts. Remove one to add another.</Notice>
+          <Notice tone="info">{t('fullNotice', { max: MAX })}</Notice>
         ) : (
-          <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">Name</span>
-              <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            </label>
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">Relationship</span>
-              <Input placeholder="Sister, friend, neighbour…" value={form.relationship} onChange={(e) => setForm({ ...form, relationship: e.target.value })} />
-            </label>
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">Phone</span>
-              <Input required pattern="\+250\d{9}" title="+250 followed by 9 digits" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            </label>
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium text-slate-700">Email <span className="font-normal text-muted-foreground">(needed to confirm)</span></span>
-              <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            </label>
-            <div className="flex gap-2 sm:col-span-2">
-              <Button type="submit" disabled={add.isPending || update.isPending}>
-                <Plus className="size-4" /> {editing ? 'Save changes' : 'Add contact'}
+          <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
+            <div className="grid gap-1.5 text-sm">
+              <label htmlFor="contact-name" className="font-medium text-slate-700">{t('name')}</label>
+              <Input className="h-11" required autoComplete="name" {...field('name')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              {fieldError('name')}
+            </div>
+            <div className="grid gap-1.5 text-sm">
+              <label htmlFor="contact-relationship" className="font-medium text-slate-700">{t('relationship')}</label>
+              <Input id="contact-relationship" className="h-11" placeholder={t('relationshipPlaceholder')} value={form.relationship} onChange={(e) => setForm({ ...form, relationship: e.target.value })} />
+            </div>
+            <div className="grid gap-1.5 text-sm">
+              <label htmlFor="contact-phone" className="font-medium text-slate-700">{t('phone')}</label>
+              <Input
+                className="h-11"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                required
+                {...field('phone')}
+                aria-describedby={errors.phone ? 'contact-phone-error' : 'contact-phone-hint'}
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+              {errors.phone ? fieldError('phone') : <span id="contact-phone-hint" className="text-xs text-muted-foreground">{t('phoneHint')}</span>}
+            </div>
+            <div className="grid gap-1.5 text-sm">
+              <label htmlFor="contact-email" className="font-medium text-slate-700">
+                {t('email')} <span className="font-normal text-muted-foreground">{t('emailNeeded')}</span>
+              </label>
+              <Input className="h-11" type="email" autoComplete="email" {...field('email')} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              {fieldError('email')}
+            </div>
+            <div className="flex flex-wrap gap-2 sm:col-span-2">
+              <Button type="submit" size="lg" disabled={add.isPending || update.isPending}>
+                <Plus className="size-4" aria-hidden /> {editing ? t('saveChanges') : t('addContactButton')}
               </Button>
-              {editing ? <Button type="button" variant="ghost" onClick={reset}>Cancel</Button> : null}
+              {editing ? <Button type="button" size="lg" variant="ghost" onClick={reset}>{tc('cancel')}</Button> : null}
             </div>
           </form>
         )}

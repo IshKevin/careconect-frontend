@@ -8,11 +8,14 @@ import api from '@/lib/api/api';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import type { PaymentStatus } from '@/hooks/usePayments';
+import { useT } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/payments';
 
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 60000;
 
 function PaymentReturnInner({ backHref }: { backHref: string }) {
+  const t = useT(text);
   const searchParams = useSearchParams();
   // Pesapal sends the merchant reference back as OrderMerchantReference.
   const referenceId = searchParams.get('OrderMerchantReference');
@@ -55,15 +58,15 @@ function PaymentReturnInner({ backHref }: { backHref: string }) {
   }, [referenceId]);
 
   const backLink = (
-    <Button asChild className="mt-4">
-      <Link href={backHref}>Back to invoices</Link>
+    <Button asChild className="mt-4 h-11">
+      <Link href={backHref}>{t('backToInvoices')}</Link>
     </Button>
   );
 
   if (!referenceId) {
     return (
-      <Panel tone="red" icon={<XCircle className="size-8" />} title="Payment not found">
-        <p className="text-sm text-muted-foreground">We could not find a payment reference in this link.</p>
+      <Panel tone="red" icon={<XCircle className="size-8" />} title={t('returnNotFoundTitle')}>
+        <p className="text-sm text-muted-foreground">{t('returnNotFound')}</p>
         {backLink}
       </Panel>
     );
@@ -71,8 +74,8 @@ function PaymentReturnInner({ backHref }: { backHref: string }) {
 
   if (status === 'completed') {
     return (
-      <Panel tone="green" icon={<CheckCircle2 className="size-8" />} title="Payment successful">
-        <p className="text-sm text-muted-foreground">Thank you. Your invoice has been paid.</p>
+      <Panel tone="green" icon={<CheckCircle2 className="size-8" />} title={t('returnSuccessTitle')}>
+        <p className="text-sm text-muted-foreground">{t('returnSuccess')}</p>
         {backLink}
       </Panel>
     );
@@ -80,10 +83,8 @@ function PaymentReturnInner({ backHref }: { backHref: string }) {
 
   if (status === 'failed' || status === 'reversed' || status === 'invalid') {
     return (
-      <Panel tone="red" icon={<XCircle className="size-8" />} title="Payment not completed">
-        <p className="text-sm text-muted-foreground">
-          The payment was not completed. No money was taken for this invoice. You can try again from your invoices.
-        </p>
+      <Panel tone="red" icon={<XCircle className="size-8" />} title={t('returnFailedTitle')}>
+        <p className="text-sm text-muted-foreground">{t('returnFailed')}</p>
         {backLink}
       </Panel>
     );
@@ -91,18 +92,16 @@ function PaymentReturnInner({ backHref }: { backHref: string }) {
 
   if (timedOut) {
     return (
-      <Panel tone="amber" icon={<Clock className="size-8" />} title="Still processing">
-        <p className="text-sm text-muted-foreground">
-          Your payment is still being confirmed. We will notify you when it completes. You can check again from your invoices.
-        </p>
+      <Panel tone="amber" icon={<Clock className="size-8" />} title={t('returnSlowTitle')}>
+        <p className="text-sm text-muted-foreground">{t('returnSlow')}</p>
         {backLink}
       </Panel>
     );
   }
 
   return (
-    <Panel tone="blue" icon={<Clock className="size-8 animate-pulse" />} title="Confirming your payment">
-      <p className="text-sm text-muted-foreground">Please keep this page open while we confirm your payment.</p>
+    <Panel tone="blue" icon={<Clock className="size-8 animate-pulse" />} title={t('returnWaitingTitle')}>
+      <p className="text-sm text-muted-foreground" role="status">{t('returnWaiting')}</p>
     </Panel>
   );
 }
@@ -137,7 +136,7 @@ function Panel({
   return (
     <div className="flex justify-center py-6 sm:py-12">
       <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-border bg-card px-6 py-10 text-center shadow-[var(--shadow-card)]">
-        <span className={cn('grid size-16 place-items-center rounded-full', PANEL_TONE[tone])}>{icon}</span>
+        <span className={cn('grid size-16 place-items-center rounded-full', PANEL_TONE[tone])} aria-hidden>{icon}</span>
         <h2 className="text-xl font-semibold tracking-tight text-slate-900">{title}</h2>
         <div className="space-y-2">{children}</div>
       </div>

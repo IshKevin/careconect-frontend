@@ -11,10 +11,14 @@ import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText, fo
 import { cn } from '@/lib/utils';
 import { useAppConfig } from '@/hooks/useAppConfig';
 import { useFeatures } from '@/hooks/usePlatform';
+import { useT } from '@/i18n/I18nProvider';
+import { monthAndDay } from '@/i18n/format';
+import text from '@/i18n/messages/appointments';
+import common from '@/i18n/messages/common';
 
 // Native <select> styled like the ui Input (the handlers below read e.target.name / value).
 const selectClass =
-  'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
+  'h-11 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
 const labelClass = 'text-sm font-medium text-slate-700';
 
 interface Doctor {
@@ -62,7 +66,21 @@ interface ApiResponse<T> {
   message?: string; error?: string;
 }
 
+/** Appointment types the API sends, in the person's language; anything else as sent, made readable. */
+const TYPE_KEYS: Record<string, keyof typeof text.en> = {
+  consultation: 'typeConsultation',
+  follow_up: 'typeFollowUp',
+  'follow-up': 'typeFollowUp',
+  telemedicine: 'typeTelemedicine',
+  in_person: 'typeInPerson',
+};
+
+/** The little red star after a required field's label (screen readers hear the input's `required`). */
+const Req = () => <span aria-hidden className="text-rose-600">*</span>;
+
 export default function PatientAppointmentsPage() {
+  const t = useT(text);
+  const tc = useT(common);
   const facilityBooking = useFeatures().isOn('facility_booking');
   const { user } = useAuthHooks();
   const { patientChangeCutoffHours: cutoffHours } = useAppConfig();
@@ -81,7 +99,12 @@ export default function PatientAppointmentsPage() {
     rescheduling: false,
     canceling: false,
   });
+  // Loading errors (top of the page, with a retry), and errors of the booking form and of the
+  // move / cancel panel, shown next to the form they belong to.
   const [error, setError] = useState<string | null>(null);
+  const [bookError, setBookError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
 
   const [newAppointment, setNewAppointment] = useState<NewAppointment>({
     doctorId: '',
@@ -111,18 +134,18 @@ export default function PatientAppointmentsPage() {
 
   // ---------- data fetchers (same endpoints) ----------
   const fetchAppointments = useCallback(async () => {
-    if (!user || user.userType !== 'patient') { setError('User not authenticated or not a patient'); return; }
+    if (!user || user.userType !== 'patient') { setError(t('notPatient')); return; }
     setLoadingState(p => ({ ...p, fetchingAppointments: true })); setError(null);
     try {
       const res = await api.get<ApiResponse<Appointment[]>>(`/appointments/my-appointments`, { params: { page: appointmentsFilters.page } });
       setAppointments(Array.isArray(res.data.data) ? res.data.data : []);
       setAppointmentsPagination(res.data.pagination || null);
     } catch (err: unknown) {
-      setError(errorText(err, 'Failed to fetch appointments')); setAppointments([]);
+      setError(errorText(err, t('errLoadAppointments'))); setAppointments([]);
     } finally {
       setLoadingState(p => ({ ...p, fetchingAppointments: false }));
     }
-  }, [user, appointmentsFilters.page]);
+  }, [user, appointmentsFilters.page, t]);
 
   // The doctor search reads the text filters when it runs (Search button or page change), not on every keystroke.
   const doctorFiltersRef = useRef(doctorFilters);
@@ -147,11 +170,11 @@ export default function PatientAppointmentsPage() {
         setDoctorsPagination(null);
       }
     } catch (err: unknown) {
-      setError(errorText(err, 'Failed to fetch doctors')); setDoctors([]);
+      setError(errorText(err, t('errLoadDoctors'))); setDoctors([]);
     } finally {
       setLoadingState(p => ({ ...p, fetchingDoctors: false }));
     }
-  }, [doctorFilters.page]);
+  }, [doctorFilters.page, t]);
 
   const fetchAvailability = useCallback(async (doctorId: string, date: string) => {
     if (!doctorId || !date) { setAvailabilitySlots([]); return; }
@@ -193,18 +216,19 @@ export default function PatientAppointmentsPage() {
   // ---------- actions (same endpoints) ----------
   const handleCreateAppointment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || user.userType !== 'patient') { setError('You must be a patient to book an appointment'); return; }
+    setDone(null);
+    if (!user || user.userType !== 'patient') { setBookError(t('notPatient')); return; }
     if (!newAppointment.doctorId || !newAppointment.scheduledDate || !newAppointment.scheduledTime) {
-      setError('Doctor, date and time are required'); return;
+      setBookError(t('errBookRequired')); return;
     }
     if (!isValidFutureDateTime(newAppointment.scheduledDate, newAppointment.scheduledTime)) {
-      setError('Cannot schedule appointments in the past'); return;
+      setBookError(t('errBookPast')); return;
     }
     if (availabilitySlots.length > 0 && !availabilitySlots.includes(formatTimeForAPI(newAppointment.scheduledTime))) {
-      setError('Selected time slot is not available'); return;
+      setBookError(t('errBookSlot')); return;
     }
 
-    setLoadingState(p => ({ ...p, booking: true })); setError(null);
+    setLoadingState(p => ({ ...p, booking: true })); setBookError(null);
     try {
       await api.post<ApiResponse<Appointment>>('/appointments/book', {
         doctorId: newAppointment.doctorId,
@@ -215,17 +239,19 @@ export default function PatientAppointmentsPage() {
       await fetchAppointments();
       setNewAppointment({ doctorId: '', appointmentType: 'consultation', scheduledDate: '', scheduledTime: '', reason: '', notes: '' });
       setAvailabilitySlots([]);
+      setDone(t('booked'));
     } catch (err: unknown) {
-      setError(errorText(err, 'Failed to book appointment'));
+      setBookError(errorText(err, t('errBook')));
     } finally { setLoadingState(p => ({ ...p, booking: false })); }
   };
 
   const handleRescheduleAppointment = async (appointmentId: string) => {
-    if (!user || user.userType !== 'patient') { setError('You must be a patient to reschedule an appointment'); return; }
-    if (!rescheduleAppointment.scheduledDate || !rescheduleAppointment.scheduledTime) { setError('Date and time are required'); return; }
-    if (!isValidFutureDateTime(rescheduleAppointment.scheduledDate, rescheduleAppointment.scheduledTime)) { setError('Cannot reschedule to a past date/time'); return; }
+    setDone(null);
+    if (!user || user.userType !== 'patient') { setActionError(t('notPatient')); return; }
+    if (!rescheduleAppointment.scheduledDate || !rescheduleAppointment.scheduledTime) { setActionError(t('errMoveRequired')); return; }
+    if (!isValidFutureDateTime(rescheduleAppointment.scheduledDate, rescheduleAppointment.scheduledTime)) { setActionError(t('errMovePast')); return; }
 
-    setLoadingState(p => ({ ...p, rescheduling: true })); setError(null);
+    setLoadingState(p => ({ ...p, rescheduling: true })); setActionError(null);
     try {
       await api.put<ApiResponse<Appointment>>(`/appointments/${appointmentId}/reschedule`, {
         ...rescheduleAppointment, scheduledTime: formatTimeForAPI(rescheduleAppointment.scheduledTime),
@@ -233,23 +259,26 @@ export default function PatientAppointmentsPage() {
       await fetchAppointments();
       setSelectedAppointmentId(null);
       setRescheduleAppointment({ scheduledDate: '', scheduledTime: '' });
+      setDone(t('moved'));
     } catch (err: unknown) {
-      setError(errorText(err, 'Failed to reschedule appointment'));
+      setActionError(errorText(err, t('errMove')));
     } finally { setLoadingState(p => ({ ...p, rescheduling: false })); }
   };
 
   const handleCancelAppointment = async (appointmentId: string) => {
-    if (!confirm('Are you sure you want to cancel this appointment?')) return;
-    if (!user || user.userType !== 'patient') { setError('You must be a patient to cancel an appointment'); return; }
+    if (!confirm(t('confirmCancel'))) return;
+    setDone(null);
+    if (!user || user.userType !== 'patient') { setActionError(t('notPatient')); return; }
 
-    setLoadingState(p => ({ ...p, canceling: true })); setError(null);
+    setLoadingState(p => ({ ...p, canceling: true })); setActionError(null);
     try {
       await api.put<ApiResponse<Appointment>>(`/appointments/${appointmentId}/cancel`, cancelAppointment.cancellationReason.trim() ? { reason: cancelAppointment.cancellationReason.trim() } : {});
       await fetchAppointments();
       setSelectedAppointmentId(null);
       setCancelAppointment({ cancellationReason: '' });
+      setDone(t('cancelled'));
     } catch (err: unknown) {
-      setError(errorText(err, 'Failed to cancel appointment'));
+      setActionError(errorText(err, t('errCancel')));
     } finally { setLoadingState(p => ({ ...p, canceling: false })); }
   };
 
@@ -269,32 +298,34 @@ export default function PatientAppointmentsPage() {
   const handleTimeSlotSelect = (time: string) => setNewAppointment({ ...newAppointment, scheduledTime: formatTimeForDisplay(time) });
 
   if (!user || user.userType !== 'patient') {
-    return <Notice tone="error">Please log in as a patient to view this page.</Notice>;
+    return <Notice tone="error">{t('notPatient')}</Notice>;
   }
 
   const initials = (f?: string, l?: string) => ((f?.[0] ?? '') + (l?.[0] ?? '')).toUpperCase();
   const preselectedUnknown = !!newAppointment.doctorId && !doctors.some(d => d.doctorId === newAppointment.doctorId);
-  const dateParts = (d: string) => {
-    const date = new Date(d);
-    return Number.isNaN(date.getTime())
-      ? { month: '', day: '—' }
-      : { month: date.toLocaleDateString('en-GB', { month: 'short' }), day: String(date.getDate()) };
+  const typeText = (type: string) => (TYPE_KEYS[type] ? t(TYPE_KEYS[type]) : type.replace(/[-_]/g, ' '));
+  const closePanel = () => {
+    setSelectedAppointmentId(null);
+    setActionError(null);
+    setRescheduleAppointment({ scheduledDate: '', scheduledTime: '' });
+    setCancelAppointment({ cancellationReason: '' });
   };
+  const showNoSlots = !!newAppointment.doctorId && !!newAppointment.scheduledDate && !loadingState.fetchingAvailability && availabilitySlots.length === 0;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Appointments"
-        description="See your visits, join a video consultation, or book, reschedule and cancel appointments."
+        title={t('title')}
+        description={t('description')}
         actions={
           <>
             {facilityBooking ? (
-              <Button asChild variant="outline">
-                <a href="/patient/appointments/facility"><Building2 /> Book at a facility</a>
+              <Button asChild variant="outline" className="h-11">
+                <a href="/patient/appointments/facility"><Building2 aria-hidden /> {t('bookAtFacility')}</a>
               </Button>
             ) : null}
-            <Button asChild>
-              <a href="#book"><CalendarPlus /> Book appointment</a>
+            <Button asChild className="h-11">
+              <a href="#book"><CalendarPlus aria-hidden /> {t('bookAppointment')}</a>
             </Button>
           </>
         }
@@ -305,8 +336,8 @@ export default function PatientAppointmentsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>{error}</span>
             <Button
-              size="sm"
               variant="outline"
+              className="h-11"
               onClick={() => {
                 setError(null);
                 setAppointmentsFilters({ page: 1 });
@@ -314,16 +345,18 @@ export default function PatientAppointmentsPage() {
                 fetchAppointments(); fetchDoctors();
               }}
             >
-              <RotateCcw /> Retry
+              <RotateCcw aria-hidden /> {tc('retry')}
             </Button>
           </div>
         </Notice>
       )}
 
+      {done ? <Notice tone="success">{done}</Notice> : null}
+
       {/* ====== Appointments ====== */}
       <Section
-        title="My appointments"
-        description={appointmentsPagination ? `${appointmentsPagination.total} in total` : undefined}
+        title={t('myAppointments')}
+        description={appointmentsPagination ? t('totalCount', { count: appointmentsPagination.total }) : undefined}
         flush
       >
         {loadingState.fetchingAppointments && appointments.length === 0 ? (
@@ -331,20 +364,21 @@ export default function PatientAppointmentsPage() {
         ) : appointments.length === 0 ? (
           <Empty
             icon={Calendar}
-            action={<Button size="sm" asChild><a href="#book">Book an appointment</a></Button>}
+            action={<Button asChild className="h-11"><a href="#book"><CalendarPlus aria-hidden /> {t('bookAppointment')}</a></Button>}
           >
-            No appointments found.
+            {t('noAppointments')}
           </Empty>
         ) : (
           <ul className="divide-y divide-border">
             {appointments.map(a => {
-              const { month, day } = dateParts(a.scheduledDate);
+              const { month, day } = monthAndDay(a.scheduledDate);
               const isOpen = selectedAppointmentId === a.appointmentId;
+              const panelId = `actions-${a.appointmentId}`;
               return (
                 <li key={a.appointmentId} className="space-y-4 p-5">
                   <div className="flex flex-col gap-4 md:flex-row md:items-start">
                     <div className="flex min-w-0 flex-1 gap-4">
-                      <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+                      <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700" aria-hidden>
                         <div className="text-center leading-tight">
                           <p className="text-[11px] font-semibold uppercase">{month}</p>
                           <p className="text-xl font-semibold">{day}</p>
@@ -353,42 +387,48 @@ export default function PatientAppointmentsPage() {
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-medium text-slate-900">
-                            {a.doctor ? `Dr. ${a.doctor.firstName} ${a.doctor.lastName}` : 'Unknown Doctor'}
+                            {a.doctor ? tc('doctorName', { name: `${a.doctor.firstName} ${a.doctor.lastName}` }) : t('unknownDoctor')}
                           </p>
                           {a.appointmentStatus ? <StatusBadge value={a.appointmentStatus} /> : null}
                         </div>
                         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                           {a.doctor?.specialty ? (
-                            <span className="inline-flex items-center gap-1"><Stethoscope className="size-3.5" />{a.doctor.specialty}</span>
+                            <span className="inline-flex items-center gap-1"><Stethoscope className="size-3.5" aria-hidden />{a.doctor.specialty}</span>
                           ) : null}
-                          <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{formatDate(a.scheduledDate)} · {formatTimeForDisplay(a.scheduledTime)}</span>
-                          <span className="capitalize">{a.appointmentType.replace(/[-_]/g, ' ')}</span>
+                          <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{formatDate(a.scheduledDate)} · {formatTimeForDisplay(a.scheduledTime)}</span>
+                          <span className="first-letter:uppercase">{typeText(a.appointmentType)}</span>
                         </p>
                         {a.facility ? (
                           <p className="text-sm text-slate-700">
-                            <span className="text-muted-foreground">At:</span> {a.facility.name}
+                            <span className="text-muted-foreground">{t('at')}</span> {a.facility.name}
                             {a.service ? <> · {a.service.name}</> : null}
                           </p>
                         ) : null}
                         {a.facility?.status === 'suspended' && isOpenAppointment(a.appointmentStatus) ? (
-                          <Notice tone="warning">This facility is suspended for now. Your appointment is kept, but please contact the facility or cancel it.</Notice>
+                          <Notice tone="warning">{t('facilitySuspended')}</Notice>
                         ) : null}
                         {a.appointmentStatus === 'cancelled' && a.cancellationReason ? (
-                          <p className="text-sm text-slate-700"><span className="text-muted-foreground">Cancelled because:</span> {a.cancellationReason}</p>
+                          <p className="text-sm text-slate-700"><span className="text-muted-foreground">{t('cancelledBecause')}</span> {a.cancellationReason}</p>
                         ) : null}
-                        {a.reason ? <p className="text-sm text-slate-700"><span className="text-muted-foreground">Reason:</span> {a.reason}</p> : null}
-                        {a.notes && <p className="text-sm text-slate-700"><span className="text-muted-foreground">Notes:</span> {a.notes}</p>}
+                        {a.reason ? <p className="text-sm text-slate-700"><span className="text-muted-foreground">{t('reason')}</span> {a.reason}</p> : null}
+                        {a.notes && <p className="text-sm text-slate-700"><span className="text-muted-foreground">{t('notes')}</span> {a.notes}</p>}
                       </div>
                     </div>
 
                     {isOpenAppointment(a.appointmentStatus) ? (
                     <div className="flex shrink-0 flex-wrap gap-2 md:justify-end">
                       <Button
-                        size="sm"
                         variant={isOpen ? 'secondary' : 'outline'}
-                        onClick={() => setSelectedAppointmentId(isOpen ? null : a.appointmentId)}
+                        className="h-11"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => {
+                          if (isOpen) return closePanel();
+                          setActionError(null);
+                          setSelectedAppointmentId(a.appointmentId);
+                        }}
                       >
-                        {isOpen ? 'Hide Actions' : 'Reschedule / Cancel'}
+                        {isOpen ? t('hideActions') : t('moveOrCancel')}
                       </Button>
                     </div>
                     ) : null}
@@ -399,19 +439,21 @@ export default function PatientAppointmentsPage() {
                   )}
 
                   {isOpen && isOpenAppointment(a.appointmentStatus) && (
-                    <div className="grid gap-6 rounded-xl border border-border bg-slate-50/70 p-4 md:grid-cols-2">
+                    <div id={panelId} className="grid gap-6 rounded-xl border border-border bg-slate-50/70 p-4 md:grid-cols-2">
+                      {actionError ? <Notice tone="error" className="md:col-span-2">{actionError}</Notice> : null}
                       {/* Reschedule */}
                       <div>
-                        <h3 className="mb-3 text-sm font-semibold text-slate-900">Reschedule appointment</h3>
+                        <h3 className="mb-3 text-sm font-semibold text-slate-900">{t('moveTitle')}</h3>
                         <form
                           onSubmit={(e) => { e.preventDefault(); handleRescheduleAppointment(a.appointmentId); }}
                           className="grid gap-3"
                         >
                           <label className="grid gap-1.5">
-                            <span className={labelClass}>New date *</span>
+                            <span className={labelClass}>{t('newDate')} <Req /></span>
                             <Input
                               type="date"
                               name="scheduledDate"
+                              className="h-11"
                               value={rescheduleAppointment.scheduledDate}
                               onChange={(e) => handleInputChange(e, setRescheduleAppointment, rescheduleAppointment)}
                               min={new Date().toISOString().split('T')[0]}
@@ -419,21 +461,22 @@ export default function PatientAppointmentsPage() {
                             />
                           </label>
                           <label className="grid gap-1.5">
-                            <span className={labelClass}>New time *</span>
+                            <span className={labelClass}>{t('newTime')} <Req /></span>
                             <Input
                               type="time"
                               name="scheduledTime"
+                              className="h-11"
                               value={rescheduleAppointment.scheduledTime}
                               onChange={(e) => handleInputChange(e, setRescheduleAppointment, rescheduleAppointment)}
                               required
                             />
                           </label>
                           <div className="flex flex-wrap gap-2 pt-1">
-                            <Button type="submit" disabled={loadingState.rescheduling}>
-                              {loadingState.rescheduling ? 'Rescheduling…' : 'Reschedule'}
+                            <Button type="submit" className="h-11" disabled={loadingState.rescheduling}>
+                              {loadingState.rescheduling ? t('moving') : t('move')}
                             </Button>
-                            <Button type="button" variant="ghost" onClick={() => setRescheduleAppointment({ scheduledDate: '', scheduledTime: '' })}>
-                              Clear
+                            <Button type="button" variant="ghost" className="h-11" onClick={() => setRescheduleAppointment({ scheduledDate: '', scheduledTime: '' })}>
+                              {t('clear')}
                             </Button>
                           </div>
                         </form>
@@ -441,47 +484,36 @@ export default function PatientAppointmentsPage() {
 
                       {/* Cancel */}
                       <div>
-                        <h3 className="mb-3 text-sm font-semibold text-slate-900">Cancel appointment</h3>
+                        <h3 className="mb-3 text-sm font-semibold text-slate-900">{t('cancelTitle')}</h3>
                         <form
                           onSubmit={(e) => { e.preventDefault(); handleCancelAppointment(a.appointmentId); }}
                           className="grid gap-3"
                         >
-                          <p className="text-sm text-muted-foreground">
-                            You can cancel or move an appointment up to {cutoffHours} hour{cutoffHours === 1 ? '' : 's'} before it starts. After that, contact the doctor or facility.
-                          </p>
+                          <p className="text-sm text-muted-foreground">{t('cutoffHint', { hours: cutoffHours })}</p>
                           <label className="grid gap-1.5">
-                            <span className={labelClass}>Reason (optional)</span>
+                            <span className={labelClass}>{t('reasonOptional')}</span>
                             <Textarea
                               rows={2}
                               maxLength={500}
                               value={cancelAppointment.cancellationReason}
                               onChange={(e) => setCancelAppointment({ cancellationReason: e.target.value })}
-                              placeholder="Let the doctor or facility know why"
+                              placeholder={t('reasonPlaceholder')}
                             />
                           </label>
                           <div className="flex flex-wrap gap-2 pt-1">
-                            <Button type="submit" variant="destructive" disabled={loadingState.canceling}>
-                              <CalendarX2 /> {loadingState.canceling ? 'Canceling…' : 'Cancel Appointment'}
+                            <Button type="submit" variant="destructive" className="h-11" disabled={loadingState.canceling}>
+                              <CalendarX2 aria-hidden /> {loadingState.canceling ? t('cancelling') : t('cancelAppointment')}
                             </Button>
-                            <Button type="button" variant="ghost" onClick={() => setCancelAppointment({ cancellationReason: '' })}>
-                              Clear
+                            <Button type="button" variant="ghost" className="h-11" onClick={() => setCancelAppointment({ cancellationReason: '' })}>
+                              {t('clear')}
                             </Button>
                           </div>
                         </form>
                       </div>
 
                       <div className="flex justify-end md:col-span-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedAppointmentId(null);
-                            setRescheduleAppointment({ scheduledDate: '', scheduledTime: '' });
-                            setCancelAppointment({ cancellationReason: '' });
-                          }}
-                        >
-                          <X /> Close
+                        <Button type="button" variant="outline" className="h-11" onClick={closePanel}>
+                          <X aria-hidden /> {tc('close')}
                         </Button>
                       </div>
                     </div>
@@ -494,7 +526,7 @@ export default function PatientAppointmentsPage() {
 
         {appointmentsPagination && appointments.length > 0 && (
           <Pager
-            text={`Page ${appointmentsPagination.page} of ${appointmentsPagination.pages}`}
+            text={t('pageOf', { page: appointmentsPagination.page, pages: appointmentsPagination.pages })}
             prevDisabled={!appointmentsPagination.hasPrev || loadingState.fetchingAppointments}
             nextDisabled={!appointmentsPagination.hasNext || loadingState.fetchingAppointments}
             onPrev={() => setAppointmentsFilters({ ...appointmentsFilters, page: appointmentsPagination.page - 1 })}
@@ -507,15 +539,16 @@ export default function PatientAppointmentsPage() {
       <div id="book" className="scroll-mt-24">
         {facilityBooking ? (
           <Notice className="mb-4">
-            Want to visit a clinic or hospital? <a href="/patient/appointments/facility" className="font-medium text-brand-700 hover:underline">Book a service at a facility</a>.
+            {t('facilityNotice')}{' '}
+            <a href="/patient/appointments/facility" className="font-medium text-brand-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('facilityNoticeLink')}</a>
           </Notice>
         ) : null}
-        <Section title="Book a new appointment" description="Choose a doctor and a date to see the free time slots.">
-          <form onSubmit={handleCreateAppointment} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Section title={t('bookNewTitle')} description={t('bookNewDescription')}>
+          <form onSubmit={handleCreateAppointment} className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-describedby={bookError ? 'book-error' : undefined}>
             <label className="grid gap-1.5">
-              <span className={labelClass}>Doctor *</span>
+              <span className={labelClass}>{t('doctorLabel')} <Req /></span>
               <div className="relative">
-                <Stethoscope className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                <Stethoscope className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
                 <select
                   name="doctorId"
                   value={newAppointment.doctorId}
@@ -523,11 +556,11 @@ export default function PatientAppointmentsPage() {
                   className={cn(selectClass, 'pl-9')}
                   required
                 >
-                  <option value="">Select a doctor</option>
-                  {preselectedUnknown && <option value={newAppointment.doctorId}>Doctor chosen from search</option>}
+                  <option value="">{t('selectDoctor')}</option>
+                  {preselectedUnknown && <option value={newAppointment.doctorId}>{t('doctorFromSearch')}</option>}
                   {doctors.map(d => (
                     <option key={d.doctorId} value={d.doctorId}>
-                      {d.user.profile?.firstName} {d.user.profile?.lastName} — {d.specialty} ({formatRwf(d.consultationFee)})
+                      {t('doctorOption', { name: `${d.user.profile?.firstName ?? ''} ${d.user.profile?.lastName ?? ''}`.trim(), specialty: d.specialty, fee: formatRwf(d.consultationFee) })}
                     </option>
                   ))}
                 </select>
@@ -535,7 +568,7 @@ export default function PatientAppointmentsPage() {
             </label>
 
             <label className="grid gap-1.5">
-              <span className={labelClass}>Appointment type</span>
+              <span className={labelClass}>{t('typeLabel')}</span>
               <select
                 name="appointmentType"
                 value={newAppointment.appointmentType}
@@ -543,21 +576,21 @@ export default function PatientAppointmentsPage() {
                 className={selectClass}
                 required
               >
-                <option value="consultation">Consultation</option>
-                <option value="follow_up">Follow-up</option>
+                <option value="consultation">{t('typeConsultation')}</option>
+                <option value="follow_up">{t('typeFollowUp')}</option>
               </select>
             </label>
 
             <label className="grid gap-1.5">
-              <span className={labelClass}>Date *</span>
+              <span className={labelClass}>{t('dateLabel')} <Req /></span>
               <div className="relative">
-                <Calendar className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                <Calendar className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
                 <Input
                   type="date"
                   name="scheduledDate"
                   value={newAppointment.scheduledDate}
                   onChange={(e) => handleInputChange(e, setNewAppointment, newAppointment)}
-                  className="pl-9"
+                  className="h-11 pl-9"
                   min={new Date().toISOString().split('T')[0]}
                   required
                 />
@@ -565,37 +598,42 @@ export default function PatientAppointmentsPage() {
             </label>
 
             <label className="grid gap-1.5">
-              <span className={labelClass}>Time *</span>
+              <span className={labelClass}>{t('timeLabel')} <Req /></span>
               <div className="relative">
-                <Clock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                <Clock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
                 <Input
                   type="time"
                   name="scheduledTime"
                   value={newAppointment.scheduledTime}
                   onChange={(e) => handleInputChange(e, setNewAppointment, newAppointment)}
-                  className="pl-9"
+                  className="h-11 pl-9"
                   required
                 />
               </div>
             </label>
 
             {loadingState.fetchingAvailability && (
-              <p className="text-sm text-muted-foreground md:col-span-2">Checking available time slots…</p>
+              <p className="text-sm text-muted-foreground md:col-span-2" aria-live="polite">{t('checkingSlots')}</p>
             )}
+
+            {showNoSlots ? (
+              <p className="text-sm text-muted-foreground md:col-span-2" aria-live="polite">{t('noSlots')}</p>
+            ) : null}
 
             {availabilitySlots.length > 0 && (
               <div className="md:col-span-2">
-                <span className={cn(labelClass, 'mb-2 block')}>Available time slots</span>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+                <span className={cn(labelClass, 'mb-2 block')} id="slots-label">{t('availableSlots')}</span>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6" role="group" aria-labelledby="slots-label">
                   {availabilitySlots.map(time => {
                     const selected = newAppointment.scheduledTime === formatTimeForDisplay(time);
                     return (
                       <button
                         key={time}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => handleTimeSlotSelect(time)}
                         className={cn(
-                          'h-9 rounded-lg border text-sm font-medium tabular-nums transition',
+                          'h-11 rounded-lg border text-sm font-medium tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                           selected
                             ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                             : 'border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100',
@@ -611,9 +649,12 @@ export default function PatientAppointmentsPage() {
 
             {/* No reason or notes here: appointments have nowhere to store them, so the doctor would never
                 see what was typed. To ask for a reason for the visit, add it to the appointment contract first. */}
+            {bookError ? (
+              <p id="book-error" role="alert" className="text-sm font-medium text-rose-700 md:col-span-2">{bookError}</p>
+            ) : null}
             <div className="flex justify-end md:col-span-2">
-              <Button type="submit" disabled={loadingState.booking} className="w-full sm:w-auto">
-                <CalendarPlus /> {loadingState.booking ? 'Booking…' : 'Book Appointment'}
+              <Button type="submit" disabled={loadingState.booking} className="h-11 w-full sm:w-auto">
+                <CalendarPlus aria-hidden /> {loadingState.booking ? t('booking') : t('confirmBooking')}
               </Button>
             </div>
           </form>
@@ -622,29 +663,32 @@ export default function PatientAppointmentsPage() {
 
       {/* ====== Doctor Search ====== */}
       <Section
-        title="Find a doctor"
-        description={doctorsPagination ? `${doctorsPagination.total} doctors available` : undefined}
+        title={t('findDoctor')}
+        description={doctorsPagination ? t('doctorsAvailable', { count: doctorsPagination.total }) : undefined}
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          onSubmit={(e) => { e.preventDefault(); fetchDoctors(); }}
+        >
           <label className="grid gap-1.5">
-            <span className={labelClass}>Specialty</span>
-            <Input type="text" name="specialty" value={doctorFilters.specialty} onChange={handleDoctorFilterChange} placeholder="e.g., Cardiology" />
+            <span className={labelClass}>{t('specialty')}</span>
+            <Input type="text" name="specialty" className="h-11" value={doctorFilters.specialty} onChange={handleDoctorFilterChange} placeholder={t('specialtyPlaceholder')} />
           </label>
           <label className="grid gap-1.5">
-            <span className={labelClass}>Search</span>
+            <span className={labelClass}>{t('search')}</span>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <Input type="text" name="search" value={doctorFilters.search} onChange={handleDoctorFilterChange} placeholder="Name, keyword…" className="pl-9" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
+              <Input type="text" name="search" value={doctorFilters.search} onChange={handleDoctorFilterChange} placeholder={t('searchPlaceholder')} className="h-11 pl-9" />
             </div>
           </label>
-        </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Button onClick={fetchDoctors} disabled={loadingState.fetchingDoctors}>
-            <Search /> {loadingState.fetchingDoctors ? 'Searching…' : 'Search Doctors'}
-          </Button>
-          <Button variant="outline" onClick={resetDoctorFilters}>Reset Filters</Button>
-        </div>
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+            <Button type="submit" className="h-11" disabled={loadingState.fetchingDoctors}>
+              <Search aria-hidden /> {loadingState.fetchingDoctors ? t('searching') : t('searchDoctors')}
+            </Button>
+            <Button type="button" variant="outline" className="h-11" onClick={resetDoctorFilters}>{t('resetFilters')}</Button>
+          </div>
+        </form>
 
         {loadingState.fetchingDoctors && doctors.length === 0 ? (
           <div className="mt-5"><Loading /></div>
@@ -653,7 +697,7 @@ export default function PatientAppointmentsPage() {
             {doctors.map(d => (
               <div key={d.doctorId} className="flex flex-col gap-3 rounded-xl border border-border p-4">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700" aria-hidden>
                     {initials(d.user.profile?.firstName, d.user.profile?.lastName)}
                   </span>
                   <div className="min-w-0">
@@ -666,26 +710,31 @@ export default function PatientAppointmentsPage() {
                   <StatusBadge value={d.isActive ? 'active' : 'inactive'} />
                 </div>
                 <Button
-                  size="sm"
                   variant="secondary"
+                  className="h-11"
                   onClick={() => {
                     setNewAppointment({ ...newAppointment, doctorId: d.doctorId });
                     document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' });
                   }}
                 >
-                  <CalendarPlus /> Book with this doctor
+                  <CalendarPlus aria-hidden /> {t('bookWithDoctor')}
                 </Button>
               </div>
             ))}
           </div>
         ) : !loadingState.fetchingDoctors ? (
-          <Empty icon={UserRound}>No doctors match these filters.</Empty>
+          <Empty
+            icon={UserRound}
+            action={<Button variant="outline" className="h-11" onClick={resetDoctorFilters}>{t('resetFilters')}</Button>}
+          >
+            {t('noDoctors')}
+          </Empty>
         ) : null}
 
         {doctorsPagination && doctors.length > 0 && (
           <div className="-mx-5 -mb-5 mt-5">
             <Pager
-              text={`Page ${doctorsPagination.page} of ${doctorsPagination.pages}`}
+              text={t('pageOf', { page: doctorsPagination.page, pages: doctorsPagination.pages })}
               prevDisabled={!doctorsPagination.hasPrev || loadingState.fetchingDoctors}
               nextDisabled={!doctorsPagination.hasNext || loadingState.fetchingDoctors}
               onPrev={() => setDoctorFilters({ ...doctorFilters, page: doctorsPagination.page - 1 })}
@@ -699,7 +748,7 @@ export default function PatientAppointmentsPage() {
 }
 
 function Pager({
-  text,
+  text: label,
   prevDisabled,
   nextDisabled,
   onPrev,
@@ -711,12 +760,13 @@ function Pager({
   onPrev: () => void;
   onNext: () => void;
 }) {
+  const tc = useT(common);
   return (
     <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
-      <p className="text-xs text-muted-foreground">{text}</p>
+      <p className="text-xs text-muted-foreground" aria-live="polite">{label}</p>
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" disabled={prevDisabled} onClick={onPrev}>Previous</Button>
-        <Button size="sm" variant="outline" disabled={nextDisabled} onClick={onNext}>Next</Button>
+        <Button variant="outline" className="h-11" disabled={prevDisabled} onClick={onPrev}>{tc('previous')}</Button>
+        <Button variant="outline" className="h-11" disabled={nextDisabled} onClick={onNext}>{tc('next')}</Button>
       </div>
     </div>
   );

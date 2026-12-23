@@ -5,25 +5,44 @@ import { toast } from 'sonner';
 import { FileDown, FileText, Plus, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
-import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
-import { Field, FormDialog, SELECT, day, fieldProps, httpStatus, when, type FieldErrors } from '@/components/coordination/shared';
+import { Empty, ErrorState, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
+import {
+  COVERAGE_STATUS_KEY,
+  Field,
+  FormDialog,
+  HOLDER_KEY,
+  METHOD_KEY,
+  SELECT,
+  day,
+  fieldProps,
+  httpStatus,
+  labelOf,
+  when,
+  type FieldErrors,
+  type InsuranceKey,
+} from '@/components/coordination/shared';
 import { CheckHistory } from '@/components/coordination/InsuranceDesk';
 import { ClaimsTable } from '@/components/coordination/Claims';
 import { useClaims, useCoordinationMutation, useInsurers, useMyCoverages } from '@/hooks/useCoordination';
 import * as CC from '@/lib/api/coordination';
 import { COVERAGE_STATUS_TEXT, HOLDERS, METHOD_TEXT, type Coverage, type CoverageHolder, type CoverageInput } from '@/types/coordination';
+import { useT } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/insurance';
+import common from '@/i18n/messages/common';
 
 // CC08, CC09, CC10, PA09: the patient's insurance, its checks, their claims, and a copy of their
 // health record. A coverage shows "verified" only after the insurer confirmed it.
 
-const STATUS_HELP: Record<string, string> = {
-  unverified: 'We have not confirmed this with your insurer yet.',
-  verified: 'Your insurer confirmed this coverage.',
-  not_eligible: 'Your insurer said this coverage does not apply. Check your details or contact your insurer.',
-  expired: 'The confirmed cover period has ended. Ask for a new check.',
+const STATUS_HELP: Record<string, InsuranceKey> = {
+  unverified: 'helpUnverified',
+  verified: 'helpVerified',
+  not_eligible: 'helpNotEligible',
+  expired: 'helpExpired',
 };
 
 export default function PatientInsurancePage() {
+  const t = useT(text);
+  const tc = useT(common);
   const coverages = useMyCoverages();
   const claims = useClaims({});
   const [editing, setEditing] = useState<Coverage | 'new' | null>(null);
@@ -37,9 +56,9 @@ export default function PatientInsurancePage() {
     setDownloading(true);
     try {
       const name = await CC.downloadMyRecord();
-      toast.success(`Saved ${name}`);
+      toast.success(t('savedFile', { name }));
     } catch (err) {
-      toast.error(errorText(err, 'Your record could not be downloaded.'));
+      toast.error(errorText(err, t('recordDownloadFailed')));
     } finally {
       setDownloading(false);
     }
@@ -53,10 +72,10 @@ export default function PatientInsurancePage() {
         coverageId: c.coverageId,
         tone: r.result === 'eligible' ? 'success' : r.result === 'error' ? 'error' : 'warning',
         text:
-          r.result === 'eligible' ? 'Your insurer confirmed your coverage.'
-            : r.result === 'not_eligible' ? 'Your insurer said this coverage does not apply.'
-              : r.result === 'error' ? 'We could not reach your insurer. Nothing changed. Try again later.'
-                : 'Your insurer could not say. Staff will confirm it with them.',
+          r.result === 'eligible' ? t('askEligible')
+            : r.result === 'not_eligible' ? t('askNotEligible')
+              : r.result === 'error' ? t('askError')
+                : t('askUnknown'),
       });
     } catch (err) {
       // 409: there is no approved connection to this insurer; staff confirm by hand.
@@ -65,30 +84,37 @@ export default function PatientInsurancePage() {
   };
 
   const removeCoverage = async (c: Coverage) => {
-    if (!window.confirm(`Remove ${c.insurerName ?? 'this insurance'} (member ${c.memberNumber})?`)) return;
+    if (!window.confirm(t('removeConfirm', { insurer: c.insurerName ?? t('thisInsurance'), number: c.memberNumber }))) return;
     try {
       await remove.mutateAsync(c.coverageId);
-      toast.success('Insurance removed');
+      toast.success(t('removed'));
     } catch (err) {
       toast.error(errorText(err));
     }
   };
 
   const list = coverages.data ?? [];
+  const addButton = (
+    <Button className="h-11" onClick={() => setEditing('new')}><Plus aria-hidden /> {t('addInsurance')}</Button>
+  );
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Insurance"
-        description="Your health insurance, the checks made with your insurer, and your insurance claims."
-        actions={<Button variant="outline" onClick={download} disabled={downloading}><FileDown /> {downloading ? 'Preparing…' : 'Download my health record'}</Button>}
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Button variant="outline" className="h-11" onClick={download} disabled={downloading}>
+            <FileDown aria-hidden /> {downloading ? t('preparing') : t('downloadRecord')}
+          </Button>
+        }
       />
 
-      <Section title="My insurance" action={<Button size="sm" onClick={() => setEditing('new')}><Plus /> Add insurance</Button>}>
+      <Section title={t('myInsurance')} action={list.length ? addButton : undefined}>
         {coverages.isLoading ? <Loading rows={2} /> : coverages.error ? (
-          <Notice tone="error">{errorText(coverages.error, 'Your insurance could not be loaded.')}</Notice>
+          <ErrorState error={coverages.error} message={errorText(coverages.error, t('coveragesLoadFailed'))} onRetry={() => coverages.refetch()} />
         ) : !list.length ? (
-          <Empty icon={ShieldCheck}>You have not added any insurance.</Empty>
+          <Empty icon={ShieldCheck} action={addButton}>{t('noInsurance')}</Empty>
         ) : (
           <ul className="space-y-3">
             {list.map((c) => (
@@ -96,25 +122,36 @@ export default function PatientInsurancePage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-0.5">
                     <p className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
-                      {c.insurerName ?? 'Insurer'} <StatusBadge value={c.status} label={COVERAGE_STATUS_TEXT[c.status]} />
+                      {c.insurerName ?? t('insurer')} <StatusBadge value={c.status} label={labelOf(t, COVERAGE_STATUS_KEY, c.status, COVERAGE_STATUS_TEXT)} />
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Member {c.memberNumber}{c.policyNumber ? ` · policy ${c.policyNumber}` : ''}{c.groupNumber ? ` · group ${c.groupNumber}` : ''} · holder: {HOLDERS[c.holder] ?? c.holder}
+                      {[
+                        t('memberPart', { number: c.memberNumber }),
+                        c.policyNumber ? t('policyPart', { number: c.policyNumber }) : null,
+                        c.groupNumber ? t('groupPart', { number: c.groupNumber }) : null,
+                        t('holderPart', { holder: labelOf(t, HOLDER_KEY, c.holder, HOLDERS) }),
+                      ].filter(Boolean).join(' · ')}
                     </p>
-                    <p className="text-xs text-slate-700">{STATUS_HELP[c.status]}</p>
+                    {STATUS_HELP[c.status] ? <p className="text-xs text-slate-700">{t(STATUS_HELP[c.status])}</p> : null}
                     {c.verification ? (
                       <p className="text-xs text-slate-700">
-                        Confirmed {when(c.verification.checkedAt)} ({c.verification.source === 'integration' ? 'by your insurer’s system' : METHOD_TEXT[c.verification.method] ?? 'by staff'}),
-                        covered {day(c.verification.coveredFrom)} to {day(c.verification.coveredTo)}.
+                        {t('confirmedPatient', {
+                          date: when(c.verification.checkedAt),
+                          how: c.verification.source === 'integration'
+                            ? t('byInsurerSystem')
+                            : METHOD_KEY[c.verification.method] ? t(METHOD_KEY[c.verification.method]) : METHOD_TEXT[c.verification.method] ?? t('byStaff'),
+                          from: day(c.verification.coveredFrom),
+                          to: day(c.verification.coveredTo),
+                        })}
                       </p>
                     ) : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={() => askInsurer(c)} disabled={check.isPending}>Check with insurer</Button>
-                    <Button size="sm" variant="outline" onClick={() => setEditing(c)}>Edit</Button>
-                    <Button size="sm" variant="outline" onClick={() => removeCoverage(c)} disabled={remove.isPending}>Remove</Button>
-                    <Button size="sm" variant="ghost" aria-expanded={history === c.coverageId} onClick={() => setHistory(history === c.coverageId ? null : c.coverageId)}>
-                      {history === c.coverageId ? 'Hide checks' : 'Checks'}
+                    <Button size="sm" className="h-11" onClick={() => askInsurer(c)} disabled={check.isPending}>{t('checkWithInsurer')}</Button>
+                    <Button size="sm" variant="outline" className="h-11" onClick={() => setEditing(c)}>{tc('edit')}</Button>
+                    <Button size="sm" variant="outline" className="h-11" onClick={() => removeCoverage(c)} disabled={remove.isPending}>{tc('remove')}</Button>
+                    <Button size="sm" variant="ghost" className="h-11" aria-expanded={history === c.coverageId} onClick={() => setHistory(history === c.coverageId ? null : c.coverageId)}>
+                      {history === c.coverageId ? t('hideChecks') : t('checks')}
                     </Button>
                   </div>
                 </div>
@@ -126,11 +163,11 @@ export default function PatientInsurancePage() {
         )}
       </Section>
 
-      <Section flush title="My insurance claims" description="Claims your care providers sent to your insurer for your invoices.">
+      <Section flush title={t('myClaims')} description={t('myClaimsHint')}>
         {claims.isLoading ? <div className="p-5"><Loading rows={2} /></div> : claims.error ? (
-          <div className="p-5"><Notice tone="error">{errorText(claims.error, 'Your claims could not be loaded.')}</Notice></div>
+          <ErrorState error={claims.error} message={errorText(claims.error, t('claimsLoadFailed'))} onRetry={() => claims.refetch()} />
         ) : !claims.data?.length ? (
-          <Empty icon={FileText}>No insurance claims yet.</Empty>
+          <Empty icon={FileText}>{t('noClaims')}</Empty>
         ) : (
           <ClaimsTable claims={claims.data} showPatient={false} />
         )}
@@ -144,6 +181,8 @@ export default function PatientInsurancePage() {
 type Form = { insurerId: string; memberNumber: string; policyNumber: string; groupNumber: string; holder: CoverageHolder; validFrom: string; validTo: string };
 
 function CoverageDialog({ coverage, onClose }: { coverage: Coverage | null; onClose: () => void }) {
+  const t = useT(text);
+  const tc = useT(common);
   const insurers = useInsurers();
   const [form, setForm] = useState<Form>({
     insurerId: coverage?.insurerId ?? '',
@@ -164,9 +203,9 @@ function CoverageDialog({ coverage, onClose }: { coverage: Coverage | null; onCl
 
   const submit = async () => {
     const e: FieldErrors = {};
-    if (!form.insurerId) e.insurerId = 'Choose your insurer.';
-    if (form.memberNumber.trim().length < 2) e.memberNumber = 'Enter your member number as shown on your card.';
-    if (form.validFrom && form.validTo && form.validTo < form.validFrom) e.validTo = 'The end date is before the start date.';
+    if (!form.insurerId) e.insurerId = t('chooseInsurerError');
+    if (form.memberNumber.trim().length < 2) e.memberNumber = t('memberNumberError');
+    if (form.validFrom && form.validTo && form.validTo < form.validFrom) e.validTo = t('endBeforeStart');
     setErrors(e);
     if (Object.keys(e).length) return;
     setError(null);
@@ -181,7 +220,7 @@ function CoverageDialog({ coverage, onClose }: { coverage: Coverage | null; onCl
         validFrom: form.validFrom || (coverage ? null : undefined),
         validTo: form.validTo || (coverage ? null : undefined),
       });
-      toast.success(coverage ? 'Insurance updated' : 'Insurance added. It shows as not verified until it is confirmed with your insurer.');
+      toast.success(coverage ? t('insuranceUpdated') : t('insuranceAdded'));
       onClose();
     } catch (err) {
       setError(errorText(err));
@@ -189,36 +228,36 @@ function CoverageDialog({ coverage, onClose }: { coverage: Coverage | null; onCl
   };
 
   return (
-    <FormDialog open onOpenChange={(o) => !o && onClose()} title={coverage ? 'Edit insurance' : 'Add insurance'} busy={save.isPending} error={error} onSubmit={submit}>
+    <FormDialog open onOpenChange={(o) => !o && onClose()} title={coverage ? t('editInsurance') : t('addInsurance')} busy={save.isPending} error={error} onSubmit={submit}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="cv-insurer" label="Insurer" error={errors.insurerId} className="space-y-1 sm:col-span-2">
+        <Field id="cv-insurer" label={t('insurer')} error={errors.insurerId} className="space-y-1 sm:col-span-2">
           <select {...fieldProps('cv-insurer', errors.insurerId)} className={SELECT} value={form.insurerId} onChange={(e) => set({ insurerId: e.target.value })}>
-            <option value="">{insurers.isLoading ? 'Loading…' : 'Choose your insurer'}</option>
+            <option value="">{insurers.isLoading ? tc('loading') : t('chooseInsurer')}</option>
             {(insurers.data ?? []).map((i) => <option key={i.insurerId} value={i.insurerId}>{i.name}</option>)}
           </select>
         </Field>
-        <Field id="cv-member" label="Member number" error={errors.memberNumber}>
-          <Input {...fieldProps('cv-member', errors.memberNumber)} maxLength={100} value={form.memberNumber} onChange={(e) => set({ memberNumber: e.target.value })} />
+        <Field id="cv-member" label={t('memberNumber')} error={errors.memberNumber}>
+          <Input {...fieldProps('cv-member', errors.memberNumber)} className="h-11" maxLength={100} value={form.memberNumber} onChange={(e) => set({ memberNumber: e.target.value })} />
         </Field>
-        <Field id="cv-holder" label="Who holds the policy">
+        <Field id="cv-holder" label={t('whoHolds')}>
           <select id="cv-holder" className={SELECT} value={form.holder} onChange={(e) => set({ holder: e.target.value as CoverageHolder })}>
-            {Object.entries(HOLDERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.keys(HOLDERS).map((k) => <option key={k} value={k}>{labelOf(t, HOLDER_KEY, k, HOLDERS)}</option>)}
           </select>
         </Field>
-        <Field id="cv-policy" label="Policy number (optional)">
-          <Input id="cv-policy" maxLength={100} value={form.policyNumber} onChange={(e) => set({ policyNumber: e.target.value })} />
+        <Field id="cv-policy" label={t('policyNumberOptional')}>
+          <Input id="cv-policy" className="h-11" maxLength={100} value={form.policyNumber} onChange={(e) => set({ policyNumber: e.target.value })} />
         </Field>
-        <Field id="cv-group" label="Group number (optional)">
-          <Input id="cv-group" maxLength={100} value={form.groupNumber} onChange={(e) => set({ groupNumber: e.target.value })} />
+        <Field id="cv-group" label={t('groupNumberOptional')}>
+          <Input id="cv-group" className="h-11" maxLength={100} value={form.groupNumber} onChange={(e) => set({ groupNumber: e.target.value })} />
         </Field>
-        <Field id="cv-from" label="Valid from (optional)">
-          <Input id="cv-from" type="date" value={form.validFrom} onChange={(e) => set({ validFrom: e.target.value })} />
+        <Field id="cv-from" label={t('validFromOptional')}>
+          <Input id="cv-from" className="h-11" type="date" value={form.validFrom} onChange={(e) => set({ validFrom: e.target.value })} />
         </Field>
-        <Field id="cv-to" label="Valid to (optional)" error={errors.validTo}>
-          <Input {...fieldProps('cv-to', errors.validTo)} type="date" value={form.validTo} onChange={(e) => set({ validTo: e.target.value })} />
+        <Field id="cv-to" label={t('validToOptional')} error={errors.validTo}>
+          <Input {...fieldProps('cv-to', errors.validTo)} className="h-11" type="date" value={form.validTo} onChange={(e) => set({ validTo: e.target.value })} />
         </Field>
       </div>
-      {recheck ? <Notice tone="warning">Changing the insurer, member number or policy number means it must be confirmed with your insurer again.</Notice> : null}
+      {recheck ? <Notice tone="warning">{t('recheckWarning')}</Notice> : null}
     </FormDialog>
   );
 }

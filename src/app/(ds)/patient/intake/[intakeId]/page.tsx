@@ -6,16 +6,23 @@ import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { CheckCircle2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
+import { ErrorState, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
 import { useAnswerIntake, useCancelIntake, useIntake, useSubmitIntake } from '@/hooks/useIntake';
 import type { IntakeAnswerValue, IntakeQuestion } from '@/types/intake';
+import { useI18n, useT } from '@/i18n/I18nProvider';
+import common from '@/i18n/messages/common';
+import text from '@/i18n/messages/intake';
 
 // One screen per step. The server decides the next step, checks emergency answers first, and
-// keeps the questions to the approved list.
+// keeps the questions to the approved list. Questions, options and emergency advice are approved
+// clinical content: they are shown as written (in English until a reviewed translation exists).
 
 export default function IntakePage() {
+  const t = useT(text);
+  const tc = useT(common);
+  const { lang } = useI18n();
   const { intakeId } = useParams<{ intakeId: string }>();
-  const { data: intake, isLoading, error } = useIntake(intakeId);
+  const { data: intake, isLoading, error, refetch } = useIntake(intakeId);
   const answer = useAnswerIntake();
   const submit = useSubmitIntake();
   const cancel = useCancelIntake();
@@ -30,7 +37,14 @@ export default function IntakePage() {
   }, [stepKey]);
 
   if (isLoading) return <Loading rows={4} />;
-  if (error || !intake) return <Notice tone="error">{errorText(error, 'This intake could not be loaded.')}</Notice>;
+  if (error || !intake) {
+    return (
+      <div className="space-y-4">
+        <ErrorState message={errorText(error, t('errLoadIntake'))} onRetry={() => refetch()} />
+        <p className="text-center text-sm"><Link href="/patient/intake" className="inline-flex min-h-11 items-center underline">{t('backToAll')}</Link></p>
+      </div>
+    );
+  }
 
   const busy = answer.isPending || submit.isPending || cancel.isPending;
 
@@ -38,7 +52,7 @@ export default function IntakePage() {
     e.preventDefault();
     const missing = intake.questions.filter((q) => q.required && isEmpty(values[q.id]));
     if (missing.length) {
-      setFieldErrors(Object.fromEntries(missing.map((q) => [q.id, 'Please answer this question'])));
+      setFieldErrors(Object.fromEntries(missing.map((q) => [q.id, t('answerThis')])));
       return;
     }
     try {
@@ -53,14 +67,14 @@ export default function IntakePage() {
   const onSubmit = async () => {
     try {
       await submit.mutateAsync(intake.intakeId);
-      toast.success('Sent to your doctor');
+      toast.success(t('sentToDoctor'));
     } catch (err) {
       toast.error(errorText(err));
     }
   };
 
   const onCancel = async () => {
-    if (!window.confirm('Stop and discard this intake?')) return;
+    if (!window.confirm(t('confirmStop'))) return;
     try {
       await cancel.mutateAsync(intake.intakeId);
     } catch (err) {
@@ -71,23 +85,27 @@ export default function IntakePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Describe a concern"
+        title={t('title')}
         description={<span className="line-clamp-2">“{intake.concern}”</span>}
         actions={<StatusBadge value={intake.status} />}
       />
 
       {intake.emergency ? (
         <Notice tone="error">
-          <p className="text-base font-semibold">This may be an emergency.</p>
-          <p className="mt-1">{intake.emergency.advice}</p>
-          <Button asChild variant="destructive" className="mt-3"><a href={`tel:${intake.emergency.phone}`}><Phone className="size-4" /> Call {intake.emergency.phone}</a></Button>
+          <p className="text-base font-semibold">{t('mayBeEmergency')}</p>
+          <p className="mt-1" lang="en">{intake.emergency.advice}</p>
+          <Button asChild variant="destructive" className="mt-3 h-11"><a href={`tel:${intake.emergency.phone}`}><Phone className="size-4" aria-hidden /> {t('callNumber', { number: intake.emergency.phone })}</a></Button>
         </Notice>
       ) : null}
 
       {intake.contentNotice && intake.status === 'in_progress' ? <Notice tone="warning">{intake.contentNotice}</Notice> : null}
 
+      {lang !== 'en' && (intake.emergency || intake.questions.length > 0 || intake.answers.length > 0) ? (
+        <p className="text-xs text-muted-foreground">{tc('onlyInEnglish')}</p>
+      ) : null}
+
       {intake.status === 'in_progress' && intake.questions.length > 0 ? (
-        <Section title={intake.stage === 'optional' ? 'A few more questions' : 'Question'} description={intake.stage === 'optional' ? 'Answer the ones you can. You can leave any of these empty.' : undefined}>
+        <Section title={intake.stage === 'optional' ? t('moreQuestions') : t('question')} description={intake.stage === 'optional' ? t('optionalHint') : undefined}>
           {intake.note ? <Notice tone="warning" className="mb-4">{intake.note}</Notice> : null}
           <form onSubmit={onContinue} className="space-y-6">
             {intake.questions.map((q) => (
@@ -103,36 +121,37 @@ export default function IntakePage() {
               />
             ))}
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={busy}>{answer.isPending ? 'Saving…' : 'Continue'}</Button>
-              <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>Stop</Button>
+              <Button type="submit" className="h-11" disabled={busy}>{answer.isPending ? tc('saving') : tc('continue')}</Button>
+              <Button type="button" variant="outline" className="h-11" onClick={onCancel} disabled={busy}>{t('stop')}</Button>
             </div>
           </form>
         </Section>
       ) : null}
 
       {intake.status === 'in_progress' && intake.stage === 'review' ? (
-        <Section title="Check your answers" description="Your doctor will see exactly these answers.">
+        <Section title={t('checkAnswers')} description={t('checkAnswersHint')}>
           <Answers answers={intake.answers} />
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button onClick={onSubmit} disabled={busy}>{submit.isPending ? 'Sending…' : 'Send to my doctor'}</Button>
-            <Button variant="outline" onClick={onCancel} disabled={busy}>Stop</Button>
+            <Button className="h-11" onClick={onSubmit} disabled={busy}>{submit.isPending ? t('sending') : t('sendToDoctor')}</Button>
+            <Button variant="outline" className="h-11" onClick={onCancel} disabled={busy}>{t('stop')}</Button>
           </div>
         </Section>
       ) : null}
 
       {intake.status === 'submitted' ? (
-        <Section title="Sent">
-          <p className="flex items-center gap-2 text-sm text-emerald-700"><CheckCircle2 className="size-4" /> Your doctor will see your answers.</p>
-          <p className="mt-2 text-sm text-muted-foreground">If you do not have an appointment yet, <Link href="/patient/search" className="underline">find a doctor</Link>. If you get worse, call 912.</p>
+        <Section title={t('sentTitle')}>
+          <p className="flex items-center gap-2 text-sm text-emerald-700"><CheckCircle2 className="size-4" aria-hidden /> {t('doctorWillSee')}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t('noAppointmentYet')} {t('ifWorse')}</p>
+          <Button asChild variant="outline" className="mt-3 h-11"><Link href="/patient/search">{t('findDoctor')}</Link></Button>
           <div className="mt-4"><Answers answers={intake.answers} /></div>
         </Section>
       ) : null}
 
       {intake.status === 'emergency' || intake.status === 'cancelled' ? (
-        intake.answers.length ? <Section title="Your answers"><Answers answers={intake.answers} /></Section> : null
+        intake.answers.length ? <Section title={t('yourAnswers')}><Answers answers={intake.answers} /></Section> : null
       ) : null}
 
-      <p className="text-sm"><Link href="/patient/intake" className="underline">Back to all</Link></p>
+      <p className="text-sm"><Link href="/patient/intake" className="inline-flex min-h-11 items-center underline">{t('backToAll')}</Link></p>
     </div>
   );
 }
@@ -153,13 +172,15 @@ function Answers({ answers }: { answers: { questionId: string; questionText: str
 }
 
 function QuestionField({ question: q, value, error, onChange }: { question: IntakeQuestion; value: IntakeAnswerValue | undefined; error?: string; onChange: (v: IntakeAnswerValue) => void }) {
+  const t = useT(text);
   const id = `q-${q.id}`;
+  const errorId = `${id}-error`;
   const label = (
     <span className="font-medium text-slate-800">
-      {q.text} {!q.required ? <span className="font-normal text-muted-foreground">(optional)</span> : null}
+      {q.text} {!q.required ? <span className="font-normal text-muted-foreground">{t('optional')}</span> : null}
     </span>
   );
-  const errorLine = error ? <p className="text-xs text-rose-700" role="alert">{error}</p> : null;
+  const errorLine = error ? <p id={errorId} className="text-xs font-medium text-rose-700" role="alert">{error}</p> : null;
 
   if (q.type === 'single' || q.type === 'multi') {
     const selected = q.type === 'multi' ? ((value as string[]) ?? []) : value;
@@ -173,13 +194,13 @@ function QuestionField({ question: q, value, error, onChange }: { question: Inta
       onChange([...list.filter((x) => !exclusiveIds.includes(x)), optionId]);
     };
     return (
-      <fieldset className="space-y-2 text-sm" aria-invalid={!!error}>
+      <fieldset className="space-y-2 text-sm" aria-invalid={!!error} aria-describedby={error ? errorId : undefined}>
         <legend>{label}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {q.options.map((o) => {
             const checked = q.type === 'multi' ? (selected as string[]).includes(o.id) : selected === o.id;
             return (
-              <label key={o.id} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${checked ? 'border-primary bg-primary/5' : 'border-border'}`}>
+              <label key={o.id} className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 focus-within:ring-2 focus-within:ring-ring ${checked ? 'border-primary bg-primary/5' : 'border-border'}`}>
                 <input type={q.type === 'multi' ? 'checkbox' : 'radio'} name={id} className="size-4" checked={checked} onChange={() => toggle(o.id, o.exclusive)} />
                 {o.text}
               </label>
@@ -195,7 +216,7 @@ function QuestionField({ question: q, value, error, onChange }: { question: Inta
     const min = q.min ?? 0;
     const max = q.max ?? 10;
     return (
-      <fieldset className="space-y-2 text-sm" aria-invalid={!!error}>
+      <fieldset className="space-y-2 text-sm" aria-invalid={!!error} aria-describedby={error ? errorId : undefined}>
         <legend>{label}</legend>
         <div className="flex flex-wrap gap-1.5">
           {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => (
@@ -204,13 +225,13 @@ function QuestionField({ question: q, value, error, onChange }: { question: Inta
               type="button"
               aria-pressed={value === n}
               onClick={() => onChange(n)}
-              className={`size-10 rounded-lg border text-sm font-medium ${value === n ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-slate-50'}`}
+              className={`size-11 rounded-lg border text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${value === n ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-slate-50'}`}
             >
               {n}
             </button>
           ))}
         </div>
-        <p className="flex justify-between text-xs text-muted-foreground" style={{ maxWidth: `${(max - min + 1) * 2.875}rem` }}><span>None</span><span>Worst</span></p>
+        <p className="flex justify-between text-xs text-muted-foreground" style={{ maxWidth: `${(max - min + 1) * 3.125}rem` }}><span>{t('scaleNone')}</span><span>{t('scaleWorst')}</span></p>
         {errorLine}
       </fieldset>
     );
@@ -221,10 +242,12 @@ function QuestionField({ question: q, value, error, onChange }: { question: Inta
       {label}
       <textarea
         id={id}
-        className="min-h-20 rounded-lg border border-input bg-card px-3 py-2 text-sm"
+        className="min-h-20 rounded-lg border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         maxLength={q.maxLength ?? 1000}
         value={(value as string) ?? ''}
         onChange={(e) => onChange(e.target.value)}
+        aria-invalid={!!error}
+        aria-describedby={error ? errorId : undefined}
       />
       {errorLine}
     </label>

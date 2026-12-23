@@ -2,14 +2,21 @@
 
 import { TriangleAlert } from 'lucide-react';
 import type { InboxItem } from '@/types/notifications';
+import { useT } from '@/i18n/I18nProvider';
+import { translate } from '@/i18n/runtime';
+import { formatDate } from '@/i18n/format';
+import text from '@/i18n/messages/notifications';
+
+type Key = keyof typeof text.en;
 
 // Pieces shared by the bell, the notifications page and the preferences page (section 14).
 
 /** Urgent is shown with an icon and a word, never by colour alone. */
 export function UrgentTag() {
+  const t = useT(text);
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-600/20">
-      <TriangleAlert className="size-3" aria-hidden /> Urgent
+      <TriangleAlert className="size-3" aria-hidden /> {t('urgent')}
     </span>
   );
 }
@@ -18,11 +25,11 @@ export const timeAgo = (iso: string | null | undefined) => {
   if (!iso) return '';
   const d = new Date(iso);
   const mins = Math.round((Date.now() - d.getTime()) / 60_000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 1) return translate(text, 'justNow');
+  if (mins < 60) return translate(text, 'minutesAgo', { count: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} h ago`;
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (hours < 24) return translate(text, 'hoursAgo', { count: hours });
+  return formatDate(d, 'medium');
 };
 
 /**
@@ -61,5 +68,19 @@ export const openNotice = async (
   else window.open(target.external, '_blank', 'noopener,noreferrer');
 };
 
-export const CHANNEL_LABEL: Record<string, string> = { email: 'Email', sms: 'Text message (SMS)', push: 'Phone alerts' };
-export const CHANNEL_SHORT: Record<string, string> = { email: 'Email', sms: 'SMS', push: 'Phone alert' };
+/** Channel → its name in the notifications dictionary (show with useT(text) or translate). */
+export const CHANNEL_LABEL: Record<string, Key> = { email: 'channelEmail', sms: 'channelSms', push: 'channelPush' };
+export const CHANNEL_SHORT: Record<string, Key> = { email: 'channelEmailShort', sms: 'channelSmsShort', push: 'channelPushShort' };
+
+/** Known message categories in the person's language; others keep the label the server sent. */
+export const CATEGORY_TEXT: Record<string, Key> = {
+  security: 'catSecurity',
+  emergency: 'catEmergency',
+  appointments: 'catAppointments',
+  reminders: 'catReminders',
+  messages: 'catMessages',
+  care: 'catCare',
+  billing: 'catBilling',
+  operations: 'catOperations',
+  support: 'catSupport',
+};

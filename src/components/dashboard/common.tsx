@@ -1,29 +1,46 @@
 'use client';
 
 import type { ComponentType, ReactNode } from 'react';
-import { AlertCircle, CheckCircle2, Info, TriangleAlert, Inbox } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, TriangleAlert, Inbox, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/I18nProvider';
+import { translate } from '@/i18n/runtime';
+import { formatDate as formatDateIn, formatRwf as formatRwfIn } from '@/i18n/format';
+import common from '@/i18n/messages/common';
+import statusText from '@/i18n/messages/status';
 
 // Shared building blocks for every dashboard page. Use these instead of page-specific colours and cards,
 // so the whole app keeps one look: PageHeader at the top, StatCard rows, Section cards, StatusBadge,
-// Notice for messages, Loading and Empty states.
+// Notice for messages, Loading, Empty and ErrorState.
 
-// Money is shown in RWF with thousands separators. Amounts arrive as strings from the API.
-export const formatRwf = (amount: string | number | null | undefined) => {
-  const n = Number(amount ?? 0);
-  return `RWF ${Number.isFinite(n) ? n.toLocaleString('en-RW', { maximumFractionDigits: 2 }) : '0'}`;
+// Money is shown in RWF with the chosen language's separators. Amounts arrive as strings from the API.
+export const formatRwf = (amount: string | number | null | undefined) => formatRwfIn(amount);
+
+/** A date in the chosen language and Rwanda time, e.g. "5 Jan 2027". */
+export const formatDate = (value: string | null | undefined) => formatDateIn(value, 'medium');
+
+/** Server error codes whose meaning does not depend on the page: shown in the person's language. */
+const CODE_TEXT: Record<string, keyof typeof common.en> = {
+  INTERNAL_ERROR: 'errorServer',
+  DATABASE_ERROR: 'errorServer',
+  EXTERNAL_SERVICE_ERROR: 'errorServer',
+  RATE_LIMIT_ERROR: 'errorTooMany',
+  AUTHORIZATION_ERROR: 'errorForbidden',
+  SESSION_ERROR: 'errorSession',
 };
 
-export const formatDate = (value: string | null | undefined) => {
-  if (!value) return '—';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-};
-
-// Error text from an axios error or a thrown string.
-export const errorText = (error: unknown, fallback = 'Something went wrong. Please try again.') => {
-  const e = error as { response?: { data?: { message?: string; error?: { message?: string } } }; message?: string };
-  return e?.response?.data?.message ?? e?.response?.data?.error?.message ?? (typeof error === 'string' ? error : e?.message) ?? fallback;
+// Error text from an axios error or a thrown string: known codes and network failures in the person's
+// language; other server messages as the server wrote them (in English).
+export const errorText = (error: unknown, fallback?: string) => {
+  const e = error as { response?: { status?: number; data?: { message?: string; error?: { message?: string; code?: string } | string } }; message?: string; code?: string };
+  const data = e?.response?.data;
+  const code = typeof data?.error === 'object' ? data.error?.code : undefined;
+  if (code && CODE_TEXT[code]) return translate(common, CODE_TEXT[code]);
+  if (e?.response?.status === 429) return translate(common, 'errorTooMany');
+  if (e?.response?.status && e.response.status >= 500) return translate(common, 'errorServer');
+  if (e && typeof e === 'object' && !e.response && (e.code === 'ERR_NETWORK' || e.message === 'Network Error')) return translate(common, 'errorNetwork');
+  const serverText = data?.message ?? (typeof data?.error === 'object' ? data.error?.message : typeof data?.error === 'string' ? data.error : undefined);
+  return serverText ?? (typeof error === 'string' ? error : e?.message) ?? fallback ?? translate(common, 'errorGeneric');
 };
 
 /** An appointment that can still be joined, rescheduled or cancelled (not finished or called off). */
@@ -154,12 +171,15 @@ const STATUS_TONE: Record<string, Tone> = {
 
 /** label: text to show instead of the raw status (the colour still follows value). */
 export function StatusBadge({ value, className, label }: { value: string | null | undefined; className?: string; label?: string }) {
+  const t = useT(statusText);
   const key = (value ?? '').toLowerCase().replace(/\s+/g, '_');
   const tone = TONE_CLASSES[STATUS_TONE[key] ?? 'gray'];
+  // Known statuses in the person's language; anything else as sent, made readable.
+  const known = key in statusText.en ? t(key as keyof typeof statusText.en) : null;
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset', label ? '' : 'capitalize', tone.badge, className)}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset', label || known ? '' : 'capitalize', tone.badge, className)}>
       <span className={cn('size-1.5 rounded-full', tone.dot)} aria-hidden />
-      {label ?? (value ?? 'unknown').replace(/_/g, ' ')}
+      {label ?? known ?? (value || t('unknown')).replace(/_/g, ' ')}
     </span>
   );
 }
@@ -262,10 +282,11 @@ export function Notice({ tone = 'info', children, className }: { tone?: 'info' |
 }
 
 /** Skeleton rows while data loads. */
-export function Loading({ label = 'Loading…', rows = 3 }: { label?: string; rows?: number }) {
+export function Loading({ label, rows = 3 }: { label?: string; rows?: number }) {
+  const tc = useT(common);
   return (
     <div className="space-y-3 py-2" aria-busy="true" aria-live="polite">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? tc('loading')}</span>
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" style={{ opacity: 1 - i * 0.2 }} />
       ))}
@@ -277,7 +298,7 @@ export function Empty({ children, icon: Icon = Inbox, action }: { children: Reac
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center">
       <span className="grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-400">
-        <Icon className="size-6" />
+        <Icon className="size-6" aria-hidden />
       </span>
       <p className="max-w-sm text-sm text-muted-foreground">{children}</p>
       {action}
@@ -292,6 +313,28 @@ export function DataTable({ children }: { children: ReactNode }) {
       <table className="w-full text-left text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-border [&_tbody_tr:hover]:bg-slate-50/70 [&_td]:px-5 [&_td]:py-3 [&_td]:align-middle [&_th]:bg-slate-50/80 [&_th]:px-5 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-slate-500">
         {children}
       </table>
+    </div>
+  );
+}
+
+/** A list or page that failed to load: a plain message and a retry button. */
+export function ErrorState({ error, onRetry, message }: { error?: unknown; onRetry?: () => void; message?: ReactNode }) {
+  const tc = useT(common);
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center" role="alert">
+      <span className="grid size-12 place-items-center rounded-2xl bg-rose-50 text-rose-500">
+        <AlertCircle className="size-6" aria-hidden />
+      </span>
+      <p className="max-w-sm text-sm text-slate-700">{message ?? (error ? errorText(error, tc('errorLoad')) : tc('errorLoad'))}</p>
+      {onRetry ? (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <RefreshCw className="size-4" aria-hidden /> {tc('retry')}
+        </button>
+      ) : null}
     </div>
   );
 }

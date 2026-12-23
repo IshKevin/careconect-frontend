@@ -8,13 +8,19 @@ import { Building2, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { DistrictSelect } from '@/components/ui/DistrictSelect';
-import { Empty, Loading, Notice, PageHeader, Section, errorText, formatRwf } from '@/components/dashboard/common';
-import { LABEL, SELECT, hhmm, kigaliToday, label } from '@/components/facility/ops/shared';
+import { Empty, ErrorState, Loading, Notice, PageHeader, Section, errorText, formatRwf } from '@/components/dashboard/common';
+import { LABEL, SELECT, facilityTypeLabel, hhmm, kigaliToday, serviceModeLabel } from '@/components/facility/ops/shared';
 import { useBookServiceAppointment, useDirectory, useDirectoryFacility, useServiceSlots } from '@/hooks/useFacilityOps';
-import { WEEKDAYS, type DirectoryService, type Weekday } from '@/types/facility';
+import type { DirectoryService, Weekday } from '@/types/facility';
 import type { FacilityType } from '@/types/admin-ops';
 import { cn } from '@/lib/utils';
 import { useFeatures } from '@/hooks/usePlatform';
+import { useT } from '@/i18n/I18nProvider';
+import { formatDate, weekdayShort } from '@/i18n/format';
+import text from '@/i18n/messages/facilityBooking';
+
+/** Short weekday name for an opening-hours key ('0' = Sunday): 3 January 2027 was a Sunday. */
+const dayName = (d: Weekday) => weekdayShort(`2027-01-${String(3 + Number(d)).padStart(2, '0')}`);
 
 // FA06/FA07: book a facility's approved service. Facility → service and doctor → date → free slot → book.
 // Booking a doctor directly stays on the main appointments page.
@@ -24,11 +30,15 @@ const TYPES: FacilityType[] = ['hospital', 'clinic', 'private_practice', 'health
 // AD14: facility booking can be switched off.
 export default function BookAtFacilityPage() {
   const { isOn } = useFeatures();
+  const t = useT(text);
   if (!isOn('facility_booking')) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Book at a facility" />
-        <Notice tone="warning">Booking at a facility is paused at the moment. You can still <Link href="/patient/appointments" className="underline">book a doctor directly</Link>.</Notice>
+        <PageHeader title={t('title')} />
+        <Notice tone="warning">
+          {t('paused')}{' '}
+          <Link href="/patient/appointments" className="font-medium underline">{t('bookDoctorDirectly')}</Link>
+        </Notice>
       </div>
     );
   }
@@ -36,6 +46,7 @@ export default function BookAtFacilityPage() {
 }
 
 function BookAtFacility() {
+  const t = useT(text);
   const router = useRouter();
   const [filters, setFilters] = useState({ q: '', district: '', type: '', specialty: '' });
   const [applied, setApplied] = useState(filters);
@@ -78,7 +89,7 @@ function BookAtFacility() {
         scheduledTime: time,
         appointmentType: service.mode === 'telemedicine' ? 'telemedicine' : 'consultation',
       });
-      toast.success('Appointment booked.');
+      toast.success(t('booked'));
       router.push('/patient/appointments');
     } catch (err) {
       toast.error(errorText(err));
@@ -90,14 +101,14 @@ function BookAtFacility() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Book at a facility"
-        description="Choose a clinic or hospital, then one of its services."
-        actions={<Button asChild variant="outline"><Link href="/patient/appointments">Back to appointments</Link></Button>}
+        title={t('title')}
+        description={t('description')}
+        actions={<Button asChild variant="outline" className="h-11"><Link href="/patient/appointments">{t('backToAppointments')}</Link></Button>}
       />
 
       {!facilityId ? (
         <>
-          <Section title="Find a facility">
+          <Section title={t('findFacility')}>
             <form
               className="grid gap-4 sm:grid-cols-5"
               onSubmit={(e) => {
@@ -105,26 +116,33 @@ function BookAtFacility() {
                 setApplied(filters);
               }}
             >
-              <label className="space-y-1.5 sm:col-span-2"><span className={LABEL}>Name</span><Input value={filters.q} onChange={(e) => setFilters((s) => ({ ...s, q: e.target.value }))} /></label>
-              <label className="space-y-1.5"><span className={LABEL}>District</span><DistrictSelect value={filters.district} onChange={(d) => setFilters((s) => ({ ...s, district: d ?? '' }))} emptyLabel="Any district" /></label>
-              <label className="space-y-1.5">
-                <span className={LABEL}>Type</span>
+              <label className="block space-y-1.5 sm:col-span-2"><span className={LABEL}>{t('name')}</span><Input className="h-11" value={filters.q} onChange={(e) => setFilters((s) => ({ ...s, q: e.target.value }))} /></label>
+              <label className="block space-y-1.5"><span className={LABEL}>{t('district')}</span><DistrictSelect className="min-h-11" value={filters.district} onChange={(d) => setFilters((s) => ({ ...s, district: d ?? '' }))} emptyLabel={t('anyDistrict')} /></label>
+              <label className="block space-y-1.5">
+                <span className={LABEL}>{t('type')}</span>
                 <select className={SELECT} value={filters.type} onChange={(e) => setFilters((s) => ({ ...s, type: e.target.value }))}>
-                  <option value="">Any</option>
-                  {TYPES.map((t) => <option key={t} value={t}>{label(t)}</option>)}
+                  <option value="">{t('any')}</option>
+                  {TYPES.map((ty) => <option key={ty} value={ty}>{facilityTypeLabel(ty)}</option>)}
                 </select>
               </label>
-              <label className="space-y-1.5"><span className={LABEL}>Specialty</span><Input value={filters.specialty} onChange={(e) => setFilters((s) => ({ ...s, specialty: e.target.value }))} /></label>
-              <div className="flex justify-end sm:col-span-5"><Button type="submit">Search</Button></div>
+              <label className="block space-y-1.5"><span className={LABEL}>{t('specialty')}</span><Input className="h-11" value={filters.specialty} onChange={(e) => setFilters((s) => ({ ...s, specialty: e.target.value }))} /></label>
+              <div className="flex justify-end sm:col-span-5"><Button type="submit" className="h-11">{t('search')}</Button></div>
             </form>
           </Section>
 
           {directory.isLoading ? (
             <Loading />
           ) : directory.error ? (
-            <Notice tone="error">{errorText(directory.error, 'Facilities could not be loaded.')}</Notice>
+            <Section title={t('facilities')}><ErrorState message={errorText(directory.error, t('errFacilities'))} onRetry={() => directory.refetch()} /></Section>
           ) : !directory.data?.length ? (
-            <Section title="Facilities"><Empty icon={Building2}>No facilities match.</Empty></Section>
+            <Section title={t('facilities')}>
+              <Empty
+                icon={Building2}
+                action={<Button type="button" variant="outline" className="h-11" onClick={() => { const none = { q: '', district: '', type: '', specialty: '' }; setFilters(none); setApplied(none); }}>{t('clearSearch')}</Button>}
+              >
+                {t('noFacilities')}
+              </Empty>
+            </Section>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {directory.data.map((d) => (
@@ -132,15 +150,15 @@ function BookAtFacility() {
                   key={d.facilityId}
                   type="button"
                   onClick={() => pickFacility(d.facilityId)}
-                  className="rounded-2xl border border-border bg-card p-5 text-left shadow-[var(--shadow-card)] transition hover:border-brand-300"
+                  className="rounded-2xl border border-border bg-card p-5 text-left shadow-[var(--shadow-card)] transition hover:border-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="font-semibold text-slate-900">{d.name}</div>
-                  <div className="mt-0.5 text-xs capitalize text-muted-foreground">{label(d.facilityType)} · {d.organizationName}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{facilityTypeLabel(d.facilityType)} · {d.organizationName}</div>
                   {d.district || d.address ? (
-                    <div className="mt-2 flex items-center gap-1 text-sm text-slate-700"><MapPin className="size-3.5" />{[d.address, d.district].filter(Boolean).join(', ')}</div>
+                    <div className="mt-2 flex items-center gap-1 text-sm text-slate-700"><MapPin className="size-3.5" aria-hidden />{[d.address, d.district].filter(Boolean).join(', ')}</div>
                   ) : null}
                   <div className="mt-2 text-xs text-muted-foreground">
-                    {d.services.length ? d.services.slice(0, 4).map((s) => s.name).join(' · ') + (d.services.length > 4 ? ` +${d.services.length - 4}` : '') : 'No bookable services yet'}
+                    {d.services.length ? d.services.slice(0, 4).map((s) => s.name).join(' · ') + (d.services.length > 4 ? ` ${t('moreServices', { count: d.services.length - 4 })}` : '') : t('noServicesYet')}
                   </div>
                 </button>
               ))}
@@ -151,27 +169,29 @@ function BookAtFacility() {
         <Loading />
       ) : facility.error || !f ? (
         <div className="space-y-3">
-          <Notice tone="error">{errorText(facility.error, 'This facility could not be loaded.')}</Notice>
-          <Button variant="outline" onClick={() => setFacilityId(undefined)}>Back to facilities</Button>
+          <Section title={t('facilities')}>
+            <ErrorState message={errorText(facility.error, t('errFacility'))} onRetry={facility.error ? () => facility.refetch() : undefined} />
+          </Section>
+          <Button variant="outline" className="h-11" onClick={() => setFacilityId(undefined)}>{t('backToFacilities')}</Button>
         </div>
       ) : (
         <>
           <Section
             title={f.name}
-            description={[label(f.facilityType), f.address, f.district, f.contactPhone].filter(Boolean).join(' · ')}
-            action={<Button size="sm" variant="outline" onClick={() => setFacilityId(undefined)}>Change facility</Button>}
+            description={[facilityTypeLabel(f.facilityType), f.address, f.district, f.contactPhone].filter(Boolean).join(' · ')}
+            action={<Button variant="outline" className="h-11" onClick={() => setFacilityId(undefined)}>{t('changeFacility')}</Button>}
           >
             {f.description ? <p className="mb-3 text-sm text-slate-700">{f.description}</p> : null}
             {f.openingHours && Object.keys(f.openingHours).length ? (
               <p className="text-xs text-muted-foreground">
-                Open: {(Object.keys(f.openingHours) as Weekday[]).sort().map((d) => `${WEEKDAYS[Number(d)].slice(0, 3)} ${hhmm(f.openingHours![d]!.open)}–${hhmm(f.openingHours![d]!.close)}`).join(' · ')}
+                {t('openHours', { hours: (Object.keys(f.openingHours) as Weekday[]).sort().map((d) => `${dayName(d)} ${hhmm(f.openingHours![d]!.open)}–${hhmm(f.openingHours![d]!.close)}`).join(' · ') })}
               </p>
             ) : null}
           </Section>
 
-          <Section flush title="1. Choose a service">
+          <Section flush title={t('chooseService')}>
             {!f.services.length ? (
-              <Empty>No bookable services at this facility yet.</Empty>
+              <Empty action={<Button variant="outline" className="h-11" onClick={() => setFacilityId(undefined)}>{t('backToFacilities')}</Button>}>{t('noServicesHere')}</Empty>
             ) : (
               <ul className="divide-y divide-border text-sm">
                 {f.services.map((s) => (
@@ -179,12 +199,13 @@ function BookAtFacility() {
                     <button
                       type="button"
                       onClick={() => pickService(s)}
-                      className={cn('flex w-full flex-wrap items-center justify-between gap-3 px-5 py-3 text-left hover:bg-slate-50', service?.serviceId === s.serviceId && 'bg-brand-50/60')}
+                      aria-pressed={service?.serviceId === s.serviceId}
+                      className={cn('flex min-h-11 w-full flex-wrap items-center justify-between gap-3 px-5 py-3 text-left hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', service?.serviceId === s.serviceId && 'bg-brand-50/60')}
                     >
                       <span>
                         <span className="font-medium text-slate-900">{s.name}</span>
                         <span className="block text-xs text-muted-foreground">
-                          {[s.specialty, s.departmentName, label(s.mode), `${s.durationMinutes} min`].filter(Boolean).join(' · ')}
+                          {[s.specialty, s.departmentName, serviceModeLabel(s.mode), t('minutes', { count: s.durationMinutes })].filter(Boolean).join(' · ')}
                         </span>
                       </span>
                       <span className="font-medium tabular-nums">{formatRwf(s.price)}</span>
@@ -196,22 +217,22 @@ function BookAtFacility() {
           </Section>
 
           {service ? (
-            <Section title="2. Doctor and time">
+            <Section title={t('doctorAndTime')}>
               {!service.doctors?.length ? (
-                <Notice tone="info">No doctor has approved working hours for this service yet. Try another service or facility.</Notice>
+                <Notice tone="info">{t('noDoctor')}</Notice>
               ) : (
                 <div className="space-y-4">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="space-y-1.5">
-                      <span className={LABEL}>Doctor</span>
+                    <label className="block space-y-1.5">
+                      <span className={LABEL}>{t('doctor')}</span>
                       <select className={SELECT} value={doctorId} onChange={(e) => { setDoctorId(e.target.value); setTime(''); }}>
-                        <option value="">Choose…</option>
+                        <option value="">{t('chooseDoctor')}</option>
                         {service.doctors.map((d) => <option key={d.doctorId} value={d.doctorId}>{d.name}{d.specialty ? ` (${d.specialty})` : ''}</option>)}
                       </select>
                     </label>
-                    <label className="space-y-1.5">
-                      <span className={LABEL}>Date</span>
-                      <Input type="date" min={kigaliToday()} value={date} onChange={(e) => { setDate(e.target.value); setTime(''); }} />
+                    <label className="block space-y-1.5">
+                      <span className={LABEL}>{t('date')}</span>
+                      <Input type="date" className="h-11" min={kigaliToday()} value={date} onChange={(e) => { setDate(e.target.value); setTime(''); }} />
                     </label>
                   </div>
 
@@ -219,21 +240,21 @@ function BookAtFacility() {
                     slots.isLoading ? (
                       <Loading rows={1} />
                     ) : slots.error ? (
-                      <Notice tone="error">{errorText(slots.error, 'Free times could not be loaded.')}</Notice>
+                      <ErrorState message={errorText(slots.error, t('errSlots'))} onRetry={() => slots.refetch()} />
                     ) : !slots.data?.length ? (
-                      <Notice tone="info">No free times on this day. Try another date.</Notice>
+                      <Notice tone="info">{t('noSlotsDay')}</Notice>
                     ) : (
-                      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Free times">
-                        {slots.data.map((t) => (
+                      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('freeTimes')}>
+                        {slots.data.map((slot) => (
                           <button
-                            key={t}
+                            key={slot}
                             type="button"
                             role="radio"
-                            aria-checked={time === t}
-                            onClick={() => setTime(t)}
-                            className={cn('rounded-lg border px-3 py-1.5 text-sm tabular-nums', time === t ? 'border-brand-600 bg-brand-600 text-white' : 'border-border hover:bg-slate-50')}
+                            aria-checked={time === slot}
+                            onClick={() => setTime(slot)}
+                            className={cn('min-h-11 rounded-lg border px-4 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', time === slot ? 'border-brand-600 bg-brand-600 text-white' : 'border-border hover:bg-slate-50')}
                           >
-                            {hhmm(t)}
+                            {hhmm(slot)}
                           </button>
                         ))}
                       </div>
@@ -242,11 +263,11 @@ function BookAtFacility() {
 
                   <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
                     {time ? (
-                      <span className="text-sm text-slate-700">
-                        {service.name} on {date} at {hhmm(time)} · {formatRwf(service.price)}
+                      <span className="text-sm text-slate-700" aria-live="polite">
+                        {t('summary', { service: service.name, date: formatDate(date, 'medium'), time: hhmm(time), price: formatRwf(service.price) })}
                       </span>
                     ) : null}
-                    <Button disabled={!time || book.isPending} onClick={onBook}>{book.isPending ? 'Booking…' : 'Book appointment'}</Button>
+                    <Button className="h-11" disabled={!time || book.isPending} onClick={onBook}>{book.isPending ? t('booking') : t('book')}</Button>
                   </div>
                 </div>
               )}

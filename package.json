@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "contracts:check": "node scripts/check-contracts.mjs"
+    "contracts:check": "node scripts/check-contracts.mjs",
+    "i18n:check": "node --experimental-strip-types --no-warnings scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",

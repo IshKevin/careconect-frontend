@@ -4,12 +4,23 @@ import { useParams } from 'next/navigation';
 import { useFacilityProfile } from '@/hooks/useFacilityOps';
 import type { WorkspaceRole } from '@/types/facility';
 import type { FacilityType } from '@/types/admin-ops';
+import { translate } from '@/i18n/runtime';
+import opsText from '@/i18n/messages/facilityOps';
 
 export const SELECT =
-  'h-10 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
+  'h-11 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
 export const LABEL = 'text-sm font-medium text-slate-700';
 
 export const label = (value: string | null | undefined) => (value ?? '').replace(/_/g, ' ');
+
+type OpsKey = keyof typeof opsText.en;
+const opsWord = (key: string, fallback: string | null | undefined) =>
+  key in opsText.en ? translate(opsText, key as OpsKey) : label(fallback);
+
+/** A facility type ("health_center") in the person's language. */
+export const facilityTypeLabel = (type: string | null | undefined) => opsWord(`type_${type ?? ''}`, type);
+/** A service mode ("in_person" / "telemedicine") in the person's language. */
+export const serviceModeLabel = (mode: string | null | undefined) => opsWord(`mode_${mode ?? ''}`, mode);
 
 /** Today in Kigali (UTC+2, no daylight saving), as YYYY-MM-DD. The server uses Kigali dates. */
 export const kigaliToday = (offsetDays = 0) => {
@@ -73,6 +84,13 @@ export const TABS: { key: TabKey; label: string; roles: WorkspaceRole[]; types?:
   { key: 'access-reviews', label: 'Access reviews', roles: M },
   { key: 'audit', label: 'Audit', roles: M },
 ];
+
+/** A workspace tab's name in the person's language (TABS keeps the English name as the fallback). */
+export const tabLabel = (key: TabKey) => {
+  const tab = TABS.find((t) => t.key === key);
+  const name = key === '' ? 'overview' : key.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+  return opsWord(`tab_${name}`, tab?.label ?? key);
+};
 
 export const canSee = (role: WorkspaceRole | null | undefined, key: TabKey, facilityType?: FacilityType | null) => {
   const tab = TABS.find((t) => t.key === key);

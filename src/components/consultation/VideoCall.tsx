@@ -9,11 +9,12 @@ import { cn } from '@/lib/utils';
 import { useJoinVideoCall, JoinDetails } from '@/hooks/useVideo';
 import { useAuthHooks } from '@/hooks/useAuth';
 import { useSetConsent } from '@/hooks/usePatientHealth';
+import { useT } from '@/i18n/I18nProvider';
+import common from '@/i18n/messages/common';
+import text from '@/i18n/messages/videoCall';
 
 // Internal WebRTC call. Media flows browser-to-browser (encrypted); the API server only relays
 // offers, answers and ICE candidates over Socket.IO in the /video namespace.
-
-const OUTSIDE_WINDOW_MESSAGE = 'The video call opens 15 minutes before the appointment and closes 30 minutes after it ends.';
 
 const API_ORIGIN = new URL(process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3000/api/v1').origin;
 
@@ -36,6 +37,8 @@ type Props = {
 };
 
 export default function VideoCall({ appointmentId }: Props) {
+  const t = useT(text);
+  const tc = useT(common);
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
   // PA06: a video consultation needs the patient's agreement; the server refuses the call without it.
@@ -103,7 +106,7 @@ export default function VideoCall({ appointmentId }: Props) {
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'failed') {
         setPhase('error');
-        setMessage('The connection failed. Check your network, then leave and join again.');
+        setMessage(t('connectionFailed'));
       }
     };
 
@@ -138,25 +141,25 @@ export default function VideoCall({ appointmentId }: Props) {
     socket.on('peer-left', () => {
       if (remoteVideo.current) remoteVideo.current.srcObject = null;
       setPhase('waiting');
-      setMessage('The other participant left the call.');
+      setMessage(t('peerLeft'));
     });
 
     socket.on('room-full', () => {
       setPhase('error');
-      setMessage('This consultation already has two participants.');
+      setMessage(t('roomFull'));
       teardown();
     });
 
     socket.on('connect_error', () => {
       setPhase('error');
-      setMessage('Could not reach the call server. Check your connection and try again.');
+      setMessage(t('serverUnreachable'));
     });
 
     // The server disconnects the socket when the join window closes.
     socket.on('disconnect', (reason) => {
       if (reason === 'io server disconnect') {
         setPhase('ended');
-        setMessage('The video call window has closed.');
+        setMessage(t('windowClosed'));
       }
     });
   };
@@ -176,11 +179,12 @@ export default function VideoCall({ appointmentId }: Props) {
       const body = isAxiosError(error) ? (error.response?.data as { message?: string; error?: { code?: string; message?: string } } | undefined) : undefined;
       if (body?.error?.code === 'CONSENT_REQUIRED' && user?.userType === 'patient') {
         setNeedsConsent(true);
-        setMessage('Video consultations have limits: the doctor cannot examine you in person and may ask you to visit a facility. Do you agree to continue by video?');
+        setMessage(t('consentQuestion'));
       } else if (isAxiosError(error) && (error.response?.status === 403 || error.response?.status === 400)) {
-        setMessage(body?.error?.message || body?.message || OUTSIDE_WINDOW_MESSAGE);
+        // The server explains why (in English); without an explanation, say when the call opens.
+        setMessage(body?.error?.message || body?.message || t('outsideWindow'));
       } else {
-        setMessage('Could not start the video call. Please try again.');
+        setMessage(t('startFailed'));
       }
       return;
     }
@@ -189,7 +193,7 @@ export default function VideoCall({ appointmentId }: Props) {
       await startCall(details);
     } catch {
       setPhase('error');
-      setMessage('Camera or microphone access is needed for the video call.');
+      setMessage(t('cameraNeeded'));
       teardown();
     }
   };
@@ -200,7 +204,7 @@ export default function VideoCall({ appointmentId }: Props) {
       setNeedsConsent(false);
       await handleJoin();
     } catch {
-      setMessage('Your agreement could not be saved. Please try again.');
+      setMessage(t('consentFailed'));
     }
   };
 
@@ -225,15 +229,20 @@ export default function VideoCall({ appointmentId }: Props) {
     else setCameraOn(enabled);
   };
 
-  const status = STATUS[phase];
+  const status = {
+    label: t(`${phase}Label` as const),
+    title: t(`${phase}Title` as const),
+    text: phase === 'idle' ? '' : phase === 'connected' ? t('connectedTitle') : t(`${phase}Text` as const),
+    dot: STATUS_DOT[phase],
+  };
   const inCall = phase === 'waiting' || phase === 'connecting' || phase === 'connected';
   const statusText = phase === 'waiting' || phase === 'ended' || phase === 'error' ? (message ?? status.text) : status.text;
 
   return (
     <div className="flex w-full flex-col items-stretch gap-2 sm:items-end">
       {!open && (
-        <Button onClick={handleJoin} className="w-full sm:w-auto">
-          <Video /> Join video call
+        <Button onClick={handleJoin} className="h-11 w-full sm:w-auto">
+          <Video aria-hidden /> {t('join')}
         </Button>
       )}
 
@@ -245,7 +254,7 @@ export default function VideoCall({ appointmentId }: Props) {
               ref={remoteVideo}
               autoPlay
               playsInline
-              aria-label="Other participant"
+              aria-label={t('otherPerson')}
               className={cn('absolute inset-0 h-full w-full object-cover', phase !== 'connected' && 'opacity-0')}
             />
 
@@ -259,20 +268,20 @@ export default function VideoCall({ appointmentId }: Props) {
                   )}
                 >
                   {phase === 'error' ? (
-                    <AlertCircle className="size-7" />
+                    <AlertCircle className="size-7" aria-hidden />
                   ) : phase === 'ended' ? (
-                    <PhoneOff className="size-7" />
+                    <PhoneOff className="size-7" aria-hidden />
                   ) : phase === 'waiting' ? (
-                    <UserRound className="size-7" />
+                    <UserRound className="size-7" aria-hidden />
                   ) : (
-                    <Loader2 className="size-7 animate-spin" />
+                    <Loader2 className="size-7 animate-spin" aria-hidden />
                   )}
                 </span>
                 <p className="max-w-sm text-sm font-medium text-white">{status.title}</p>
-                {statusText && statusText !== status.title ? <p className="max-w-sm text-sm text-slate-400">{statusText}</p> : null}
+                {statusText && statusText !== status.title ? <p className="max-w-sm text-sm text-slate-300">{statusText}</p> : null}
                 {needsConsent ? (
-                  <Button size="sm" onClick={agreeAndJoin} disabled={setConsent.isPending}>
-                    {setConsent.isPending ? 'Saving…' : 'I agree, join the call'}
+                  <Button className="h-11" onClick={agreeAndJoin} disabled={setConsent.isPending}>
+                    {setConsent.isPending ? tc('saving') : t('agreeAndJoin')}
                   </Button>
                 ) : null}
               </div>
@@ -280,7 +289,7 @@ export default function VideoCall({ appointmentId }: Props) {
 
             {/* Top bar */}
             <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/60 to-transparent px-4 py-3">
-              <span className="truncate text-sm font-medium text-white">Video consultation</span>
+              <span className="truncate text-sm font-medium text-white">{t('videoConsultation')}</span>
               <span
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm"
                 role="status"
@@ -296,7 +305,7 @@ export default function VideoCall({ appointmentId }: Props) {
               autoPlay
               playsInline
               muted
-              aria-label="Your camera"
+              aria-label={t('yourCamera')}
               className={cn(
                 'absolute bottom-20 right-3 aspect-[3/4] w-24 rounded-xl bg-slate-800 object-cover shadow-lg ring-2 ring-white/20 sm:aspect-video sm:w-44',
                 !cameraOn && 'opacity-30',
@@ -307,46 +316,48 @@ export default function VideoCall({ appointmentId }: Props) {
             {/* Controls */}
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-8">
               <ControlButton
-                label={micOn ? 'Mute microphone' : 'Unmute microphone'}
+                label={micOn ? t('muteMic') : t('unmuteMic')}
                 active={micOn}
                 disabled={!inCall}
                 onClick={() => toggleTrack('audio')}
               >
-                {micOn ? <Mic className="size-5" /> : <MicOff className="size-5" />}
+                {micOn ? <Mic className="size-5" aria-hidden /> : <MicOff className="size-5" aria-hidden />}
               </ControlButton>
               <ControlButton
-                label={cameraOn ? 'Turn camera off' : 'Turn camera on'}
+                label={cameraOn ? t('cameraOff') : t('cameraOn')}
                 active={cameraOn}
                 disabled={!inCall}
                 onClick={() => toggleTrack('video')}
               >
-                {cameraOn ? <Video className="size-5" /> : <VideoOff className="size-5" />}
+                {cameraOn ? <Video className="size-5" aria-hidden /> : <VideoOff className="size-5" aria-hidden />}
               </ControlButton>
               <button
                 type="button"
                 onClick={handleClose}
-                aria-label="Leave video call"
-                title="Leave video call"
+                aria-label={t('leave')}
+                title={t('leave')}
                 className="grid size-12 place-items-center rounded-full bg-rose-600 text-white shadow-lg transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
               >
-                <PhoneOff className="size-5" />
+                <PhoneOff className="size-5" aria-hidden />
               </button>
             </div>
           </div>
+          <p className="px-4 py-2 text-xs text-slate-300">{t('lowDataTip')}</p>
         </div>
       )}
     </div>
   );
 }
 
-const STATUS: Record<Phase, { label: string; title: string; text: string; dot: string }> = {
-  idle: { label: 'Not started', title: 'Not started', text: '', dot: 'bg-slate-400' },
-  joining: { label: 'Joining', title: 'Joining the call…', text: 'Connecting to the call…', dot: 'bg-amber-400' },
-  waiting: { label: 'Waiting', title: 'Waiting for the other participant', text: 'Waiting for the other participant to join…', dot: 'bg-amber-400' },
-  connecting: { label: 'Connecting', title: 'Connecting…', text: 'Setting up the video…', dot: 'bg-sky-400' },
-  connected: { label: 'Connected', title: 'Connected', text: 'Connected', dot: 'bg-emerald-400' },
-  ended: { label: 'Ended', title: 'Call ended', text: 'The call has ended.', dot: 'bg-slate-400' },
-  error: { label: 'Error', title: 'Could not connect', text: 'Something went wrong.', dot: 'bg-rose-400' },
+// Status text for each phase is in the videoCall dictionary (keys: phase name + Label, Title or Text).
+const STATUS_DOT: Record<Phase, string> = {
+  idle: 'bg-slate-400',
+  joining: 'bg-amber-400',
+  waiting: 'bg-amber-400',
+  connecting: 'bg-sky-400',
+  connected: 'bg-emerald-400',
+  ended: 'bg-slate-400',
+  error: 'bg-rose-400',
 };
 
 function ControlButton({

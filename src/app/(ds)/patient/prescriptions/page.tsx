@@ -1,56 +1,67 @@
 'use client';
 
 import { Pill } from 'lucide-react';
-import { Empty, Loading, Notice, PageHeader, Section, StatusBadge, errorText } from '@/components/dashboard/common';
+import { Empty, ErrorState, Loading, Notice, PageHeader, Section, StatusBadge } from '@/components/dashboard/common';
 import { day, when } from '@/components/clinical/shared';
 import { itemLine } from '@/components/clinical/PrescriptionsSection';
 import { useMyPrescriptions } from '@/hooks/useClinical';
 import { SendToPharmacy } from '@/components/pharmacy-lab/SendToPharmacy';
+import { useI18n, useT } from '@/i18n/I18nProvider';
+import common from '@/i18n/messages/common';
+import text from '@/i18n/messages/prescriptions';
 
 // CL12/CL13: the patient's signed (and cancelled) prescriptions. A pharmacy checks the code to
-// confirm the prescription is genuine.
+// confirm the prescription is genuine. Medicine names, doses and the doctor's instructions are
+// shown as the doctor wrote them.
 
 export default function MyPrescriptionsPage() {
-  const { data, isLoading, error } = useMyPrescriptions();
+  const t = useT(text);
+  const tc = useT(common);
+  const { lang } = useI18n();
+  const { data, isLoading, error, refetch } = useMyPrescriptions();
   return (
     <div className="space-y-6">
-      <PageHeader title="Prescriptions" description="Prescriptions your doctors signed. Show the code at the pharmacy." />
-      {error ? <Notice tone="error">{errorText(error)}</Notice> : null}
+      <PageHeader title={t('title')} description={t('description')} />
       {isLoading ? (
         <Loading rows={3} />
+      ) : error ? (
+        <Section title={t('title')}><ErrorState error={error} onRetry={() => refetch()} /></Section>
       ) : !data?.length ? (
-        <Section title="Prescriptions"><Empty icon={Pill}>You have no prescriptions.</Empty></Section>
+        <Section title={t('title')}><Empty icon={Pill}>{t('empty')}</Empty></Section>
       ) : (
-        data.map((p) => {
-          const expired = p.status === 'signed' && p.validUntil && new Date(p.validUntil).getTime() < Date.now();
-          return (
-            <Section
-              key={p.prescriptionId}
-              title={<span className="flex flex-wrap items-center gap-2">From {p.prescriber.name ?? 'your doctor'} <StatusBadge value={expired ? 'expired' : p.status} /></span>}
-              description={`Signed ${when(p.signedAt)}${p.validUntil ? ` · valid until ${day(p.validUntil)}` : ''}`}
-            >
-              <div className="space-y-3 text-sm">
-                {p.status === 'cancelled' ? <Notice tone="warning">Cancelled {when(p.cancelledAt)}: {p.cancelReason}. Do not use it.</Notice> : null}
-                {p.integrity === 'tampered' ? <Notice tone="error">This prescription failed its safety check. Do not use it; contact your doctor.</Notice> : null}
-                <ul className="list-disc space-y-1 pl-5">
-                  {p.items.map((i, k) => (
-                    <li key={k}>
-                      {itemLine(i)}
-                      {i.instructions ? <span className="block text-muted-foreground">{i.instructions}</span> : null}
-                    </li>
-                  ))}
-                </ul>
-                {p.notes ? <p className="text-slate-700">{p.notes}</p> : null}
-                {p.verificationCode && p.status === 'signed' && !expired ? (
-                  <p>
-                    Code for the pharmacy: <span className="rounded-lg bg-slate-100 px-3 py-1 font-mono text-base font-semibold tracking-widest">{p.verificationCode}</span>
-                  </p>
-                ) : null}
-                {p.status === 'signed' && !expired && p.integrity !== 'tampered' ? <SendToPharmacy prescriptionId={p.prescriptionId} /> : null}
-              </div>
-            </Section>
-          );
-        })
+        <>
+          {lang !== 'en' ? <p className="text-xs text-muted-foreground">{tc('onlyInEnglish')}</p> : null}
+          {data.map((p) => {
+            const expired = p.status === 'signed' && p.validUntil && new Date(p.validUntil).getTime() < Date.now();
+            return (
+              <Section
+                key={p.prescriptionId}
+                title={<span className="flex flex-wrap items-center gap-2">{t('from', { name: p.prescriber.name ?? t('yourDoctor') })} <StatusBadge value={expired ? 'expired' : p.status} /></span>}
+                description={p.validUntil ? t('signedValid', { date: when(p.signedAt), until: day(p.validUntil) }) : t('signedOn', { date: when(p.signedAt) })}
+              >
+                <div className="space-y-3 text-sm">
+                  {p.status === 'cancelled' ? <Notice tone="warning">{t('cancelledNotice', { date: when(p.cancelledAt), reason: p.cancelReason })}</Notice> : null}
+                  {p.integrity === 'tampered' ? <Notice tone="error">{t('tampered')}</Notice> : null}
+                  <ul className="list-disc space-y-1 pl-5">
+                    {p.items.map((i, k) => (
+                      <li key={k}>
+                        {itemLine(i)}
+                        {i.instructions ? <span className="block text-muted-foreground">{i.instructions}</span> : null}
+                      </li>
+                    ))}
+                  </ul>
+                  {p.notes ? <p className="text-slate-700">{p.notes}</p> : null}
+                  {p.verificationCode && p.status === 'signed' && !expired ? (
+                    <p className="flex flex-wrap items-center gap-2">
+                      {t('codeLabel')} <span className="rounded-lg bg-slate-100 px-3 py-1 font-mono text-base font-semibold tracking-widest">{p.verificationCode}</span>
+                    </p>
+                  ) : null}
+                  {p.status === 'signed' && !expired && p.integrity !== 'tampered' ? <SendToPharmacy prescriptionId={p.prescriptionId} /> : null}
+                </div>
+              </Section>
+            );
+          })}
+        </>
       )}
     </div>
   );

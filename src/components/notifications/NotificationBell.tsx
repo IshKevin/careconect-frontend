@@ -16,12 +16,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useInbox, useMarkAllRead, useMarkRead } from '@/hooks/useNotifications';
 import { UrgentTag, openNotice, timeAgo } from './shared';
+import { useT } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/notifications';
+import common from '@/i18n/messages/common';
 
 // Section 14: the bell in the top bar, for every signed-in person. Checks for new notices every minute.
 
 const SHOWN = 8;
 
 export default function NotificationBell() {
+  const t = useT(text);
+  const tc = useT(common);
   const router = useRouter();
   const inbox = useInbox({ limit: SHOWN }, true);
   const markRead = useMarkRead();
@@ -29,12 +34,12 @@ export default function NotificationBell() {
   const unread = inbox.data?.unread ?? 0;
   const items = inbox.data?.items ?? [];
 
-  const label = unread ? `Notifications, ${unread} unread` : 'Notifications';
+  const label = unread ? t('bellLabelUnread', { count: unread }) : t('bellLabel');
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="relative rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative grid size-11 place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={label}
         title={label}
       >
@@ -47,11 +52,11 @@ export default function NotificationBell() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[22rem] max-w-[calc(100vw-1rem)] p-0">
         <DropdownMenuLabel className="flex items-center justify-between gap-2 px-3 py-2.5 font-normal">
-          <span className="text-sm font-semibold text-slate-900">Notifications</span>
+          <span className="text-sm font-semibold text-slate-900">{t('title')}</span>
           {unread ? (
             <button
               type="button"
-              className="text-xs font-medium text-brand-700 hover:underline disabled:opacity-50"
+              className="min-h-11 rounded px-1 text-xs font-medium text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               disabled={markAll.isPending}
               onClick={async (e) => {
                 e.preventDefault();
@@ -62,18 +67,18 @@ export default function NotificationBell() {
                 }
               }}
             >
-              Mark all read
+              {t('markAllRead')}
             </button>
           ) : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="my-0" />
         <div className="max-h-[24rem] overflow-y-auto">
           {inbox.isLoading ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Loading…</p>
+            <p className="px-3 py-6 text-center text-sm text-muted-foreground">{tc('loading')}</p>
           ) : inbox.error ? (
-            <p className="px-3 py-6 text-center text-sm text-rose-700">Notifications could not be loaded.</p>
+            <p className="px-3 py-6 text-center text-sm text-rose-700" role="alert">{t('loadFailed')}</p>
           ) : !items.length ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">You have no notifications.</p>
+            <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t('emptyAllShort')}</p>
           ) : (
             items.map((n) => (
               <DropdownMenuItem
@@ -86,7 +91,7 @@ export default function NotificationBell() {
                   <span className="min-w-0 flex-1">
                     <span className={cn('block text-sm text-slate-900', !n.readAt && 'font-semibold')}>
                       {n.title}
-                      {!n.readAt ? <span className="sr-only"> (unread)</span> : null}
+                      {!n.readAt ? <span className="sr-only"> {t('unreadSr')}</span> : null}
                     </span>
                     <span className="line-clamp-2 block text-xs text-muted-foreground">{n.body}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
@@ -103,10 +108,10 @@ export default function NotificationBell() {
         <DropdownMenuSeparator className="my-0" />
         <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
           <DropdownMenuItem asChild className="p-0 focus:bg-transparent">
-            <Link href="/notifications" className="font-medium text-brand-700 hover:underline">See all notifications</Link>
+            <Link href="/notifications" className="inline-flex min-h-11 items-center font-medium text-brand-700 hover:underline">{t('seeAll')}</Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild className="p-0 focus:bg-transparent">
-            <Link href="/notifications/preferences" className="text-xs text-muted-foreground hover:underline">Settings</Link>
+            <Link href="/notifications/preferences" className="inline-flex min-h-11 items-center text-xs text-muted-foreground hover:underline">{t('settings')}</Link>
           </DropdownMenuItem>
         </div>
       </DropdownMenuContent>

@@ -8,6 +8,9 @@ import { kigaliToday } from '@/components/facility/ops/shared';
 import { useQuery } from '@tanstack/react-query';
 import { getFacilityAppointments } from '@/lib/api/facility-workspace';
 import { usePatientSearch } from '@/hooks/useCoordination';
+import { useT } from '@/i18n/I18nProvider';
+import { translate } from '@/i18n/runtime';
+import text from '@/i18n/messages/insurance';
 
 // Choosing a patient for insurance and claims work.
 //   - platform admins search all patients (GET /admin/users?userType=patient);
@@ -17,36 +20,37 @@ import { usePatientSearch } from '@/hooks/useCoordination';
 export type PickedPatient = { userId: string; name: string };
 
 export function AdminPatientPicker({ id, value, onChange }: { id: string; value: PickedPatient | null; onChange: (p: PickedPatient | null) => void }) {
-  const [text, setText] = useState('');
+  const t = useT(text);
+  const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   useEffect(() => {
-    const t = setTimeout(() => setSearch(text.trim()), 300);
-    return () => clearTimeout(t);
-  }, [text]);
+    const timer = setTimeout(() => setSearch(query.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
   const results = usePatientSearch(search, search.length >= 2);
 
   if (value) {
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-medium text-slate-900">{value.name}</span>
-        <button type="button" className="text-xs text-brand-700 underline" onClick={() => onChange(null)}>Choose another patient</button>
+        <button type="button" className="min-h-11 rounded px-1 text-xs text-brand-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onChange(null)}>{t('chooseAnotherPatient')}</button>
       </div>
     );
   }
   return (
     <div className="space-y-2">
-      <Input id={id} type="search" placeholder="Type a name or email" value={text} onChange={(e) => setText(e.target.value)} aria-describedby={`${id}-help`} />
-      <p id={`${id}-help`} className="text-xs text-muted-foreground">At least 2 characters.</p>
+      <Input id={id} className="h-11" type="search" placeholder={t('searchPatient')} value={query} onChange={(e) => setQuery(e.target.value)} aria-describedby={`${id}-help`} />
+      <p id={`${id}-help`} className="text-xs text-muted-foreground">{t('atLeastTwo')}</p>
       {search.length >= 2 ? (
         results.isLoading ? <Loading rows={1} /> : results.error ? (
           <Notice tone="error">{errorText(results.error)}</Notice>
         ) : !results.data?.length ? (
-          <p className="text-xs text-muted-foreground">No patient found.</p>
+          <p className="text-xs text-muted-foreground">{t('noPatientFound')}</p>
         ) : (
-          <ul className="divide-y divide-border rounded-lg ring-1 ring-border" aria-label="Matching patients">
+          <ul className="divide-y divide-border rounded-lg ring-1 ring-border" aria-label={t('matchingPatients')}>
             {results.data.map((p) => (
               <li key={p.userId}>
-                <button type="button" className="w-full px-3 py-2 text-left text-sm hover:bg-slate-50" onClick={() => onChange({ userId: p.userId, name: p.name })}>
+                <button type="button" className="min-h-11 w-full px-3 py-2 text-left text-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => onChange({ userId: p.userId, name: p.name })}>
                   <span className="font-medium text-slate-900">{p.name}</span> <span className="text-xs text-muted-foreground">{p.email}</span>
                 </button>
               </li>
@@ -70,19 +74,20 @@ export const useFacilityPatients = (facilityId: string) => {
   });
   const patients = useMemo(() => {
     const map = new Map<string, string>();
-    for (const a of appointments.data ?? []) if (!map.has(a.patient.userId)) map.set(a.patient.userId, a.patient.name ?? 'Unnamed patient');
+    for (const a of appointments.data ?? []) if (!map.has(a.patient.userId)) map.set(a.patient.userId, a.patient.name ?? translate(text, 'unnamedPatient'));
     return [...map.entries()].map(([userId, name]) => ({ userId, name })).sort((a, b) => a.name.localeCompare(b.name));
   }, [appointments.data]);
   return { ...appointments, patients };
 };
 
 export function FacilityPatientPicker({ id, facilityId, value, onChange }: { id: string; facilityId: string; value: PickedPatient | null; onChange: (p: PickedPatient | null) => void }) {
+  const t = useT(text);
   const { patients, isLoading, error } = useFacilityPatients(facilityId);
   if (isLoading) return <Loading rows={1} />;
-  if (error) return <Notice tone="error">{errorText(error, 'Patients could not be loaded.')}</Notice>;
+  if (error) return <Notice tone="error">{errorText(error, t('patientsLoadFailed'))}</Notice>;
   return (
     <select id={id} className={SELECT} value={value?.userId ?? ''} onChange={(e) => onChange(patients.find((p) => p.userId === e.target.value) ?? null)}>
-      <option value="">{patients.length ? 'Choose a patient' : 'No patients with appointments here'}</option>
+      <option value="">{patients.length ? t('choosePatient') : t('noPatientsHere')}</option>
       {patients.map((p) => <option key={p.userId} value={p.userId}>{p.name}</option>)}
     </select>
   );

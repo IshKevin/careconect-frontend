@@ -1,18 +1,28 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Activity, CheckCircle2, ClipboardList, FileHeart, Paperclip, Pill, Search, ShieldAlert } from 'lucide-react';
 import { useAuthHooks } from '@/hooks/useAuth';
 import api from '@/lib/api/api';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
-import { Empty, Loading, Notice, PageHeader, Section, StatCard, StatusBadge, formatDate } from '@/components/dashboard/common';
+import { Empty, ErrorState, Loading, PageHeader, Section, StatCard, StatusBadge, formatDate } from '@/components/dashboard/common';
 import { cn } from '@/lib/utils';
 import RecordSource from '@/components/patient/RecordSource';
+import { useT } from '@/i18n/I18nProvider';
+import text from '@/i18n/messages/healthRecord';
+import statusText from '@/i18n/messages/status';
+
+const SEVERITY_KEY: Record<string, keyof typeof text.en> = {
+  mild: 'severityMild',
+  moderate: 'severityModerate',
+  severe: 'severitySevere',
+  critical: 'severityCritical',
+};
 
 const selectClass =
-  'h-10 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
+  'h-11 rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
 
 type HistoryItem = {
   historyId: string;
@@ -26,38 +36,35 @@ type HistoryItem = {
 };
 
 export default function MedicalHistoryPage() {
+  const t = useT(text);
+  const ts = useT(statusText);
   const { user } = useAuthHooks();
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   // UI-only state (doesn't change your backend behavior)
   const [q, setQ] = useState('');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name'>('newest');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'resolved' | 'ongoing'>('all');
 
-  useEffect(() => {
-    const fetchHistory = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await api.get('/patient/medical-history');
-        setHistory(Array.isArray(response?.data?.data) ? response.data.data : []);
-      } catch (err: unknown) {
-        let msg = 'Failed to fetch medical history';
-        if (typeof err === 'string') msg = err;
-        else if (err && typeof err === 'object' && 'response' in err) {
-          const axiosErr = err as { response: { data?: { message?: string } } };
-          if (axiosErr.response.data?.message) msg = axiosErr.response.data.message;
-        } else if (err instanceof Error) msg = err.message;
-        setError(msg);
-        setHistory([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchHistory();
+  const fetchHistory = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await api.get('/patient/medical-history');
+      setHistory(Array.isArray(response?.data?.data) ? response.data.data : []);
+    } catch (err: unknown) {
+      setError(err ?? true);
+      setHistory([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchHistory();
+  }, [fetchHistory]);
 
   const filtered = useMemo(() => {
     let list = [...history];
@@ -93,13 +100,14 @@ export default function MedicalHistoryPage() {
 
   const severityDot = (sev?: string) => {
     const v = (sev ?? '').toLowerCase();
+    const label = SEVERITY_KEY[v] ? t(SEVERITY_KEY[v]) : sev ?? '—';
     const c =
       v === 'severe' ? 'bg-rose-500' :
         v === 'moderate' ? 'bg-amber-500' :
           v === 'mild' ? 'bg-emerald-500' : 'bg-slate-300';
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs capitalize text-slate-600">
-        <span className={cn('size-2 rounded-full', c)} /> {sev ?? '—'}
+      <span className="inline-flex items-center gap-1.5 text-xs text-slate-600">
+        <span className={cn('size-2 rounded-full', c)} aria-hidden /> {t('severityLabel', { severity: label })}
       </span>
     );
   };
@@ -107,44 +115,42 @@ export default function MedicalHistoryPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Medical history"
-        description="Conditions recorded by your care team, with onset and resolution dates."
+        title={t('historyTitle')}
+        description={t('historyDescription')}
         actions={
           <>
-            <Button variant="outline" asChild>
-              <Link href="/patient/allergies"><ShieldAlert /> Allergies</Link>
+            <Button variant="outline" size="lg" asChild>
+              <Link href="/patient/allergies"><ShieldAlert aria-hidden /> {t('allergiesLink')}</Link>
             </Button>
-            <Button variant="outline" asChild>
-              <Link href="/patient/medications"><Pill /> Medications</Link>
+            <Button variant="outline" size="lg" asChild>
+              <Link href="/patient/medications"><Pill aria-hidden /> {t('medicationsLink')}</Link>
             </Button>
           </>
         }
       />
 
-      {error && <Notice tone="error">{error}</Notice>}
-
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Records" value={loading ? '—' : history.length} icon={ClipboardList} />
-        <StatCard label="Active" value={loading ? '—' : countBy('active')} icon={Activity} tone="green" />
-        <StatCard label="Ongoing" value={loading ? '—' : countBy('ongoing')} icon={FileHeart} tone="amber" />
-        <StatCard label="Resolved" value={loading ? '—' : countBy('resolved')} icon={CheckCircle2} tone="gray" />
+        <StatCard label={t('statRecords')} value={loading || error ? '—' : history.length} icon={ClipboardList} />
+        <StatCard label={t('statActive')} value={loading || error ? '—' : countBy('active')} icon={Activity} tone="green" />
+        <StatCard label={t('statOngoing')} value={loading || error ? '—' : countBy('ongoing')} icon={FileHeart} tone="amber" />
+        <StatCard label={t('statResolved')} value={loading || error ? '—' : countBy('resolved')} icon={CheckCircle2} tone="gray" />
       </div>
 
       <Section
-        title="History"
-        description={`Showing ${filtered.length} record${filtered.length === 1 ? '' : 's'}`}
+        title={t('historySection')}
+        description={t('showingCount', { count: filtered.length })}
         flush
       >
         {/* Toolbar */}
         <div className="flex flex-col gap-3 border-b border-border p-4 md:flex-row md:items-center md:justify-between">
           <div className="relative w-full md:max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search conditions or notes…"
-              className="pl-9"
-              aria-label="Search conditions or notes"
+              placeholder={t('searchPlaceholder')}
+              className="h-11 pl-9"
+              aria-label={t('searchLabel')}
             />
           </div>
 
@@ -153,32 +159,32 @@ export default function MedicalHistoryPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'resolved' | 'ongoing')}
               className={selectClass}
-              aria-label="Filter by status"
+              aria-label={t('filterStatus')}
             >
-              <option value="all">All status</option>
-              <option value="active">Active</option>
-              <option value="ongoing">Ongoing</option>
-              <option value="resolved">Resolved</option>
+              <option value="all">{t('allStatuses')}</option>
+              <option value="active">{ts('active')}</option>
+              <option value="ongoing">{ts('ongoing')}</option>
+              <option value="resolved">{ts('resolved')}</option>
             </select>
 
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'name')}
               className={selectClass}
-              aria-label="Sort"
+              aria-label={t('sortLabel')}
             >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-              <option value="name">Name A–Z</option>
+              <option value="newest">{t('sortNewest')}</option>
+              <option value="oldest">{t('sortOldest')}</option>
+              <option value="name">{t('sortName')}</option>
             </select>
 
             {(q || statusFilter !== 'all' || sortBy !== 'newest') && (
               <Button
                 variant="ghost"
-                className="col-span-2 sm:col-span-1"
+                className="col-span-2 h-11 sm:col-span-1"
                 onClick={() => { setQ(''); setStatusFilter('all'); setSortBy('newest'); }}
               >
-                Reset
+                {t('reset')}
               </Button>
             )}
           </div>
@@ -186,11 +192,11 @@ export default function MedicalHistoryPage() {
 
         {loading ? (
           <div className="p-5"><Loading rows={4} /></div>
+        ) : error ? (
+          <ErrorState error={error === true ? undefined : error} onRetry={() => fetchHistory()} />
         ) : filtered.length === 0 ? (
           <Empty icon={FileHeart}>
-            {history.length === 0
-              ? 'No medical history found. Conditions your doctor records will appear here.'
-              : 'No records match your search.'}
+            {history.length === 0 ? t('historyEmpty') : t('noMatch')}
           </Empty>
         ) : (
           <ul className="divide-y divide-border">
@@ -202,8 +208,9 @@ export default function MedicalHistoryPage() {
                   <RecordSource item={item} />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Onset {formatDate(item.onsetDate)}
-                  {item.resolutionDate && <> · Resolved {formatDate(item.resolutionDate)}</>}
+                  {item.resolutionDate
+                    ? t('onsetResolved', { date: formatDate(item.onsetDate), resolved: formatDate(item.resolutionDate) })
+                    : t('onset', { date: formatDate(item.onsetDate) })}
                 </p>
                 {(item.severity || item.notes) && (
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
@@ -220,10 +227,10 @@ export default function MedicalHistoryPage() {
                         href={a.url || '#'}
                         target={a.url ? '_blank' : undefined}
                         rel={a.url ? 'noopener noreferrer' : undefined}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1 text-xs text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={(e) => { if (!a.url) e.preventDefault(); }}
                       >
-                        <Paperclip className="size-3.5" /> {a.name || `File ${idx + 1}`}
+                        <Paperclip className="size-3.5" aria-hidden /> {a.name || t('fileNumber', { number: idx + 1 })}
                       </a>
                     ))}
                   </div>
