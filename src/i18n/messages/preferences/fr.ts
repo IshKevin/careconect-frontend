@@ -1,0 +1,41 @@
+// DRAFT translation written by developers (AI-assisted). Must be reviewed by a native speaker before release.
+import type en from './en';
+import type { Dict } from '../../types';
+
+const fr: Dict<typeof en> = {
+  title: 'Préférences',
+  description: 'Langue, taille du texte et rappels. Enregistrés sur votre compte, ils s’appliquent sur tous vos appareils.',
+  saved: 'Préférences enregistrées',
+  emergencyTitle: 'En cas d’urgence',
+  emergencyDescription: 'Quand vous envoyez un SOS, ou qu’une urgence est détectée dans vos suivis ou vos réponses.',
+  emailContacts: 'Prévenir mes contacts d’urgence par e-mail',
+  emailContactsHint: 'Seuls les contacts ayant confirmé leur e-mail sont prévenus. L’e-mail donne votre nom, l’heure et, si vous la partagez, votre position. Il ne dit jamais ce qui ne va pas.',
+  manageContacts: 'Gérer les contacts',
+  emailContactsAria: 'Prévenir mes contacts d’urgence par e-mail en cas d’urgence',
+  remindersTitle: 'Rappels de rendez-vous',
+  remindersDescription: 'Les rappels indiquent seulement la date et l’heure, jamais le motif de la consultation.',
+  sendReminder: 'M’envoyer un rappel avant chaque rendez-vous',
+  remindersAria: 'Rappels de rendez-vous',
+  howLongBefore: 'Combien de temps avant',
+  hours: 'Heures avant : {count}',
+  days: 'Jours avant : {count}',
+  oneHour: '1 heure avant',
+  oneDay: '1 jour avant',
+  contactBy: 'Me contacter par',
+  channelEmail: 'E-mail',
+  channelSms: 'SMS',
+  channelPhone: 'Appel téléphonique',
+  channelApp: 'Notification de l’application',
+  emailOnlyForNow: 'Pour l’instant, les rappels sont envoyés uniquement par e-mail. Votre choix est enregistré pour quand d’autres canaux seront ajoutés.',
+  languageTitle: 'Langue et texte',
+  language: 'Langue',
+  languageHint: 'Le site, l’application mobile, les SMS et les e-mails utilisent cette langue.',
+  draftNote: 'Les textes en kinyarwanda et en français sont nouveaux et sont en cours de relecture.',
+  textSize: 'Taille du texte',
+  sizeNormal: 'Normale',
+  sizeLarge: 'Grande',
+  sizeLarger: 'Très grande',
+  savePreferences: 'Enregistrer les préférences',
+  consentLink: 'Choix de confidentialité et de consentement',
+};
+export default fr;

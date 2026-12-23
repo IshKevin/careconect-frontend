@@ -1,0 +1,41 @@
+// DRAFT translation written by developers (AI-assisted). Must be reviewed by a native speaker before release.
+import type en from './en';
+import type { Dict } from '../../types';
+
+const rw: Dict<typeof en> = {
+  title: 'Ibyo nkunda',
+  description: 'Ururimi, ingano y’inyandiko n’urwibutso. Bibikwa kuri konti yawe, bigakora kuri telefoni na mudasobwa zose.',
+  saved: 'Ibyo ukunda byabitswe',
+  emergencyTitle: 'Mu gihe cy’ubutabazi bwihutirwa',
+  emergencyDescription: 'Iyo wohereje SOS, cyangwa hagaragaye ikibazo cyihutirwa mu byo wasubije.',
+  emailContacts: 'Menyesha abo guhamagara mu byihutirwa kuri email',
+  emailContactsHint: 'Hamenyeshwa gusa abemeje email yabo. Email ivuga izina ryawe, isaha n’aho uri niba wabyemeye. Ntivuga na rimwe uburwayi bwawe.',
+  manageContacts: 'Genzura abo guhamagara',
+  emailContactsAria: 'Menyesha abo guhamagara mu byihutirwa kuri email',
+  remindersTitle: 'Kwibutswa gahunda',
+  remindersDescription: 'Urwibutso ruvuga itariki n’isaha gusa, ntiruvuga impamvu ugiye kwa muganga.',
+  sendReminder: 'Unyibutse mbere ya buri gahunda',
+  remindersAria: 'Kwibutswa gahunda',
+  howLongBefore: 'Mbere y’igihe kingana iki',
+  hours: 'Amasaha mbere: {count}',
+  days: 'Iminsi mbere: {count}',
+  oneHour: 'Isaha imwe mbere',
+  oneDay: 'Umunsi umwe mbere',
+  contactBy: 'Mumenyeshe binyuze kuri',
+  channelEmail: 'Email',
+  channelSms: 'SMS',
+  channelPhone: 'Guhamagarwa kuri telefoni',
+  channelApp: 'Ubutumwa muri porogaramu',
+  emailOnlyForNow: 'Kugeza ubu, urwibutso rwoherezwa kuri email gusa. Icyo wahisemo kirabitswe, kizakoreshwa ubundi buryo nibumara kuboneka.',
+  languageTitle: 'Ururimi n’inyandiko',
+  language: 'Ururimi',
+  languageHint: 'Urubuga, porogaramu ya telefoni, SMS na email bikoresha uru rurimi.',
+  draftNote: 'Inyandiko z’Ikinyarwanda n’Igifaransa ni nshya, ziracyagenzurwa n’abazi neza izo ndimi.',
+  textSize: 'Ingano y’inyandiko',
+  sizeNormal: 'Isanzwe',
+  sizeLarge: 'Nini',
+  sizeLarger: 'Nini cyane',
+  savePreferences: 'Bika ibyo nkunda',
+  consentLink: 'Ibanga n’uburenganzira',
+};
+export default rw;
