@@ -49,7 +49,7 @@ export function InsuranceDesk({ facilityId }: { facilityId?: string }) {
                     {c.patientName ?? `Patient ${shortId(c.patientUserId)}`}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {c.insurerName ?? 'Insurer not listed'} · member {c.memberNumber}{c.policyNumber ? ` · policy ${c.policyNumber}` : ''} · added {day(c.createdAt)}
+                    {c.insurerName ?? 'Insurer not listed'} · member {c.memberNumber}{c.policyNumber ? ` · policy ${c.policyNumber}` : ''}{c.householdHeadName ? ` · household head ${c.householdHeadName}` : ''}{c.coverageYear ? ` · year ${c.coverageYear}` : ''} · added {day(c.createdAt)}
                   </p>
                 </div>
                 <Button size="sm" variant="outline"
@@ -116,7 +116,7 @@ function PatientCoverages({ patientId }: { patientId: string }) {
                   {c.insurerName ?? 'Insurer not listed'} <StatusBadge value={c.status} label={COVERAGE_STATUS_TEXT[c.status]} />
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Member {c.memberNumber}{c.policyNumber ? ` · policy ${c.policyNumber}` : ''}{c.groupNumber ? ` · group ${c.groupNumber}` : ''} · holder: {HOLDERS[c.holder] ?? c.holder}
+                  Member {c.memberNumber}{c.policyNumber ? ` · policy ${c.policyNumber}` : ''}{c.groupNumber ? ` · group ${c.groupNumber}` : ''}{c.householdHeadName ? ` · household head ${c.householdHeadName}` : ''}{c.coverageYear ? ` · year ${c.coverageYear}` : ''} · holder: {HOLDERS[c.holder] ?? c.holder}
                   {c.validFrom || c.validTo ? ` · patient says valid ${day(c.validFrom)} to ${day(c.validTo)}` : ''}
                 </p>
                 {c.verification ? (

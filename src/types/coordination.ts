@@ -1,3 +1,4 @@
+import type { CoPaymentRule } from '@/contracts/generated/payments/payments.v1';
 // Section 13: care coordination and external integrations.
 // Shapes match careconect-bn/src/routes/care-coordination.router.ts and the services it calls
 // (integration-partner, insurance, claims, sponsor-verification, identity).
@@ -57,6 +58,10 @@ export interface Insurer {
   eligibilityPartnerId: string | null;
   eligibilityPartnerName: string | null;
   eligibilityIntegrationActive: boolean;
+  /** cbhi: Mutuelle de Santé (community-based health insurance). */
+  scheme?: string | null;
+  /** DRAFT co-payment rule set by an admin; a suggestion only. */
+  copayRule?: CoPaymentRule | null;
 }
 
 export interface InsurerInput {
@@ -64,6 +69,7 @@ export interface InsurerInput {
   kind: InsurerKind;
   active?: boolean;
   eligibilityPartnerId?: string | null;
+  copayRule?: CoPaymentRule | null;
 }
 
 // ---- coverages (CC08, CC09) ----
@@ -90,6 +96,10 @@ export interface Coverage {
   policyNumber: string | null;
   groupNumber: string | null;
   holder: CoverageHolder;
+  // Mutuelle de Santé only: as written on the card, checked by facility staff.
+  scheme?: string | null;
+  householdHeadName?: string | null;
+  coverageYear?: string | null;
   validFrom: string | null;
   validTo: string | null;
   status: CoverageStatus;

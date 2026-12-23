@@ -4,12 +4,13 @@ import { toast } from 'sonner';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuthHooks } from '@/hooks/useAuth';
 import api from '@/lib/api/api';
-import { AlertTriangle, CheckCircle2, Download, FileText, RefreshCcw, Search, CreditCard, Receipt, Wallet } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileText, RefreshCcw, Search, CreditCard, Receipt, Smartphone, Wallet } from 'lucide-react';
 import { apiErrorMessage, downloadInvoicePdf, useInitiatePayment } from '@/hooks/usePayments';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { DataTable, Empty, Notice, PageHeader, Section, StatCard, StatusBadge, formatRwf } from '@/components/dashboard/common';
 import { DemoPaymentDialog } from '@/components/payments/DemoPaymentDialog';
+import { MobileMoneyDialog } from '@/components/payments/MobileMoneyDialog';
 
 const DEMO_PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_DEMO_PAYMENTS_ENABLED === 'true';
 
@@ -28,6 +29,10 @@ type Invoice = {
   invoiceStatus?: 'pending' | 'paid' | 'cancelled';  // what the API returns
   invoiceDate?: string;  // YYYY-MM-DD
   totalAmount: number | string;
+  // When the facility split the bill with an insurer (for example Mutuelle de Santé), the patient pays amountDue.
+  insurerShare?: string | null;
+  patientShare?: string | null;
+  amountDue?: string | number;
   currency?: string;
   dueDate?: string;      // ISO
   createdAt?: string;    // ISO
@@ -49,6 +54,7 @@ export default function InvoicesPage() {
   const [status, setStatus] = useState<'all' | 'paid' | 'unpaid' | 'overdue'>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'amount_desc' | 'amount_asc'>('newest');
   const [demoInvoice, setDemoInvoice] = useState<Invoice | null>(null);
+  const [mobileInvoice, setMobileInvoice] = useState<Invoice | null>(null);
 
   useEffect(() => {
     const fetchInvoices = async () => {
@@ -160,7 +166,7 @@ export default function InvoicesPage() {
       const s = deriveStatus(inv);
       if (s === 'unpaid' || s === 'overdue') {
         acc.open += 1;
-        acc.due += Number(inv.totalAmount) || 0;
+        acc.due += Number(inv.amountDue ?? inv.totalAmount) || 0;
       }
       if (s === 'overdue') acc.overdue += 1;
       if (s === 'paid') acc.paid += 1;
@@ -269,7 +275,12 @@ export default function InvoicesPage() {
                     <td className="whitespace-nowrap text-slate-600">{fmtDate(inv.createdAt)}</td>
                     <td className="whitespace-nowrap text-slate-600">{fmtDate(inv.dueDate)}</td>
                     <td><StatusBadge value={s} className={STATUS_OVERRIDE[s]} /></td>
-                    <td className="whitespace-nowrap text-right font-medium tabular-nums text-slate-900">{fmtMoney(inv.totalAmount, inv.currency)}</td>
+                    <td className="whitespace-nowrap text-right font-medium tabular-nums text-slate-900">
+                      {fmtMoney(inv.amountDue ?? inv.totalAmount, inv.currency)}
+                      {inv.insurerShare != null ? (
+                        <p className="text-xs font-normal text-muted-foreground">Insurer pays {fmtMoney(inv.insurerShare, inv.currency)} of {fmtMoney(inv.totalAmount, inv.currency)}</p>
+                      ) : null}
+                    </td>
                     <td>
                       <div className="flex justify-end gap-2">
                         {inv.pdfUrl ? (
@@ -288,6 +299,9 @@ export default function InvoicesPage() {
                           <>
                             <Button size="sm" onClick={() => handlePay(inv)} disabled={initiatePayment.isPending}>
                               <CreditCard /> Pay now
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => setMobileInvoice(inv)}>
+                              <Smartphone /> Mobile money
                             </Button>
                             {DEMO_PAYMENTS_ENABLED ? (
                               <Button
@@ -319,6 +333,18 @@ export default function InvoicesPage() {
           </DataTable>
         )}
       </Section>
+
+      <MobileMoneyDialog
+        invoice={mobileInvoice ? { invoiceId: mobileInvoice.invoiceId, invoiceNumber: mobileInvoice.invoiceNumber, amountDue: mobileInvoice.amountDue ?? mobileInvoice.totalAmount } : null}
+        defaultPhone={user.phoneNumber}
+        open={Boolean(mobileInvoice)}
+        onOpenChange={(open) => { if (!open) setMobileInvoice(null); }}
+        onPaid={(invoiceId, paidAt) => {
+          setInvoices((current) =>
+            current.map((invoice) => invoice.invoiceId === invoiceId ? { ...invoice, invoiceStatus: 'paid', status: 'paid', paidAt } : invoice),
+          );
+        }}
+      />
 
       <DemoPaymentDialog
         invoice={demoInvoice}

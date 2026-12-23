@@ -5,6 +5,8 @@ import { useFeatures } from '@/hooks/usePlatform';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
+import { DistrictSelect } from '@/components/ui/DistrictSelect';
+import { canonicalDistrict } from '@/lib/rwanda-locations';
 import { Notice } from '@/components/dashboard/common';
 import { fail, run } from '@/components/pharmacy-lab/shared';
 import { usePharmacyDirectory, usePLMutation } from '@/hooks/usePharmacyLab';
@@ -34,7 +36,7 @@ export function SendToPharmacy({ prescriptionId }: { prescriptionId: string }) {
     if (!facilityId) return fail('Choose a pharmacy.');
     if (fulfilment === 'delivery' && (address.trim().length < 5 || !deliveryDistrict.trim())) return fail('Enter the delivery address and district.');
     const body: SendPrescriptionInput = { prescriptionId, facilityId, fulfilment };
-    if (fulfilment === 'delivery') Object.assign(body, { deliveryAddress: address.trim(), deliveryDistrict: deliveryDistrict.trim() });
+    if (fulfilment === 'delivery') Object.assign(body, { deliveryAddress: address.trim(), deliveryDistrict: canonicalDistrict(deliveryDistrict) ?? undefined });
     const r = await run(send.mutateAsync(body), 'Sent. The pharmacy will check it and confirm what they have.');
     if (r) { setSent(true); setOpen(false); }
   };
@@ -53,10 +55,10 @@ export function SendToPharmacy({ prescriptionId }: { prescriptionId: string }) {
         ) : <span className="text-xs text-muted-foreground">Delivery is paused at the moment.</span>}
       </div>
       {fulfilment === 'collection' ? (
-        <label className="block space-y-1 text-sm"><span className="font-medium">District (optional)</span><Input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="e.g. Gasabo" /></label>
+        <label className="block space-y-1 text-sm"><span className="font-medium">District (optional)</span><DistrictSelect value={district} onChange={(d) => setDistrict(d ?? '')} emptyLabel="Any district" /></label>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm"><span className="font-medium">Delivery district</span><Input value={deliveryDistrict} onChange={(e) => setDeliveryDistrict(e.target.value)} placeholder="e.g. Gasabo" /></label>
+          <label className="space-y-1 text-sm"><span className="font-medium">Delivery district</span><DistrictSelect value={deliveryDistrict} onChange={(d) => setDeliveryDistrict(d ?? '')} /></label>
           <label className="space-y-1 text-sm"><span className="font-medium">Delivery address</span><Input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} /></label>
         </div>
       )}

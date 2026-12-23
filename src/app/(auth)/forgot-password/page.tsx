@@ -7,11 +7,16 @@ import { Button } from '@/components/ui/Button';
 import { Notice, errorText } from '@/components/dashboard/common';
 import { AuthShell, authInputClass } from '@/components/Auth/AuthShell';
 import { requestPasswordReset } from '@/lib/api/password';
+import { SmsReset } from '@/components/Auth/SmsReset';
+import { PHONE_AUTH_TEXT } from '@/features/phone-auth/strings';
+import { PORTAL } from '@/lib/portal';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
+  // Patients and sponsors may recover by SMS (PF04); staff portals keep the email link only.
+  const [bySms, setBySms] = useState(false);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -25,6 +30,21 @@ export default function ForgotPasswordPage() {
       setError(errorText(err, 'We could not send the reset email. Please try again.'));
     }
   };
+
+  if (bySms) {
+    return (
+      <AuthShell
+        title={PHONE_AUTH_TEXT.resetTitle}
+        footer={
+          <button type="button" onClick={() => setBySms(false)} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+            <ArrowLeft className="size-4" /> {PHONE_AUTH_TEXT.resetByEmail}
+          </button>
+        }
+      >
+        <SmsReset />
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell
@@ -53,6 +73,11 @@ export default function ForgotPasswordPage() {
           <Button type="submit" size="lg" disabled={state === 'sending'} className="w-full">
             {state === 'sending' ? 'Sending…' : 'Send reset link'}
           </Button>
+          {PORTAL === 'app' ? (
+            <button type="button" onClick={() => setBySms(true)} className="w-full text-center text-sm font-medium text-brand-700 hover:underline">
+              {PHONE_AUTH_TEXT.resetBySms}
+            </button>
+          ) : null}
         </form>
       )}
     </AuthShell>

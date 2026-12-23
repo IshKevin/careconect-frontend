@@ -1,5 +1,6 @@
 import type { OpeningHours } from './facility';
 import type { PrescriptionItem } from './clinical';
+import type { RwandaDistrict } from '@/contracts/generated/common/common.v1';
 
 // Section 10: pharmacy (PH01–PH12) and laboratory (LAB01–LAB08). Shapes follow careconect-bn
 // src/services/pharmacy.service.ts and laboratory.service.ts.
@@ -162,7 +163,7 @@ export interface SendPrescriptionInput {
   facilityId: string;
   fulfilment: Fulfilment;
   deliveryAddress?: string;
-  deliveryDistrict?: string;
+  deliveryDistrict?: RwandaDistrict;
 }
 
 export interface PharmacyProduct {

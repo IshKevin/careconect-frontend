@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { RegisterForm } from '@/components/Auth/RegisterForm';
 import { AuthShell } from '@/components/Auth/AuthShell';
+import { PHONE_AUTH_TEXT } from '@/features/phone-auth/strings';
+import { PORTAL } from '@/lib/portal';
 
 export default function RegisterPage() {
   return (
@@ -22,6 +24,12 @@ export default function RegisterPage() {
         </p>
       }
     >
+      {PORTAL === 'app' ? (
+        <div className="mb-5 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-sm text-brand-900">
+          {PHONE_AUTH_TEXT.noEmailRegister}{' '}
+          <Link href="/login" className="font-semibold underline underline-offset-4">{PHONE_AUTH_TEXT.noEmailRegisterLink}</Link>
+        </div>
+      ) : null}
       <RegisterForm />
     </AuthShell>
   );

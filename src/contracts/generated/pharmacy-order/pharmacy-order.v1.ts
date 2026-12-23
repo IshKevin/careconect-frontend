@@ -172,7 +172,40 @@ export interface SendPrescriptionRequest {
   facilityId: string;
   fulfilment: Fulfilment;
   deliveryAddress?: string;
-  deliveryDistrict?: string;
+  /**
+   * One of Rwanda's 30 districts, written as the district's official name. RwandaDistrictsByProvince says which province each is in.
+   */
+  deliveryDistrict?:
+    | "Gasabo"
+    | "Kicukiro"
+    | "Nyarugenge"
+    | "Burera"
+    | "Gakenke"
+    | "Gicumbi"
+    | "Musanze"
+    | "Rulindo"
+    | "Gisagara"
+    | "Huye"
+    | "Kamonyi"
+    | "Muhanga"
+    | "Nyamagabe"
+    | "Nyanza"
+    | "Nyaruguru"
+    | "Ruhango"
+    | "Bugesera"
+    | "Gatsibo"
+    | "Kayonza"
+    | "Kirehe"
+    | "Ngoma"
+    | "Nyagatare"
+    | "Rwamagana"
+    | "Karongi"
+    | "Ngororero"
+    | "Nyabihu"
+    | "Nyamasheke"
+    | "Rubavu"
+    | "Rusizi"
+    | "Rutsiro";
 }
 /**
  * Patient withdraws an order (only while sent or accepted).

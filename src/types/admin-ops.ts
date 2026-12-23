@@ -1,4 +1,5 @@
 import type { WorkWaiting } from './platform';
+import type { RwandaDistrict } from '@/contracts/generated/common/common.v1';
 
 // Shapes for the admin dashboard, facilities, refunds and reconciliation endpoints.
 
@@ -76,7 +77,7 @@ export interface FacilityCreateInput {
   name: string;
   facilityType: FacilityType;
   registrationNumber: string;
-  district?: string;
+  district?: RwandaDistrict;
   contactEmail?: string;
   contactPhone?: string;
 }
@@ -149,7 +150,7 @@ export interface OrganizationCreateInput {
   name: string;
   registrationNumber: string;
   organizationType?: OrganizationType;
-  district?: string;
+  district?: RwandaDistrict;
   contactEmail?: string;
   contactPhone?: string;
 }

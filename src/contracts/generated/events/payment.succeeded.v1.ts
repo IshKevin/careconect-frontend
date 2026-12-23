@@ -13,7 +13,7 @@ export type PaymentSucceededVersion1 = IsanoMedEventEnvelopeVersion1 & {
     invoiceId: string | null;
     payerUserId: string;
     amount: Money;
-    provider: "pesapal" | "demo";
+    provider: "pesapal" | "demo" | "mtn_momo" | "airtel_money";
   };
 };
 

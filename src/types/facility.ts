@@ -1,5 +1,6 @@
 // Section 9: facility workspace. Shapes as the API returns them (careconect-bn facility routes).
 import type { FacilityType, MembershipRole, OrganizationStatus, OrganizationType, VerificationStatus } from './admin-ops';
+import type { RwandaDistrict } from '@/contracts/generated/common/common.v1';
 
 export type Weekday = '0' | '1' | '2' | '3' | '4' | '5' | '6';
 export type OpeningHours = Partial<Record<Weekday, { open: string; close: string }>>;
@@ -46,10 +47,18 @@ export interface FacilityProfile {
   offersCollection?: boolean;
   offersDelivery?: boolean;
   deliveryDistricts?: string[] | null;
+  // Rwanda: the province follows from the district; sector, cell and village are free text for now.
+  province?: string | null;
+  sector?: string | null;
+  cell?: string | null;
+  village?: string | null;
 }
 
 export interface ProfileInput {
-  district?: string | null;
+  district?: RwandaDistrict | null;
+  sector?: string | null;
+  cell?: string | null;
+  village?: string | null;
   address?: string | null;
   latitude?: number | null;
   longitude?: number | null;
@@ -59,7 +68,7 @@ export interface ProfileInput {
   contactPhone?: string | null;
   offersCollection?: boolean;
   offersDelivery?: boolean;
-  deliveryDistricts?: string[] | null;
+  deliveryDistricts?: RwandaDistrict[] | null;
 }
 
 // ---- FA01 registration ----
@@ -70,7 +79,7 @@ export interface RegistrationInput {
   facilityName: string;
   facilityType: FacilityType;
   facilityRegistrationNumber: string;
-  district?: string;
+  district?: RwandaDistrict;
   address?: string;
   contactEmail?: string;
   contactPhone?: string;
@@ -255,6 +264,10 @@ export interface BillingInvoice {
   doctorName: string | null;
   patientName: string | null;
   refunded: string;
+  patientId?: string;
+  /** Set when staff split the bill with an insurer (Mutuelle de Santé, RSSB, private). */
+  insurerShare?: string | null;
+  patientShare?: string | null;
 }
 export interface FacilityBilling {
   facility: { facilityId: string; name: string; settlementAccountRef: string | null };

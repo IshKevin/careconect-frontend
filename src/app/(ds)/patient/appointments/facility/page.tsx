@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Building2, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
+import { DistrictSelect } from '@/components/ui/DistrictSelect';
 import { Empty, Loading, Notice, PageHeader, Section, errorText, formatRwf } from '@/components/dashboard/common';
 import { LABEL, SELECT, hhmm, kigaliToday, label } from '@/components/facility/ops/shared';
 import { useBookServiceAppointment, useDirectory, useDirectoryFacility, useServiceSlots } from '@/hooks/useFacilityOps';
@@ -105,7 +106,7 @@ function BookAtFacility() {
               }}
             >
               <label className="space-y-1.5 sm:col-span-2"><span className={LABEL}>Name</span><Input value={filters.q} onChange={(e) => setFilters((s) => ({ ...s, q: e.target.value }))} /></label>
-              <label className="space-y-1.5"><span className={LABEL}>District</span><Input value={filters.district} onChange={(e) => setFilters((s) => ({ ...s, district: e.target.value }))} /></label>
+              <label className="space-y-1.5"><span className={LABEL}>District</span><DistrictSelect value={filters.district} onChange={(d) => setFilters((s) => ({ ...s, district: d ?? '' }))} emptyLabel="Any district" /></label>
               <label className="space-y-1.5">
                 <span className={LABEL}>Type</span>
                 <select className={SELECT} value={filters.type} onChange={(e) => setFilters((s) => ({ ...s, type: e.target.value }))}>

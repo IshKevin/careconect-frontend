@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Input as UiInput } from '@/components/ui/input';
 import { Textarea as UiTextarea } from '@/components/ui/textarea';
 import { Loading, Notice, PageHeader, Section, StatusBadge, formatDate } from '@/components/dashboard/common';
+import { DistrictSelect } from '@/components/ui/DistrictSelect';
+import { PROVINCE_LABELS, canonicalDistrict, provinceOf } from '@/lib/rwanda-locations';
 
 interface Profile {
   userId: string;
@@ -26,8 +28,18 @@ interface Profile {
     dateOfBirth?: string | null;
     gender?: string | null;
     address?: string | null;
+    // Rwanda: district from the official list; sector, cell and village as written.
+    location?: { province: string | null; district: string | null; sector: string | null; cell: string | null; village: string | null } | null;
   };
 }
+
+type LocationForm = { district: string; sector: string; cell: string; village: string };
+const toLocationForm = (p?: Profile['profile'] | null): LocationForm => ({
+  district: p?.location?.district ?? '',
+  sector: p?.location?.sector ?? '',
+  cell: p?.location?.cell ?? '',
+  village: p?.location?.village ?? '',
+});
 
 interface UpdateProfile {
   profile: {
@@ -48,6 +60,7 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [loc, setLoc] = useState<LocationForm>(toLocationForm(null));
 
   const [updateData, setUpdateData] = useState<UpdateProfile>({
     profile: {
@@ -79,6 +92,7 @@ export default function ProfilePage() {
 
         if (fetchedProfile && fetchedProfile.profile) {
           setProfile(fetchedProfile);
+          setLoc(toLocationForm(fetchedProfile.profile));
           setUpdateData({
             profile: {
               firstName: fetchedProfile.profile.firstName || '',
@@ -128,6 +142,12 @@ export default function ProfilePage() {
         dateOfBirth: updateData.profile.dateOfBirth || null,
         gender: updateData.profile.gender || null,
         address: updateData.profile.address?.trim() || null,
+        location: {
+          district: canonicalDistrict(loc.district),
+          sector: loc.sector.trim() || null,
+          cell: loc.cell.trim() || null,
+          village: loc.village.trim() || null,
+        },
       });
       let updatedProfile: Profile | null = null;
 
@@ -140,7 +160,19 @@ export default function ProfilePage() {
       }
 
       if (updatedProfile) {
-        const savedProfile = updatedProfile;
+        const savedProfile: Profile = {
+          ...updatedProfile,
+          profile: {
+            ...updatedProfile.profile,
+            location: {
+              province: provinceOf(loc.district),
+              district: canonicalDistrict(loc.district),
+              sector: loc.sector.trim() || null,
+              cell: loc.cell.trim() || null,
+              village: loc.village.trim() || null,
+            },
+          },
+        };
         setProfile(savedProfile);
         setUpdateData((current) => ({
           ...current,
@@ -201,6 +233,7 @@ export default function ProfilePage() {
   };
 
   const handleCancelEdit = () => {
+    setLoc(toLocationForm(profile?.profile));
     if (profile && profile.profile) {
       setUpdateData({
         profile: {
@@ -294,6 +327,11 @@ export default function ProfilePage() {
                 value={profile.profile?.dateOfBirth ? formatDate(profile.profile.dateOfBirth) : null}
               />
               <Info label="Gender" value={profile.profile?.gender} capitalize />
+              <Info label="District" value={profile.profile?.location?.district ?? null} />
+              <Info label="Province" value={provinceOf(profile.profile?.location?.district) ? PROVINCE_LABELS[provinceOf(profile.profile?.location?.district)!] : null} />
+              <Info label="Sector" value={profile.profile?.location?.sector ?? null} />
+              <Info label="Cell" value={profile.profile?.location?.cell ?? null} />
+              <Info label="Village" value={profile.profile?.location?.village ?? null} />
               <div className="sm:col-span-2">
                 <Info label="Address" value={profile.profile?.address} />
               </div>
@@ -338,8 +376,20 @@ export default function ProfilePage() {
               <Field label="Phone number">
                 <UiInput type="tel" name="phoneNumber" value={updateData.phoneNumber} onChange={handleInputChange} />
               </Field>
+              <Field label="District">
+                <DistrictSelect value={loc.district} onChange={(d) => setLoc((s) => ({ ...s, district: d ?? '' }))} emptyLabel="Not set" />
+              </Field>
+              <Field label="Sector (umurenge)">
+                <UiInput value={loc.sector} onChange={(e) => setLoc((s) => ({ ...s, sector: e.target.value }))} maxLength={100} />
+              </Field>
+              <Field label="Cell (akagari)">
+                <UiInput value={loc.cell} onChange={(e) => setLoc((s) => ({ ...s, cell: e.target.value }))} maxLength={100} />
+              </Field>
+              <Field label="Village (umudugudu)">
+                <UiInput value={loc.village} onChange={(e) => setLoc((s) => ({ ...s, village: e.target.value }))} maxLength={100} />
+              </Field>
               <div className="sm:col-span-2">
-                <Field label="Address">
+                <Field label="House, street or landmark">
                   <UiTextarea name="address" value={updateData.profile.address} onChange={handleInputChange} rows={3} />
                 </Field>
               </div>

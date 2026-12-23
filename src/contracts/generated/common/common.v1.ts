@@ -56,6 +56,50 @@ export type MaskedContact = string;
  * via the `definition` "UserType".
  */
 export type UserType = "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+/**
+ * One of Rwanda's five provinces (Kigali City counts as one). Codes, not display names; apps show the name in the reader's language.
+ *
+ * This interface was referenced by `IsanoMedCommonTypesVersion1`'s JSON-Schema
+ * via the `definition` "RwandaProvince".
+ */
+export type RwandaProvince = "kigali" | "northern" | "southern" | "eastern" | "western";
+/**
+ * One of Rwanda's 30 districts, written as the district's official name. RwandaDistrictsByProvince says which province each is in.
+ *
+ * This interface was referenced by `IsanoMedCommonTypesVersion1`'s JSON-Schema
+ * via the `definition` "RwandaDistrict".
+ */
+export type RwandaDistrict =
+  | "Gasabo"
+  | "Kicukiro"
+  | "Nyarugenge"
+  | "Burera"
+  | "Gakenke"
+  | "Gicumbi"
+  | "Musanze"
+  | "Rulindo"
+  | "Gisagara"
+  | "Huye"
+  | "Kamonyi"
+  | "Muhanga"
+  | "Nyamagabe"
+  | "Nyanza"
+  | "Nyaruguru"
+  | "Ruhango"
+  | "Bugesera"
+  | "Gatsibo"
+  | "Kayonza"
+  | "Kirehe"
+  | "Ngoma"
+  | "Nyagatare"
+  | "Rwamagana"
+  | "Karongi"
+  | "Ngororero"
+  | "Nyabihu"
+  | "Nyamasheke"
+  | "Rubavu"
+  | "Rusizi"
+  | "Rutsiro";
 
 /**
  * Types every other contract uses. See README.md in this folder.
@@ -70,6 +114,99 @@ export interface IsanoMedCommonTypesVersion1 {
 export interface Money {
   amount: Amount;
   currency: Currency;
+}
+/**
+ * The one list of which districts are in which province. Every app keeps a constant of this exact type, so a change here fails their type check until they follow it. scripts/validate.mjs checks it names each RwandaDistrict once.
+ *
+ * This interface was referenced by `IsanoMedCommonTypesVersion1`'s JSON-Schema
+ * via the `definition` "RwandaDistrictsByProvince".
+ */
+export interface RwandaDistrictsByProvince {
+  /**
+   * @minItems 3
+   * @maxItems 3
+   */
+  kigali: [
+    "Gasabo" | "Kicukiro" | "Nyarugenge",
+    "Gasabo" | "Kicukiro" | "Nyarugenge",
+    "Gasabo" | "Kicukiro" | "Nyarugenge"
+  ];
+  /**
+   * @minItems 5
+   * @maxItems 5
+   */
+  northern: [
+    "Burera" | "Gakenke" | "Gicumbi" | "Musanze" | "Rulindo",
+    "Burera" | "Gakenke" | "Gicumbi" | "Musanze" | "Rulindo",
+    "Burera" | "Gakenke" | "Gicumbi" | "Musanze" | "Rulindo",
+    "Burera" | "Gakenke" | "Gicumbi" | "Musanze" | "Rulindo",
+    "Burera" | "Gakenke" | "Gicumbi" | "Musanze" | "Rulindo"
+  ];
+  /**
+   * @minItems 8
+   * @maxItems 8
+   */
+  southern: [
+    "Gisagara" | "Huye" | "Kamonyi" | "Muhanga" | "Nyamagabe" | "Nyanza" | "Nyaruguru" | "Ruhango",
+    "Gisagara" | "Huye" | "Kamonyi" | "Muhanga" | "Nyamagabe" | "Nyanza" | "Nyaruguru" | "Ruhango",
+    "Gisagara" | "Huye" | "Kamonyi" | "Muhanga" | "Nyamagabe" | "Nyanza" | "Nyaruguru" | "Ruhango",
+    "Gisagara" | "Huye" | "Kamonyi" | "Muhanga" | "Nyamagabe" | "Nyanza" | "Nyaruguru" | "Ruhango",
+    "Gisagara" | "Huye" | "Kamonyi" | "Muhanga" | "Nyamagabe" | "Nyanza" | "Nyaruguru" | "Ruhango",
+    "Gisagara" | "Huye" | "Kamonyi" | "Muhanga" | "Nyamagabe" | "Nyanza" | "Nyaruguru" | "Ruhango",
+    "Gisagara" | "Huye" | "Kamonyi" | "Muhanga" | "Nyamagabe" | "Nyanza" | "Nyaruguru" | "Ruhango",
+    "Gisagara" | "Huye" | "Kamonyi" | "Muhanga" | "Nyamagabe" | "Nyanza" | "Nyaruguru" | "Ruhango"
+  ];
+  /**
+   * @minItems 7
+   * @maxItems 7
+   */
+  eastern: [
+    "Bugesera" | "Gatsibo" | "Kayonza" | "Kirehe" | "Ngoma" | "Nyagatare" | "Rwamagana",
+    "Bugesera" | "Gatsibo" | "Kayonza" | "Kirehe" | "Ngoma" | "Nyagatare" | "Rwamagana",
+    "Bugesera" | "Gatsibo" | "Kayonza" | "Kirehe" | "Ngoma" | "Nyagatare" | "Rwamagana",
+    "Bugesera" | "Gatsibo" | "Kayonza" | "Kirehe" | "Ngoma" | "Nyagatare" | "Rwamagana",
+    "Bugesera" | "Gatsibo" | "Kayonza" | "Kirehe" | "Ngoma" | "Nyagatare" | "Rwamagana",
+    "Bugesera" | "Gatsibo" | "Kayonza" | "Kirehe" | "Ngoma" | "Nyagatare" | "Rwamagana",
+    "Bugesera" | "Gatsibo" | "Kayonza" | "Kirehe" | "Ngoma" | "Nyagatare" | "Rwamagana"
+  ];
+  /**
+   * @minItems 7
+   * @maxItems 7
+   */
+  western: [
+    "Karongi" | "Ngororero" | "Nyabihu" | "Nyamasheke" | "Rubavu" | "Rusizi" | "Rutsiro",
+    "Karongi" | "Ngororero" | "Nyabihu" | "Nyamasheke" | "Rubavu" | "Rusizi" | "Rutsiro",
+    "Karongi" | "Ngororero" | "Nyabihu" | "Nyamasheke" | "Rubavu" | "Rusizi" | "Rutsiro",
+    "Karongi" | "Ngororero" | "Nyabihu" | "Nyamasheke" | "Rubavu" | "Rusizi" | "Rutsiro",
+    "Karongi" | "Ngororero" | "Nyabihu" | "Nyamasheke" | "Rubavu" | "Rusizi" | "Rutsiro",
+    "Karongi" | "Ngororero" | "Nyabihu" | "Nyamasheke" | "Rubavu" | "Rusizi" | "Rutsiro",
+    "Karongi" | "Ngororero" | "Nyabihu" | "Nyamasheke" | "Rubavu" | "Rusizi" | "Rutsiro"
+  ];
+}
+/**
+ * Where someone or something is in Rwanda. The district is from the shared list and the province follows from it. Sector, cell and village are free text until the official NISR list is imported.
+ *
+ * This interface was referenced by `IsanoMedCommonTypesVersion1`'s JSON-Schema
+ * via the `definition` "RwandaLocation".
+ */
+export interface RwandaLocation {
+  province: RwandaProvince | null;
+  district: RwandaDistrict | null;
+  sector: string | null;
+  cell: string | null;
+  village: string | null;
+}
+/**
+ * A location to save. The server works out the province from the district. Leave a field out to keep it; send null to clear it.
+ *
+ * This interface was referenced by `IsanoMedCommonTypesVersion1`'s JSON-Schema
+ * via the `definition` "RwandaLocationInput".
+ */
+export interface RwandaLocationInput {
+  district?: RwandaDistrict | null;
+  sector?: string | null;
+  cell?: string | null;
+  village?: string | null;
 }
 /**
  * Every successful backend response. `data` is the contract named for the endpoint.

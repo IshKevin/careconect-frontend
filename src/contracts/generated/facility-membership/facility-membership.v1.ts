@@ -221,7 +221,40 @@ export interface CreateOrganizationRequest {
   name: string;
   registrationNumber: string;
   organizationType?: OrganizationType;
-  district?: string;
+  /**
+   * One of Rwanda's 30 districts, written as the district's official name. RwandaDistrictsByProvince says which province each is in.
+   */
+  district?:
+    | "Gasabo"
+    | "Kicukiro"
+    | "Nyarugenge"
+    | "Burera"
+    | "Gakenke"
+    | "Gicumbi"
+    | "Musanze"
+    | "Rulindo"
+    | "Gisagara"
+    | "Huye"
+    | "Kamonyi"
+    | "Muhanga"
+    | "Nyamagabe"
+    | "Nyanza"
+    | "Nyaruguru"
+    | "Ruhango"
+    | "Bugesera"
+    | "Gatsibo"
+    | "Kayonza"
+    | "Kirehe"
+    | "Ngoma"
+    | "Nyagatare"
+    | "Rwamagana"
+    | "Karongi"
+    | "Ngororero"
+    | "Nyabihu"
+    | "Nyamasheke"
+    | "Rubavu"
+    | "Rusizi"
+    | "Rutsiro";
   contactEmail?: string;
   contactPhone?: string;
 }
@@ -235,7 +268,40 @@ export interface UpdateOrganizationRequest {
   name?: string;
   registrationNumber?: string;
   organizationType?: OrganizationType;
-  district?: string;
+  /**
+   * One of Rwanda's 30 districts, written as the district's official name. RwandaDistrictsByProvince says which province each is in.
+   */
+  district?:
+    | "Gasabo"
+    | "Kicukiro"
+    | "Nyarugenge"
+    | "Burera"
+    | "Gakenke"
+    | "Gicumbi"
+    | "Musanze"
+    | "Rulindo"
+    | "Gisagara"
+    | "Huye"
+    | "Kamonyi"
+    | "Muhanga"
+    | "Nyamagabe"
+    | "Nyanza"
+    | "Nyaruguru"
+    | "Ruhango"
+    | "Bugesera"
+    | "Gatsibo"
+    | "Kayonza"
+    | "Kirehe"
+    | "Ngoma"
+    | "Nyagatare"
+    | "Rwamagana"
+    | "Karongi"
+    | "Ngororero"
+    | "Nyabihu"
+    | "Nyamasheke"
+    | "Rubavu"
+    | "Rusizi"
+    | "Rutsiro";
   contactEmail?: string;
   contactPhone?: string;
   status?: OrganizationStatus;
@@ -303,7 +369,40 @@ export interface AdminCreateFacilityRequest {
   name: string;
   facilityType: FacilityType;
   registrationNumber: string;
-  district?: string;
+  /**
+   * One of Rwanda's 30 districts, written as the district's official name. RwandaDistrictsByProvince says which province each is in.
+   */
+  district?:
+    | "Gasabo"
+    | "Kicukiro"
+    | "Nyarugenge"
+    | "Burera"
+    | "Gakenke"
+    | "Gicumbi"
+    | "Musanze"
+    | "Rulindo"
+    | "Gisagara"
+    | "Huye"
+    | "Kamonyi"
+    | "Muhanga"
+    | "Nyamagabe"
+    | "Nyanza"
+    | "Nyaruguru"
+    | "Ruhango"
+    | "Bugesera"
+    | "Gatsibo"
+    | "Kayonza"
+    | "Kirehe"
+    | "Ngoma"
+    | "Nyagatare"
+    | "Rwamagana"
+    | "Karongi"
+    | "Ngororero"
+    | "Nyabihu"
+    | "Nyamasheke"
+    | "Rubavu"
+    | "Rusizi"
+    | "Rutsiro";
   contactEmail?: string;
   contactPhone?: string;
   settlementAccountRef?: string;
@@ -319,7 +418,40 @@ export interface AdminUpdateFacilityRequest {
   name?: string;
   facilityType?: FacilityType;
   registrationNumber?: string;
-  district?: string;
+  /**
+   * One of Rwanda's 30 districts, written as the district's official name. RwandaDistrictsByProvince says which province each is in.
+   */
+  district?:
+    | "Gasabo"
+    | "Kicukiro"
+    | "Nyarugenge"
+    | "Burera"
+    | "Gakenke"
+    | "Gicumbi"
+    | "Musanze"
+    | "Rulindo"
+    | "Gisagara"
+    | "Huye"
+    | "Kamonyi"
+    | "Muhanga"
+    | "Nyamagabe"
+    | "Nyanza"
+    | "Nyaruguru"
+    | "Ruhango"
+    | "Bugesera"
+    | "Gatsibo"
+    | "Kayonza"
+    | "Kirehe"
+    | "Ngoma"
+    | "Nyagatare"
+    | "Rwamagana"
+    | "Karongi"
+    | "Ngororero"
+    | "Nyabihu"
+    | "Nyamasheke"
+    | "Rubavu"
+    | "Rusizi"
+    | "Rutsiro";
   contactEmail?: string;
   contactPhone?: string;
   settlementAccountRef?: string;
@@ -443,7 +575,40 @@ export interface FacilityRegistrationRequest {
   facilityName: string;
   facilityType: FacilityType;
   facilityRegistrationNumber: string;
-  district?: string;
+  /**
+   * One of Rwanda's 30 districts, written as the district's official name. RwandaDistrictsByProvince says which province each is in.
+   */
+  district?:
+    | "Gasabo"
+    | "Kicukiro"
+    | "Nyarugenge"
+    | "Burera"
+    | "Gakenke"
+    | "Gicumbi"
+    | "Musanze"
+    | "Rulindo"
+    | "Gisagara"
+    | "Huye"
+    | "Kamonyi"
+    | "Muhanga"
+    | "Nyamagabe"
+    | "Nyanza"
+    | "Nyaruguru"
+    | "Ruhango"
+    | "Bugesera"
+    | "Gatsibo"
+    | "Kayonza"
+    | "Kirehe"
+    | "Ngoma"
+    | "Nyagatare"
+    | "Rwamagana"
+    | "Karongi"
+    | "Ngororero"
+    | "Nyabihu"
+    | "Nyamasheke"
+    | "Rubavu"
+    | "Rusizi"
+    | "Rutsiro";
   address?: string;
   contactEmail?: string;
   contactPhone?: string;
@@ -513,6 +678,13 @@ export interface FacilityProfile {
   facilityType: FacilityType;
   registrationNumber: string;
   district: string | null;
+  /**
+   * Worked out from the district; null when the district is not on the shared list (an older value waiting for review).
+   */
+  province?: ("kigali" | "northern" | "southern" | "eastern" | "western") | null;
+  sector?: string | null;
+  cell?: string | null;
+  village?: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
   verificationStatus: FacilityVerificationStatus;
@@ -560,7 +732,46 @@ export interface FacilityProfile {
  * via the `definition` "UpdateFacilityProfileRequest".
  */
 export interface UpdateFacilityProfileRequest {
-  district?: string | null;
+  district?:
+    | (
+        | "Gasabo"
+        | "Kicukiro"
+        | "Nyarugenge"
+        | "Burera"
+        | "Gakenke"
+        | "Gicumbi"
+        | "Musanze"
+        | "Rulindo"
+        | "Gisagara"
+        | "Huye"
+        | "Kamonyi"
+        | "Muhanga"
+        | "Nyamagabe"
+        | "Nyanza"
+        | "Nyaruguru"
+        | "Ruhango"
+        | "Bugesera"
+        | "Gatsibo"
+        | "Kayonza"
+        | "Kirehe"
+        | "Ngoma"
+        | "Nyagatare"
+        | "Rwamagana"
+        | "Karongi"
+        | "Ngororero"
+        | "Nyabihu"
+        | "Nyamasheke"
+        | "Rubavu"
+        | "Rusizi"
+        | "Rutsiro"
+      )
+    | null;
+  /**
+   * Free text until the official NISR list is imported.
+   */
+  sector?: string | null;
+  cell?: string | null;
+  village?: string | null;
   address?: string | null;
   latitude?: number | null;
   longitude?: number | null;
@@ -570,7 +781,40 @@ export interface UpdateFacilityProfileRequest {
   contactPhone?: string | null;
   offersCollection?: boolean;
   offersDelivery?: boolean;
-  deliveryDistricts?: string[] | null;
+  deliveryDistricts?:
+    | (
+        | "Gasabo"
+        | "Kicukiro"
+        | "Nyarugenge"
+        | "Burera"
+        | "Gakenke"
+        | "Gicumbi"
+        | "Musanze"
+        | "Rulindo"
+        | "Gisagara"
+        | "Huye"
+        | "Kamonyi"
+        | "Muhanga"
+        | "Nyamagabe"
+        | "Nyanza"
+        | "Nyaruguru"
+        | "Ruhango"
+        | "Bugesera"
+        | "Gatsibo"
+        | "Kayonza"
+        | "Kirehe"
+        | "Ngoma"
+        | "Nyagatare"
+        | "Rwamagana"
+        | "Karongi"
+        | "Ngororero"
+        | "Nyabihu"
+        | "Nyamasheke"
+        | "Rubavu"
+        | "Rusizi"
+        | "Rutsiro"
+      )[]
+    | null;
 }
 /**
  * The facility after the change, with the names of the fields that changed (empty when nothing changed).

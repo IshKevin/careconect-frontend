@@ -4,6 +4,11 @@
  * via the `definition` "AccountStatus".
  */
 export type AccountStatus = "active" | "inactive" | "suspended" | "pending_verification";
+/**
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneSignInResult".
+ */
+export type PhoneSignInResult = PhoneSignedIn | PhoneNeedsRegistration;
 
 /**
  * Registration, sign-in, token refresh, sign-out, password reset and change, email confirmation, and the signed-in account (/auth and /users/profile). See README.md in this folder.
@@ -25,7 +30,54 @@ export interface Profile {
    * Written as male, female or other; older rows may hold other text.
    */
   gender: string | null;
+  /**
+   * Street, house or landmark details. Province, district, sector, cell and village are in location.
+   */
   address: string | null;
+  location?: RwandaLocation;
+}
+/**
+ * Where someone or something is in Rwanda. The district is from the shared list and the province follows from it. Sector, cell and village are free text until the official NISR list is imported.
+ */
+export interface RwandaLocation {
+  province: ("kigali" | "northern" | "southern" | "eastern" | "western") | null;
+  district:
+    | (
+        | "Gasabo"
+        | "Kicukiro"
+        | "Nyarugenge"
+        | "Burera"
+        | "Gakenke"
+        | "Gicumbi"
+        | "Musanze"
+        | "Rulindo"
+        | "Gisagara"
+        | "Huye"
+        | "Kamonyi"
+        | "Muhanga"
+        | "Nyamagabe"
+        | "Nyanza"
+        | "Nyaruguru"
+        | "Ruhango"
+        | "Bugesera"
+        | "Gatsibo"
+        | "Kayonza"
+        | "Kirehe"
+        | "Ngoma"
+        | "Nyagatare"
+        | "Rwamagana"
+        | "Karongi"
+        | "Ngororero"
+        | "Nyabihu"
+        | "Nyamasheke"
+        | "Rubavu"
+        | "Rusizi"
+        | "Rutsiro"
+      )
+    | null;
+  sector: string | null;
+  cell: string | null;
+  village: string | null;
 }
 /**
  * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
@@ -53,7 +105,10 @@ export interface RegisterRequest {
  */
 export interface RegisteredUser {
   userId: string;
-  email: string;
+  /**
+   * Null for a patient or sponsor who signed up with a phone number only.
+   */
+  email: string | null;
   phoneNumber: string | null;
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
@@ -82,11 +137,14 @@ export interface RegisteredUser {
   profile: Profile;
 }
 /**
+ * Email and password (everyone), or a confirmed +250 phone number and password (patients and sponsors only). Send exactly one of email and phoneNumber.
+ *
  * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
  * via the `definition` "LoginRequest".
  */
 export interface LoginRequest {
-  email: string;
+  email?: string;
+  phoneNumber?: string;
   password: string;
 }
 /**
@@ -97,7 +155,10 @@ export interface LoginRequest {
  */
 export interface LoginUser {
   userId: string;
-  email: string;
+  /**
+   * Null for a patient or sponsor who signed up with a phone number only.
+   */
+  email: string | null;
   phoneNumber: string | null;
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
@@ -231,7 +292,10 @@ export interface EmailVerificationConfirmed {
  */
 export interface UserAccount {
   userId: string;
-  email: string;
+  /**
+   * Null for a patient or sponsor who signed up with a phone number only.
+   */
+  email: string | null;
   phoneNumber: string | null;
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
@@ -265,7 +329,10 @@ export interface UserAccount {
  */
 export interface CurrentUser {
   userId: string;
-  email: string;
+  /**
+   * Null for a patient or sponsor who signed up with a phone number only.
+   */
+  email: string | null;
   phoneNumber: string | null;
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
@@ -321,6 +388,49 @@ export interface UpdateMeRequest {
   dateOfBirth?: string | null;
   gender?: "male" | "female" | "other" | null;
   address?: string | null;
+  location?: RwandaLocationInput;
+}
+/**
+ * A location to save. The server works out the province from the district. Leave a field out to keep it; send null to clear it.
+ */
+export interface RwandaLocationInput {
+  district?:
+    | (
+        | "Gasabo"
+        | "Kicukiro"
+        | "Nyarugenge"
+        | "Burera"
+        | "Gakenke"
+        | "Gicumbi"
+        | "Musanze"
+        | "Rulindo"
+        | "Gisagara"
+        | "Huye"
+        | "Kamonyi"
+        | "Muhanga"
+        | "Nyamagabe"
+        | "Nyanza"
+        | "Nyaruguru"
+        | "Ruhango"
+        | "Bugesera"
+        | "Gatsibo"
+        | "Kayonza"
+        | "Kirehe"
+        | "Ngoma"
+        | "Nyagatare"
+        | "Rwamagana"
+        | "Karongi"
+        | "Ngororero"
+        | "Nyabihu"
+        | "Nyamasheke"
+        | "Rubavu"
+        | "Rusizi"
+        | "Rutsiro"
+      )
+    | null;
+  sector?: string | null;
+  cell?: string | null;
+  village?: string | null;
 }
 /**
  * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
@@ -342,4 +452,103 @@ export interface ProfileCompleteness {
  */
 export interface UserExistsResult {
   exists: boolean;
+}
+/**
+ * Whether sign-in by SMS code can be offered (an SMS provider is set up).
+ *
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneSignInOptions".
+ */
+export interface PhoneSignInOptions {
+  available: boolean;
+  codeLength: 6;
+  expiresInMinutes: number;
+}
+/**
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneCodeRequest".
+ */
+export interface PhoneCodeRequest {
+  /**
+   * A Rwandan mobile number. +250XXXXXXXXX, 07XXXXXXXX and 250XXXXXXXXX (spaces allowed) are accepted.
+   */
+  phoneNumber: string;
+  /**
+   * sign_in also starts sign-up for a new number. reset is account recovery.
+   */
+  purpose?: "sign_in" | "reset";
+}
+/**
+ * The same answer whether or not the number has an account.
+ *
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneCodeRequested".
+ */
+export interface PhoneCodeRequested {
+  /**
+   * The number, masked.
+   */
+  sentTo: string;
+  expiresInMinutes: number;
+  codeLength: 6;
+}
+/**
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneVerifyRequest".
+ */
+export interface PhoneVerifyRequest {
+  /**
+   * A Rwandan mobile number. +250XXXXXXXXX, 07XXXXXXXX and 250XXXXXXXXX (spaces allowed) are accepted.
+   */
+  phoneNumber: string;
+  code: string;
+}
+/**
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneSignedIn".
+ */
+export interface PhoneSignedIn {
+  status: "signed_in";
+  accessToken: string;
+  refreshToken: string;
+  user: LoginUser;
+}
+/**
+ * The number is proven but has no account: send the ticket with a name to /auth/phone/register within the time given.
+ *
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneNeedsRegistration".
+ */
+export interface PhoneNeedsRegistration {
+  status: "needs_registration";
+  registrationToken: string;
+  phoneNumber: string;
+  expiresInMinutes: number;
+}
+/**
+ * Creates a patient (default) or sponsor account for a proven number. Email and password are optional: without a password the account signs in by SMS code.
+ *
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneRegisterRequest".
+ */
+export interface PhoneRegisterRequest {
+  registrationToken: string;
+  firstName: string;
+  lastName: string;
+  email?: string;
+  password?: string;
+  userType?: "patient" | "sponsor";
+}
+/**
+ * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
+ * via the `definition` "PhoneResetPasswordRequest".
+ */
+export interface PhoneResetPasswordRequest {
+  /**
+   * A Rwandan mobile number. +250XXXXXXXXX, 07XXXXXXXX and 250XXXXXXXXX (spaces allowed) are accepted.
+   */
+  phoneNumber: string;
+  code: string;
+  newPassword: string;
+  confirmPassword: string;
 }
