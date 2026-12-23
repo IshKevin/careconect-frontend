@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Notice, errorText } from '@/components/dashboard/common';
 import { authInputClass } from '@/components/Auth/AuthShell';
-import { PHONE_AUTH_TEXT as T } from '@/features/phone-auth/strings';
+import { usePhoneAuthText } from '@/features/phone-auth/strings';
 import api from '@/lib/api/api';
 import { useAuth } from '@/lib/api/auth';
 import {
@@ -27,6 +27,7 @@ type Step = 'phone' | 'code' | 'register' | 'password';
 const label = 'mb-1.5 block text-sm font-medium text-slate-700';
 
 export function PhoneSignIn() {
+  const T = usePhoneAuthText();
   const router = useRouter();
   const { setUser, setTokens } = useAuth();
   const [step, setStep] = useState<Step>('phone');

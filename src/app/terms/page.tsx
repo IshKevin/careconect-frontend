@@ -4,7 +4,7 @@ export const metadata = { title: 'Terms of use · IsanoMed' };
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use">
+    <LegalPage title="terms">
       <section>
         <h2>The service</h2>
         <p>IsanoMed lets patients in Rwanda book appointments with doctors, hold video consultations, and pay invoices. A sponsor can pay for the care of a relative who has approved the link.</p>

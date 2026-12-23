@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from '@/lib/api/auth';
 import Providers from '@/components/Providers';
-import { I18nProvider, LangBoundary } from '@/i18n/I18nProvider';
+import { I18nProvider } from '@/i18n/I18nProvider';
 import { requestLang } from '@/i18n/server';
 import site from '@/i18n/messages/site';
 
@@ -30,7 +30,7 @@ export default async function RootLayout({
         <Providers>
           <I18nProvider initialLang={lang} chosen={chosen}>
             <AuthProvider>
-              <LangBoundary>{children}</LangBoundary>
+              {children}
             </AuthProvider>
           </I18nProvider>
         </Providers>

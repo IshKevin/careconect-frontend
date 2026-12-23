@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Notice, errorText } from '@/components/dashboard/common';
 import { authInputClass } from '@/components/Auth/AuthShell';
-import { PHONE_AUTH_TEXT as T } from '@/features/phone-auth/strings';
+import { usePhoneAuthText } from '@/features/phone-auth/strings';
 import { normalizeRwandaPhone, requestPhoneCode, resetPasswordWithCode } from '@/lib/api/phone-auth';
 import type { PhoneCodeRequested } from '@/contracts/generated/auth-identity/auth-identity.v1';
 
@@ -14,6 +14,7 @@ import type { PhoneCodeRequested } from '@/contracts/generated/auth-identity/aut
 const label = 'mb-1.5 block text-sm font-medium text-slate-700';
 
 export function SmsReset() {
+  const T = usePhoneAuthText();
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState<PhoneCodeRequested | null>(null);
   const [code, setCode] = useState('');

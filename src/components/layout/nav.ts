@@ -287,3 +287,20 @@ export const activeItem = (groups: NavGroup[], pathname: string): NavItem | unde
     items.filter((i) => pathname.startsWith(i.href + '/')).sort((a, b) => b.href.length - a.href.length)[0]
   );
 };
+
+/** Dictionary key (src/i18n/messages/nav) of each patient and sponsor menu entry and group, by href / label. */
+export const NAV_TEXT_KEY: Record<string, string> = {
+  '/patient': 'dashboard', '/sponsor': 'dashboard', '/patient/emergency': 'emergency',
+  Care: 'groupCare', 'Health record': 'groupRecord', Account: 'groupAccount',
+  '/patient/intake': 'intake', '/patient/appointments': 'appointments', '/patient/search': 'search',
+  '/patient/consultations': 'consultations', '/patient/care-plans': 'carePlans', '/patient/diagnoses': 'diagnoses',
+  '/patient/prescriptions': 'prescriptions', '/patient/pharmacy-orders': 'pharmacyOrders', '/patient/lab-results': 'labResults',
+  '/patient/referrals': 'referrals', '/patient/questions': 'questions', '/patient/messages': 'messages',
+  '/patient/timeline': 'timeline', '/patient/measurements': 'measurements', '/patient/symptoms': 'symptoms',
+  '/patient/medical-history': 'medicalHistory', '/patient/allergies': 'allergies', '/patient/medications': 'medications',
+  '/patient/emergency-contacts': 'emergencyContacts', '/patient/invoices': 'invoices', '/patient/insurance': 'insurance',
+  '/patient/sponsors': 'sponsors', '/patient/consents': 'consents', '/patient/access-history': 'accessHistory',
+  '/notifications': 'notifications', '/notifications/preferences': 'notificationSettings', '/patient/preferences': 'preferences',
+  '/patient/profile': 'profile', '/support': 'support', '/sponsor/links': 'patientLinks', '/sponsor/invoices': 'invoices',
+  '/sponsor/profile': 'verification',
+};

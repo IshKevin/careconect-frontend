@@ -4,7 +4,7 @@ export const metadata = { title: 'Privacy policy · IsanoMed' };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy">
+    <LegalPage title="privacy">
       <section>
         <h2>What we collect</h2>
         <ul>

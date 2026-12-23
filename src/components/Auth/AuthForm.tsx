@@ -3,38 +3,41 @@
 //@ts-nocheck
 'use client';
 
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { InputField } from './InputField';
 import { useAuthHooks } from '../../hooks/useAuth';
 import { LoginCredentials, RegisterCredentials } from '../../types/auth';
+import { useT } from '@/i18n/I18nProvider';
+import auth from '@/i18n/messages/auth';
+import common from '@/i18n/messages/common';
 import React from 'react';
 
 interface AuthFormProps {
   type: 'login' | 'register';
 }
 
-const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-const registerSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
-  phoneNumber: z
-    .string()
-    .min(10, 'Phone number must be at least 10 digits')
-    .regex(/^\+?\d+$/, 'Invalid phone number'),
-  userType: z.enum(['patient', 'sponsor', 'staff']),
-});
-
 export function AuthForm({ type }: AuthFormProps) {
+  const t = useT(auth);
+  const tc = useT(common);
   const { handleAuth, loading, error } = useAuthHooks();
-  const schema = type === 'login' ? loginSchema : registerSchema;
+
+  // Validation messages in the chosen language (the rules are unchanged).
+  const schema = useMemo(() => {
+    const login = z.object({
+      email: z.string().email(t('errEmail')),
+      password: z.string().min(6, t('errPasswordMin6')),
+    });
+    if (type === 'login') return login;
+    return login.extend({
+      firstName: z.string().min(1, t('errFirstName')),
+      lastName: z.string().min(1, t('errLastName')),
+      phoneNumber: z.string().min(10, t('errPhoneDigits')).regex(/^\+?\d+$/, t('errPhoneDigits')),
+      userType: z.enum(['patient', 'sponsor', 'staff']),
+    });
+  }, [t, type]);
 
   const {
     register,
@@ -54,16 +57,16 @@ export function AuthForm({ type }: AuthFormProps) {
       {type === 'register' && (
         <>
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-slate-700">I am joining as</legend>
+            <legend className="mb-2 text-sm font-medium text-slate-700">{t('joiningAs')}</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {[
-                { value: 'patient', title: 'Patient', text: 'I want care for myself' },
-                { value: 'sponsor', title: 'Sponsor', text: 'I pay for a relative' },
-                { value: 'staff', title: 'Facility staff', text: 'I run or work at a clinic’s front office' },
+                { value: 'patient', title: t('rolePatient'), text: t('rolePatientText') },
+                { value: 'sponsor', title: t('roleSponsor'), text: t('roleSponsorText') },
+                { value: 'staff', title: t('roleStaff'), text: t('roleStaffText') },
               ].map((option) => (
                 <label
                   key={option.value}
-                  className="cursor-pointer rounded-xl border border-input bg-white p-3 transition hover:border-brand-300 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500/20"
+                  className="cursor-pointer rounded-xl border border-input bg-white p-3 transition hover:border-brand-300 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
                 >
                   <input type="radio" value={option.value} {...register('userType')} className="sr-only" />
                   <span className="block text-sm font-semibold text-slate-900">{option.title}</span>
@@ -75,18 +78,18 @@ export function AuthForm({ type }: AuthFormProps) {
           </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <InputField label="First name" name="firstName" type="text" autoComplete="given-name" register={register} error={errors.firstName as any} required />
-            <InputField label="Last name" name="lastName" type="text" autoComplete="family-name" register={register} error={errors.lastName as any} required />
+            <InputField label={t('firstName')} name="firstName" type="text" autoComplete="given-name" register={register} error={errors.firstName as any} required />
+            <InputField label={t('lastName')} name="lastName" type="text" autoComplete="family-name" register={register} error={errors.lastName as any} required />
           </div>
 
-          <InputField label="Phone number" name="phoneNumber" type="tel" autoComplete="tel" placeholder="+2507XXXXXXXX" register={register} error={errors.phoneNumber as any} required />
+          <InputField label={t('phoneNumber')} name="phoneNumber" type="tel" autoComplete="tel" placeholder={t('phoneNumberPlaceholder')} register={register} error={errors.phoneNumber as any} required />
         </>
       )}
 
-      <InputField label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" register={register} error={errors.email as any} required />
+      <InputField label={t('email')} name="email" type="email" autoComplete="email" placeholder={t('emailPlaceholder')} register={register} error={errors.email as any} required />
 
       <InputField
-        label="Password"
+        label={t('passwordLabel')}
         name="password"
         type="password"
         autoComplete={type === 'login' ? 'current-password' : 'new-password'}
@@ -107,7 +110,7 @@ export function AuthForm({ type }: AuthFormProps) {
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden /> : null}
-        {loading ? 'Please wait…' : type === 'login' ? 'Sign in' : 'Create account'}
+        {loading ? t('pleaseWait') : type === 'login' ? tc('signIn') : t('createAccount')}
       </button>
     </form>
   );

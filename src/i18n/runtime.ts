@@ -2,7 +2,9 @@ import { DEFAULT_LANG, type Lang, type Messages } from './types';
 import { interpolate } from './interpolate';
 
 // The language in use, for plain functions outside React (formatters, error text). The I18nProvider sets
-// it before its children render and remounts them when it changes, so everything re-reads it.
+// it before its children render; components that show text read the language through useT/useI18n, so
+// they re-render (and call these functions again) when it changes. Nothing is remounted, so a video call
+// or a half-filled form survives a language change.
 let current: Lang = DEFAULT_LANG;
 
 export const currentLang = (): Lang => current;

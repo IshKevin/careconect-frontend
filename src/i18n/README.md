@@ -6,7 +6,7 @@ Every word the website shows comes from a dictionary here. Nothing is written di
 
     src/i18n/
       types.ts            Lang ('rw' | 'fr' | 'en'), Dict<T>, Messages<T>
-      I18nProvider.tsx    useI18n() (lang, setLang), useT(messages), LangBoundary
+      I18nProvider.tsx    useI18n() (lang, setLang), useT(messages)
       useLanguage.tsx     useChangeLanguage() (also saves a patient's preference), LanguagePreferenceSync
       server.ts           requestLang(): first language of a request (cookie, browser, Kinyarwanda)
       runtime.ts          currentLang(), translate() for plain functions outside components

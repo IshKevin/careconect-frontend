@@ -1,7 +1,12 @@
+'use client';
+
 import { FieldError, UseFormRegister } from 'react-hook-form';
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/I18nProvider';
+import auth from '@/i18n/messages/auth';
+import common from '@/i18n/messages/common';
 
 interface InputFieldProps {
   label: string;
@@ -16,6 +21,8 @@ interface InputFieldProps {
 }
 
 export function InputField({ label, name, type, register, error, required, placeholder, autoComplete }: InputFieldProps) {
+  const t = useT(auth);
+  const tc = useT(common);
   const [show, setShow] = useState(false);
   const isPassword = type === 'password';
 
@@ -31,7 +38,7 @@ export function InputField({ label, name, type, register, error, required, place
           id={name}
           placeholder={placeholder}
           autoComplete={autoComplete}
-          {...register(name, { required: required ? `${label} is required` : false })}
+          {...register(name, { required: required ? tc('required') : false })}
           className={cn(
             'block h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:outline-none focus:ring-4',
             error ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/15' : 'border-input focus:border-ring focus:ring-ring/15',
@@ -45,9 +52,9 @@ export function InputField({ label, name, type, register, error, required, place
             type="button"
             onClick={() => setShow((v) => !v)}
             className="absolute inset-y-0 right-0 grid w-11 place-items-center text-slate-400 hover:text-slate-600"
-            aria-label={show ? 'Hide password' : 'Show password'}
+            aria-label={show ? t('hidePassword') : t('showPassword')}
           >
-            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
           </button>
         ) : null}
       </div>

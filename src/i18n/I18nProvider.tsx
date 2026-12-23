@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { interpolate } from './interpolate';
 import { setCurrentLang } from './runtime';
 import { LANG_COOKIE, type Lang, type Messages } from './types';
@@ -60,8 +60,3 @@ export const useT = <T extends Record<string, string>>(messages: Messages<T>): T
   );
 };
 
-/** Re-mounts the page when the language changes, so text from plain functions (dates, money) updates too. */
-export function LangBoundary({ children }: { children: ReactNode }) {
-  const { lang } = useI18n();
-  return <Fragment key={lang}>{children}</Fragment>;
-}
