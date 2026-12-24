@@ -7,7 +7,6 @@ import {
   CalendarCheck,
   Video,
   Smartphone,
-  ShieldCheck,
   HeartHandshake,
   FileHeart,
   Stethoscope,

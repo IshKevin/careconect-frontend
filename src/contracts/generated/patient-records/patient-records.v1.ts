@@ -343,7 +343,7 @@ export interface PatientPreferences {
    */
   appointmentReminderTiming: number;
   appointmentReminders: boolean;
-  language: "en" | "rw";
+  language: "en" | "rw" | "fr";
   textSize: "normal" | "large" | "larger";
   notifyContactsInEmergency: boolean;
   /**
