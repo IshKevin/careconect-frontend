@@ -12,6 +12,8 @@ import type { IntakeAnswerValue, IntakeQuestion } from '@/types/intake';
 import { useI18n, useT } from '@/i18n/I18nProvider';
 import common from '@/i18n/messages/common';
 import text from '@/i18n/messages/intake';
+import aiText from '@/i18n/messages/aiHub';
+import { AiChip } from '@/components/ai/AiChip';
 
 // One screen per step. The server decides the next step, checks emergency answers first, and
 // keeps the questions to the approved list. Questions, options and emergency advice are approved
@@ -20,6 +22,7 @@ import text from '@/i18n/messages/intake';
 export default function IntakePage() {
   const t = useT(text);
   const tc = useT(common);
+  const ta = useT(aiText);
   const { lang } = useI18n();
   const { intakeId } = useParams<{ intakeId: string }>();
   const { data: intake, isLoading, error, refetch } = useIntake(intakeId);
@@ -106,6 +109,11 @@ export default function IntakePage() {
 
       {intake.status === 'in_progress' && intake.questions.length > 0 ? (
         <Section title={intake.stage === 'optional' ? t('moreQuestions') : t('question')} description={intake.stage === 'optional' ? t('optionalHint') : undefined}>
+          {intake.aiAssisted && intake.stage === 'optional' ? (
+            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-violet-50/60 px-3 py-2 text-xs text-muted-foreground">
+              <AiChip /> <span>{ta('aiQuestionsNote')}</span>
+            </div>
+          ) : null}
           {intake.note ? <Notice tone="warning" className="mb-4">{intake.note}</Notice> : null}
           <form onSubmit={onContinue} className="space-y-6">
             {intake.questions.map((q) => (
@@ -142,6 +150,9 @@ export default function IntakePage() {
         <Section title={t('sentTitle')}>
           <p className="flex items-center gap-2 text-sm text-emerald-700"><CheckCircle2 className="size-4" aria-hidden /> {t('doctorWillSee')}</p>
           <p className="mt-2 text-sm text-muted-foreground">{t('noAppointmentYet')} {t('ifWorse')}</p>
+          {intake.aiAssisted ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><AiChip /> <span>{ta('aiIntakeNote')}</span></div>
+          ) : null}
           <Button asChild variant="outline" className="mt-3 h-11"><Link href="/patient/search">{t('findDoctor')}</Link></Button>
           <div className="mt-4"><Answers answers={intake.answers} /></div>
         </Section>

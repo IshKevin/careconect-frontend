@@ -62,6 +62,13 @@ export type QualityCheckList = QualityCheck[];
  * via the `definition` "QualityIssueList".
  */
 export type QualityIssueList = QualityIssue[];
+/**
+ * GET /v1/operations: the operations series the caller can see, with whether they may read each now.
+ *
+ * This interface was referenced by `IsanoMedAnalyticsDatasetMetadataVersion1`'s JSON-Schema
+ * via the `definition` "OperationsSeriesList".
+ */
+export type OperationsSeriesList = OperationsSeriesSummary[];
 
 /**
  * The data platform's dataset catalogue as its API returns it: dataset entries and their fields, lineage, metric definitions, and data quality checks and issues. Every success is wrapped in the common SuccessEnvelope ({success: true, data}); `data` is the def named for the endpoint. See README.md in this folder.
@@ -2172,4 +2179,100 @@ export interface UpdateQualityIssueRequest {
   action: "acknowledge" | "assign";
   assignee?: string;
   note?: string | null;
+}
+/**
+ * GET /v1/collection: what the platform stored and built. Counts and times only.
+ *
+ * This interface was referenced by `IsanoMedAnalyticsDatasetMetadataVersion1`'s JSON-Schema
+ * via the `definition` "CollectionSummary".
+ */
+export interface CollectionSummary {
+  windowHours: number;
+  /**
+   * Every hour of the window by ingestion time, oldest first, zeros included.
+   */
+  perHour: {
+    /**
+     * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+     */
+    hour: string;
+    events: number;
+  }[];
+  /**
+   * The system each stored event came from (e.g. careconect-bn); the app or channel is not recorded.
+   */
+  bySource: {
+    source: string;
+    events: number;
+  }[];
+  byEntity: {
+    entity: string;
+    events: number;
+  }[];
+  layers: {
+    layer: "raw" | "staging" | "marts";
+    datasets: number;
+    rows: number | null;
+    lastBuiltAt: string | null;
+  }[];
+  lastIngest: {
+    at: string | null;
+    received: number | null;
+    stored: number | null;
+    rejected: number | null;
+  } | null;
+}
+/**
+ * This interface was referenced by `IsanoMedAnalyticsDatasetMetadataVersion1`'s JSON-Schema
+ * via the `definition` "OperationsMetric".
+ */
+export interface OperationsMetric {
+  id: string;
+  label: string;
+  kind: "count" | "rate" | "duration";
+  unit: string | null;
+  /**
+   * How the figure is combined across groups, when that matters.
+   */
+  note: string | null;
+}
+/**
+ * This interface was referenced by `IsanoMedAnalyticsDatasetMetadataVersion1`'s JSON-Schema
+ * via the `definition` "OperationsSeriesSummary".
+ */
+export interface OperationsSeriesSummary {
+  dataset: DatasetId;
+  title: string;
+  description: string;
+  classification: Classification;
+  timeField: "day" | "week" | "month";
+  metrics: OperationsMetric[];
+  access: DataAccess;
+}
+/**
+ * GET /v1/marts/:dataset/series?metric=&periods=1..60 (default 12)
+ *
+ * This interface was referenced by `IsanoMedAnalyticsDatasetMetadataVersion1`'s JSON-Schema
+ * via the `definition` "OperationsSeries".
+ */
+export interface OperationsSeries {
+  dataset: DatasetId;
+  title: string;
+  timeField: "day" | "week" | "month";
+  metric: OperationsMetric;
+  /**
+   * Oldest first. value is null when the period is suppressed (fewer records than suppression.below) or cannot be computed.
+   */
+  points: {
+    /**
+     * A calendar date in Rwanda (Africa/Kigali), YYYY-MM-DD.
+     */
+    period: string;
+    value: number | null;
+    suppressed: boolean;
+  }[];
+  suppressedPoints: number;
+  suppression: Suppression | null;
+  classification: Classification;
+  access: DataAccess;
 }

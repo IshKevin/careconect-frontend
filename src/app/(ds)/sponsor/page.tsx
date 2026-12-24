@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CheckCircle2,
   CreditCard,
+  HeartHandshake,
   Hourglass,
   Receipt,
   ShieldCheck,
@@ -22,7 +23,8 @@ import {
   Notice,
   PageHeader,
   Section,
-  StatCard,
+  StatCard, StatGrid,
+  Hero,
   StatusBadge,
   errorText,
   formatDate,
@@ -90,15 +92,16 @@ export default function SponsorDashboardPage() {
   const toPay = summary.pendingCount > 0;
   return (
     <div className="space-y-6">
-      <PageHeader
+      <Hero
+        icon={HeartHandshake}
         title={t('dashboardTitle')}
         description={t('dashboardDescription')}
         actions={
           <>
-            <Button asChild className="h-11" variant={toPay ? 'default' : 'outline'}>
+            <Button asChild size="lg" className="bg-white text-[#0f5f58] shadow-md hover:bg-white/90">
               <Link href="/sponsor/invoices"><CreditCard aria-hidden /> {toPay ? t('payInvoicesCount', { count: summary.pendingCount }) : t('allInvoices')}</Link>
             </Button>
-            <Button asChild className="h-11" variant="outline">
+            <Button asChild size="lg" variant="ghost" className="text-white ring-1 ring-white/40 hover:bg-white/15 hover:text-white">
               <Link href="/sponsor/links"><UserPlus aria-hidden /> {t('managePatientLinks')}</Link>
             </Button>
           </>
@@ -109,7 +112,7 @@ export default function SponsorDashboardPage() {
       {toPay ? (
         <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-amber-600" aria-hidden>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-amber-600" aria-hidden>
               <Wallet className="size-5" />
             </span>
             <div>
@@ -125,12 +128,12 @@ export default function SponsorDashboardPage() {
 
       <Notice>{t('noMedicalAccessNotice')}</Notice>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid>
         <StatCard label={t('statLinked')} value={data.linkedPatients.length} icon={Users} tone="blue" />
         <StatCard label={t('statWaiting')} value={data.pendingRequests.length} hint={t('statWaitingHint')} icon={Hourglass} tone="amber" />
         <StatCard label={t('statUnpaid')} value={summary.pendingCount} hint={formatRwf(summary.pendingAmount)} icon={Wallet} tone="red" />
         <StatCard label={t('statPaid')} value={summary.paidCount} hint={formatRwf(summary.paidAmount)} icon={CheckCircle2} tone="green" />
-      </div>
+      </StatGrid>
 
       <Section
         title={t('linkedPatients')}

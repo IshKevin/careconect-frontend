@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentType, ReactNode } from 'react';
+import { Children, isValidElement, type ComponentType, type ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, Info, TriangleAlert, Inbox, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/I18nProvider';
@@ -189,7 +189,7 @@ export function PageHeader({ title, description, actions }: { title: ReactNode; 
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">{title}</h2>
         {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -220,16 +220,16 @@ export function StatCard({
   tone?: Tone;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+    <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
         {Icon ? (
-          <span className={cn('grid size-9 place-items-center rounded-xl', ICON_TONE[tone])}>
-            <Icon className="size-[18px]" />
+          <span className={cn('grid size-10 place-items-center rounded-full', ICON_TONE[tone])}>
+            <Icon className="size-5" />
           </span>
         ) : null}
       </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
+      <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground tabular-nums">{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
@@ -252,10 +252,10 @@ export function Section({
   flush?: boolean;
 }) {
   return (
-    <section className={cn('overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+    <section className={cn('overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--shadow-card)]', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
         <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold text-slate-900">{title}</h3>
+          <h3 className="text-base font-semibold text-foreground">{title}</h3>
           {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
         </div>
         {action}
@@ -274,7 +274,7 @@ export function Notice({ tone = 'info', children, className }: { tone?: 'info' |
   }[tone];
   const Icon = tones.icon;
   return (
-    <div className={cn('flex gap-3 rounded-xl border px-4 py-3 text-sm', tones.box, className)} role={tone === 'error' ? 'alert' : 'status'}>
+    <div className={cn('flex gap-3 rounded-2xl border px-4 py-3 text-sm', tones.box, className)} role={tone === 'error' ? 'alert' : 'status'}>
       <Icon className={cn('mt-0.5 size-4 shrink-0', tones.iconClass)} aria-hidden />
       <div className="min-w-0">{children}</div>
     </div>
@@ -288,7 +288,7 @@ export function Loading({ label, rows = 3 }: { label?: string; rows?: number }) 
     <div className="space-y-3 py-2" aria-busy="true" aria-live="polite">
       <span className="sr-only">{label ?? tc('loading')}</span>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" style={{ opacity: 1 - i * 0.2 }} />
+        <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100" style={{ opacity: 1 - i * 0.2 }} />
       ))}
     </div>
   );
@@ -297,7 +297,7 @@ export function Loading({ label, rows = 3 }: { label?: string; rows?: number }) 
 export function Empty({ children, icon: Icon = Inbox, action }: { children: ReactNode; icon?: ComponentType<{ className?: string }>; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center">
-      <span className="grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-400">
+      <span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-brand-50 to-sky-50 text-brand-600 ring-8 ring-brand-50/40">
         <Icon className="size-6" aria-hidden />
       </span>
       <p className="max-w-sm text-sm text-muted-foreground">{children}</p>
@@ -310,7 +310,7 @@ export function Empty({ children, icon: Icon = Inbox, action }: { children: Reac
 export function DataTable({ children }: { children: ReactNode }) {
   return (
     <div className="relative -mx-px overflow-x-auto">
-      <table className="w-full text-left text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-border [&_tbody_tr:hover]:bg-slate-50/70 [&_td]:px-5 [&_td]:py-3 [&_td]:align-middle [&_th]:bg-slate-50/80 [&_th]:px-5 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-slate-500">
+      <table className="w-full text-left text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-border [&_tbody_tr:hover]:bg-muted/50 [&_td]:px-5 [&_td]:py-3 [&_td]:align-middle [&_th]:bg-muted/60 [&_th]:px-5 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-slate-500">
         {children}
       </table>
     </div>
@@ -322,19 +322,91 @@ export function ErrorState({ error, onRetry, message }: { error?: unknown; onRet
   const tc = useT(common);
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center" role="alert">
-      <span className="grid size-12 place-items-center rounded-2xl bg-rose-50 text-rose-500">
+      <span className="grid size-14 place-items-center rounded-full bg-rose-50 text-rose-500">
         <AlertCircle className="size-6" aria-hidden />
       </span>
-      <p className="max-w-sm text-sm text-slate-700">{message ?? (error ? errorText(error, tc('errorLoad')) : tc('errorLoad'))}</p>
+      <p className="max-w-sm text-sm text-foreground">{message ?? (error ? errorText(error, tc('errorLoad')) : tc('errorLoad'))}</p>
       {onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <RefreshCw className="size-4" aria-hidden /> {tc('retry')}
         </button>
       ) : null}
     </div>
   );
+}
+
+/** A calm single line when every list on a page is empty ("All caught up"). */
+export function AllCaughtUp({ title, children, icon: Icon = CheckCircle2 }: { title: ReactNode; children?: ReactNode; icon?: ComponentType<{ className?: string }> }) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-card p-4" role="status">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-emerald-600 ring-1 ring-emerald-200">
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="font-semibold text-foreground">{title}</p>
+        {children ? <p className="text-sm text-muted-foreground">{children}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+/** A gradient hero at the top of a page: greeting or title, one line, optional actions on the right. */
+export function Hero({
+  eyebrow,
+  title,
+  description,
+  actions,
+  children,
+  tone = 'brand',
+  icon: Icon,
+}: {
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+  tone?: 'brand' | 'ai';
+  icon?: ComponentType<{ className?: string }>;
+}) {
+  return (
+    <section className={cn('relative overflow-hidden rounded-3xl p-6 text-white shadow-[var(--shadow-raised)] sm:p-8', tone === 'ai' ? 'ai-gradient' : 'hero-gradient')}>
+      <svg aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-56 text-white/10" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="70" stroke="currentColor" strokeWidth="24" />
+        <circle cx="100" cy="100" r="22" fill="currentColor" />
+      </svg>
+      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 max-w-2xl">
+          {eyebrow ? <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/20">{eyebrow}</p> : null}
+          <h2 className="flex items-center gap-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            {Icon ? <Icon className="size-7 shrink-0" aria-hidden /> : null}
+            <span className="min-w-0">{title}</span>
+          </h2>
+          {description ? <div className="mt-2 text-[15px] leading-relaxed text-white/90">{description}</div> : null}
+        </div>
+        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      </div>
+      {children ? <div className="relative mt-6">{children}</div> : null}
+    </section>
+  );
+}
+
+/** Icon in a soft round tile, used in lists and action rows. */
+export function IconTile({ icon: Icon, tone = 'gray', className }: { icon: ComponentType<{ className?: string }>; tone?: Tone; className?: string }) {
+  return (
+    <span className={cn('grid size-11 shrink-0 place-items-center rounded-full', ICON_TONE[tone], className)}>
+      <Icon className="size-5" aria-hidden />
+    </span>
+  );
+}
+
+const STAT_COLS: Record<number, string> = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' };
+/** A row of StatCards that leaves out the ones showing 0 (no walls of zero cards). Nothing left: nothing shown. */
+export function StatGrid({ children, className }: { children: ReactNode; className?: string }) {
+  const items = Children.toArray(children).filter((c) => !(isValidElement(c) && (c.props as { value?: unknown }).value === 0));
+  if (items.length === 0) return null;
+  return <div className={cn('grid gap-4', STAT_COLS[Math.min(items.length, 4)], className)}>{items}</div>;
 }

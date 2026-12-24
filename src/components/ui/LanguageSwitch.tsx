@@ -27,7 +27,7 @@ export function LanguageSwitch({ className, compact = false, tone = 'light' }: {
         value={lang}
         onChange={(e) => isLang(e.target.value) && change(e.target.value)}
         className={cn(
-          'h-11 cursor-pointer appearance-none rounded-lg border py-0 pl-9 pr-8 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'h-11 cursor-pointer appearance-none rounded-full border py-0 pl-9 pr-8 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           tone === 'dark' ? 'border-white/25 bg-white/10 text-white hover:bg-white/15' : 'border-border bg-white text-slate-700 hover:bg-slate-50',
         )}
       >

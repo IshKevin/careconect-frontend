@@ -9,7 +9,7 @@ import { AlertTriangle, CheckCircle2, Download, FileText, RefreshCcw, Search, Cr
 import { downloadInvoicePdf, useInitiatePayment } from '@/hooks/usePayments';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
-import { DataTable, Empty, ErrorState, Notice, PageHeader, Section, StatCard, StatusBadge, errorText, formatDate, formatRwf } from '@/components/dashboard/common';
+import { DataTable, Empty, ErrorState, Notice, PageHeader, Section, StatCard, StatGrid, StatusBadge, errorText, formatDate, formatRwf } from '@/components/dashboard/common';
 import { formatNumber } from '@/i18n/format';
 import { useT } from '@/i18n/I18nProvider';
 import text from '@/i18n/messages/invoices';
@@ -177,12 +177,12 @@ export default function InvoicesPage() {
 
       {error && invoices.length > 0 ? <Notice tone="error">{errorText(error, t('loadFailed'))}</Notice> : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={t('statDue')} value={dash ? tc('dash') : formatRwf(summary.due)} icon={Wallet} tone="amber" />
+      <StatGrid>
+        <StatCard label={t('statDue')} value={dash ? tc('dash') : Number(summary.due) ? formatRwf(summary.due) : 0} icon={Wallet} tone="amber" />
         <StatCard label={t('statUnpaid')} value={dash ? tc('dash') : summary.open} hint={t('statUnpaidHint')} icon={Receipt} tone="blue" />
         <StatCard label={t('statOverdue')} value={dash ? tc('dash') : summary.overdue} hint={t('statOverdueHint')} icon={AlertTriangle} tone="red" />
         <StatCard label={t('statPaid')} value={dash ? tc('dash') : summary.paid} icon={CheckCircle2} tone="green" />
-      </div>
+      </StatGrid>
 
       <Section title={t('allInvoices')} description={t('shownCount', { count: filtered.length })} flush>
         {/* Toolbar */}

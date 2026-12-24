@@ -152,14 +152,14 @@ export interface AiUsageSummary {
   days: number;
   configured: boolean;
   byCapability: {
-    capability: "extract" | "interview" | "summary";
+    capability: "extract" | "interview" | "summary" | "explain" | "documents";
     status: "succeeded" | "failed";
     count: number;
     avgLatencyMs: number;
     rejectedItems: number;
   }[];
   errors: {
-    capability: "extract" | "interview" | "summary";
+    capability: "extract" | "interview" | "summary" | "explain" | "documents";
     errorCode: string | null;
     count: number;
   }[];
@@ -168,4 +168,32 @@ export interface AiUsageSummary {
     mode: "ai" | "fixed_form";
     count: number;
   }[];
+  /**
+   * Every UTC calendar day of the window, oldest first, zeros included.
+   */
+  perDay?: {
+    /**
+     * A calendar date in Rwanda (Africa/Kigali), YYYY-MM-DD.
+     */
+    day: string;
+    runs: number;
+    failed: number;
+    avgLatencyMs: number | null;
+  }[];
+  /**
+   * Patients by their current ai_assistance consent; never = no decision recorded.
+   */
+  consent?: {
+    granted: number;
+    withdrawn: number;
+    never: number;
+  };
+  /**
+   * Clinician feedback on AI results in the window, by the stored action name.
+   */
+  feedback?: {
+    approved: number;
+    edited: number;
+    rejected: number;
+  };
 }

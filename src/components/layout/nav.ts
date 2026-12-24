@@ -58,6 +58,8 @@ import {
   UserCheck,
   BellRing,
   BellDot,
+  Sparkles,
+  Database,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { FeatureKey } from '@/types/platform';
@@ -65,7 +67,8 @@ import type { FeatureKey } from '@/types/platform';
 /** responderOnly: shown only to people on the emergency responder roster (admins always are). */
 /** feature: hidden while that feature is switched off for the user (AD14). */
 export type NavItem = { name: string; href: string; icon: ComponentType<{ className?: string }>; responderOnly?: boolean; feature?: FeatureKey };
-export type NavGroup = { label?: string; items: NavItem[] };
+/** collapsed: the group starts folded (the "More" group); every labelled group can be folded and the choice is remembered. */
+export type NavGroup = { label?: string; collapsed?: boolean; items: NavItem[] };
 
 // Navigation per role. Hrefs must match pages under src/app/(ds).
 export const NAV: Record<string, NavGroup[]> = {
@@ -73,50 +76,58 @@ export const NAV: Record<string, NavGroup[]> = {
     {
       items: [
         { name: 'Dashboard', href: '/patient', icon: LayoutDashboard },
+        { name: 'Ask IsanoMed AI', href: '/patient/ai', icon: Sparkles },
         { name: 'Emergency (SOS)', href: '/patient/emergency', icon: Siren },
       ],
     },
     {
       label: 'Care',
       items: [
-        { name: 'Describe a concern', href: '/patient/intake', icon: MessageSquareText },
         { name: 'Appointments', href: '/patient/appointments', icon: CalendarDays },
         { name: 'Find a doctor', href: '/patient/search', icon: Search },
-        { name: 'Consultations', href: '/patient/consultations', icon: NotebookPen },
-        { name: 'Care plans', href: '/patient/care-plans', icon: ClipboardCheck },
-        { name: 'Diagnoses and plans', href: '/patient/diagnoses', icon: Stethoscope },
-        { name: 'Prescriptions', href: '/patient/prescriptions', icon: Pill },
-        { name: 'Pharmacy orders', href: '/patient/pharmacy-orders', icon: Store },
-        { name: 'Lab results', href: '/patient/lab-results', icon: FlaskConical },
-        { name: 'Referrals', href: '/patient/referrals', icon: ArrowRightLeft },
-        { name: 'Questions from my doctor', href: '/patient/questions', icon: HelpCircle },
+        { name: 'Describe a concern', href: '/patient/intake', icon: MessageSquareText },
         { name: 'Messages', href: '/patient/messages', icon: MessageSquare },
+        { name: 'Prescriptions', href: '/patient/prescriptions', icon: Pill },
+        { name: 'Lab results', href: '/patient/lab-results', icon: FlaskConical },
+        { name: 'Consultations', href: '/patient/consultations', icon: NotebookPen },
       ],
     },
     {
-      label: 'Health record',
+      label: 'My health',
       items: [
-        { name: 'Timeline', href: '/patient/timeline', icon: History },
         { name: 'Measurements', href: '/patient/measurements', icon: Activity },
         { name: 'Symptom check-in', href: '/patient/symptoms', icon: SymptomIcon },
-        { name: 'Medical history', href: '/patient/medical-history', icon: FileHeart },
-        { name: 'Allergies', href: '/patient/allergies', icon: ShieldAlert },
         { name: 'Medications', href: '/patient/medications', icon: Pill },
-        { name: 'Emergency contacts', href: '/patient/emergency-contacts', icon: PhoneCall },
+        { name: 'Allergies', href: '/patient/allergies', icon: ShieldAlert },
+        { name: 'Timeline', href: '/patient/timeline', icon: History },
       ],
     },
     {
       label: 'Account',
       items: [
         { name: 'Invoices', href: '/patient/invoices', icon: Receipt },
+        { name: 'My data', href: '/patient/my-data', icon: Database },
+        { name: 'Privacy & consent', href: '/patient/consents', icon: ShieldCheck },
+        { name: 'Profile', href: '/patient/profile', icon: UserRound },
+      ],
+    },
+    {
+      label: 'More',
+      collapsed: true,
+      items: [
+        { name: 'Care plans', href: '/patient/care-plans', icon: ClipboardCheck },
+        { name: 'Diagnoses and plans', href: '/patient/diagnoses', icon: Stethoscope },
+        { name: 'Pharmacy orders', href: '/patient/pharmacy-orders', icon: Store },
+        { name: 'Referrals', href: '/patient/referrals', icon: ArrowRightLeft },
+        { name: 'Questions from my doctor', href: '/patient/questions', icon: HelpCircle },
+        { name: 'Medical history', href: '/patient/medical-history', icon: FileHeart },
+        { name: 'Emergency contacts', href: '/patient/emergency-contacts', icon: PhoneCall },
         { name: 'Insurance', href: '/patient/insurance', icon: Umbrella },
         { name: 'Sponsors', href: '/patient/sponsors', icon: HeartHandshake },
-        { name: 'Privacy & consent', href: '/patient/consents', icon: ShieldCheck },
         { name: 'Who viewed my record', href: '/patient/access-history', icon: Eye },
         { name: 'Notifications', href: '/notifications', icon: Bell },
         { name: 'Notification settings', href: '/notifications/preferences', icon: BellRing },
         { name: 'Preferences', href: '/patient/preferences', icon: SlidersHorizontal },
-        { name: 'Profile', href: '/patient/profile', icon: UserRound },
         { name: 'Help & support', href: '/support', icon: LifeBuoy },
       ],
     },
@@ -207,6 +218,12 @@ export const NAV: Record<string, NavGroup[]> = {
         { name: 'Patient links', href: '/sponsor/links', icon: Link2 },
         { name: 'Invoices', href: '/sponsor/invoices', icon: Receipt },
         { name: 'Verification', href: '/sponsor/profile', icon: BadgeCheck },
+      ],
+    },
+    {
+      label: 'More',
+      collapsed: true,
+      items: [
         { name: 'Notifications', href: '/notifications', icon: Bell },
         { name: 'Notification settings', href: '/notifications/preferences', icon: BellRing },
         { name: 'Help & support', href: '/support', icon: HelpCircle },
@@ -291,7 +308,8 @@ export const activeItem = (groups: NavGroup[], pathname: string): NavItem | unde
 /** Dictionary key (src/i18n/messages/nav) of each patient and sponsor menu entry and group, by href / label. */
 export const NAV_TEXT_KEY: Record<string, string> = {
   '/patient': 'dashboard', '/sponsor': 'dashboard', '/patient/emergency': 'emergency',
-  Care: 'groupCare', 'Health record': 'groupRecord', Account: 'groupAccount',
+  Care: 'groupCare', 'Health record': 'groupRecord', 'My health': 'groupHealth', Account: 'groupAccount', More: 'groupMore',
+  '/patient/ai': 'ai', '/patient/my-data': 'myData',
   '/patient/intake': 'intake', '/patient/appointments': 'appointments', '/patient/search': 'search',
   '/patient/consultations': 'consultations', '/patient/care-plans': 'carePlans', '/patient/diagnoses': 'diagnoses',
   '/patient/prescriptions': 'prescriptions', '/patient/pharmacy-orders': 'pharmacyOrders', '/patient/lab-results': 'labResults',

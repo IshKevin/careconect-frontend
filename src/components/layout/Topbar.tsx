@@ -2,7 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
-import { LogOut, Menu, UserRound, ChevronDown } from 'lucide-react';
+import Link from 'next/link';
+import { LogOut, Menu, UserRound, ChevronDown, Siren } from 'lucide-react';
 import { useAuthHooks } from '@/hooks/useAuth';
 import {
   DropdownMenu,
@@ -16,6 +17,7 @@ import NotificationBell from '@/components/notifications/NotificationBell';
 import { NAV, activeItem } from './nav';
 import { PortalLink } from '@/components/ui/PortalLink';
 import { LanguageSwitch } from '@/components/ui/LanguageSwitch';
+import { ThemeChoice, ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useT } from '@/i18n/I18nProvider';
 import navText from '@/i18n/messages/nav';
 import common from '@/i18n/messages/common';
@@ -39,11 +41,11 @@ export default function Topbar({ onMenu }: { onMenu?: () => void }) {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-white/80 backdrop-blur-lg supports-[backdrop-filter]:bg-white/70">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-lg supports-[backdrop-filter]:bg-background/70">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
         <button
           onClick={onMenu}
-          className="-ml-2 grid size-11 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+          className="-ml-2 grid size-11 place-items-center rounded-full text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           aria-label={tc('openMenu')}
         >
           <Menu className="size-5" aria-hidden />
@@ -52,8 +54,19 @@ export default function Topbar({ onMenu }: { onMenu?: () => void }) {
         <h1 className="truncate text-base font-semibold text-slate-900 sm:text-lg">{title}</h1>
 
         {user ? (
-          <div className="ml-auto flex items-center gap-2">
-            <LanguageSwitch compact />
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            {user.userType === 'patient' && pathname !== '/patient/emergency' ? (
+              <Link
+                href="/patient/emergency"
+                aria-label={t('sosShortLabel')}
+                title={t('sosShortLabel')}
+                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              >
+                <Siren className="size-4" aria-hidden /> {t('sosShort')}
+              </Link>
+            ) : null}
+            <LanguageSwitch compact className="hidden sm:inline-flex" />
+            <ThemeToggle className="hidden sm:grid" />
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger className="flex min-h-11 items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -66,11 +79,19 @@ export default function Topbar({ onMenu }: { onMenu?: () => void }) {
                 </span>
                 <ChevronDown className="hidden size-4 text-slate-400 sm:block" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-72 rounded-2xl">
                 <DropdownMenuLabel className="font-normal">
                   <p className="text-sm font-medium text-slate-900">{name || tc('signedIn')}</p>
                   <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                 </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <div className="space-y-2 px-2 py-1.5 sm:hidden">
+                  <LanguageSwitch compact />
+                </div>
+                <div className="px-2 py-1.5">
+                  <p className="mb-1.5 text-xs font-medium text-muted-foreground">{t('themeLabel')}</p>
+                  <ThemeChoice />
+                </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <PortalLink href={role === 'nurse' ? '/clinical/profile' : role === 'staff' ? '/facility' : `/${role}/profile`.replace('/sponsor/profile', '/sponsor')}>

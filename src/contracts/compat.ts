@@ -31,6 +31,7 @@ import type * as Emerg from './generated/emergency-alert/emergency-alert.v1';
 import type * as Fac from './generated/facility-membership/facility-membership.v1';
 import type * as Notif from './generated/notification/notification.v1';
 import type * as Audit from './generated/audit-event/audit-event.v1';
+import type * as Support from './generated/patient-support/patient-support.v1';
 
 import type * as apiCore from '@/lib/api/api';
 import type * as users from '@/lib/api/users';
@@ -49,6 +50,7 @@ import type * as facilities from '@/lib/api/facilities';
 import type * as workspace from '@/lib/api/facility-workspace';
 import type * as admin from '@/lib/api/admin';
 import type * as notifications from '@/lib/api/notifications';
+import type * as aiData from '@/lib/api/ai-data';
 
 import type { LoginCredentials, RegisterCredentials } from '@/types/auth';
 import type { UpdateUserProfileRequest } from '@/types/user';
@@ -468,3 +470,10 @@ type _acknowledgeDeliveryRes = Assert<Extends<Notif.Delivery, Res<typeof notific
 type _auditLogs = Assert<Extends<Audit.AuditLogPage, Res<typeof admin.getAuditLogs>>>;
 type _facilityAudit = Assert<Extends<Audit.FacilityAuditPage, Res<typeof workspace.getFacilityAudit>>>;
 type _accessHistory = Assert<Extends<Audit.PatientAccessEvent[], Res<typeof health.getAccessHistory>>>;
+
+// ---------------------------------------------------------------- health education and AI explanations (Ask IsanoMed AI)
+type _education = Assert<Extends<Support.ArticleList, Res<typeof aiData.listEducation>>>;
+type _educationArticle = Assert<Extends<Support.Article, Res<typeof aiData.getEducationArticle>>>;
+type _explainReq = Assert<Sends<{ language: Arg<typeof aiData.explainEducationArticle, 1> }, Support.ExplainRequest>>;
+type _explainRes = Assert<Extends<Support.Explanation, Res<typeof aiData.explainEducationArticle>>>;
+type _myData = Assert<Extends<Records.MyData, Res<typeof aiData.getMyData>>>;

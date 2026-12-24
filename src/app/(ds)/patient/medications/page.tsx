@@ -6,7 +6,7 @@ import { Pencil, Pill, Plus, Search, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { Empty, ErrorState, Loading, PageHeader, Section, StatCard, errorText, formatDate } from '@/components/dashboard/common';
+import { Empty, ErrorState, Loading, PageHeader, Section, StatCard, StatGrid, errorText, formatDate } from '@/components/dashboard/common';
 import { useAddMedication, useDeleteMedication, useMedications, useUpdateMedication } from '@/hooks/usePatient';
 import type { CreateMedicationRequest, Medication, MedicationRoute } from '@/types/patient';
 import { cn } from '@/lib/utils';
@@ -169,11 +169,11 @@ export default function MedicationsPage() {
     <div className="space-y-6">
       <PageHeader title={t('title')} description={t('description')} />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <StatGrid>
         <StatCard label={t('statCurrent')} value={isLoading || error ? '—' : active.length} icon={Pill} tone="green" />
         <StatCard label={t('statStopped')} value={isLoading || error ? '—' : medications.length - active.length} icon={Pill} tone="gray" />
         <StatCard label={t('statOnRecord')} value={isLoading || error ? '—' : medications.length} icon={Pill} tone="blue" />
-      </div>
+      </StatGrid>
 
       <Section title={t('addSection')} description={t('addSectionHint')}>
         <form onSubmit={onAdd} className="space-y-4">

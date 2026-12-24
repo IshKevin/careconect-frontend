@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { CheckCircle2, CreditCard, Download, Link2, Receipt, Wallet } from 'lucide-react';
 import api from '@/lib/api/api';
 import { Button } from '@/components/ui/Button';
-import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatCard, StatusBadge, errorText, formatDate, formatRwf } from '@/components/dashboard/common';
+import { DataTable, Empty, Loading, Notice, PageHeader, Section, StatCard, StatGrid, StatusBadge, errorText, formatDate, formatRwf } from '@/components/dashboard/common';
 import { useSponsorDashboard } from '@/hooks/useDashboards';
 import { downloadInvoicePdf, useInitiatePayment } from '@/hooks/usePayments';
 import { cn } from '@/lib/utils';
@@ -94,11 +94,11 @@ export default function SponsorInvoicesPage() {
         description={t('invoicesDescription')}
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label={t('amountDue')} value={loading ? tc('dash') : formatRwf(dueTotal)} icon={Wallet} tone="amber" />
+      <StatGrid>
+        <StatCard label={t('amountDue')} value={loading ? tc('dash') : dueTotal ? formatRwf(dueTotal) : 0} icon={Wallet} tone="amber" />
         <StatCard label={t('statUnpaid')} value={loading ? tc('dash') : pending.length} icon={Receipt} tone="red" />
         <StatCard label={t('statPaid')} value={loading ? tc('dash') : paidCount} icon={CheckCircle2} tone="green" />
-      </div>
+      </StatGrid>
 
       {dashboard.error || failed ? (
         <Notice tone="error">

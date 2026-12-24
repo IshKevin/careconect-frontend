@@ -17,9 +17,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
     return (
         <QueryClientProvider client={queryClient}>
-            <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false} disableTransitionOnChange>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="isanomed.theme" disableTransitionOnChange>
                 {children}
-                <Toaster position="top-right" richColors closeButton />
+                <Toaster position="top-right" richColors closeButton theme="system" />
             </ThemeProvider>
         </QueryClientProvider>
     );

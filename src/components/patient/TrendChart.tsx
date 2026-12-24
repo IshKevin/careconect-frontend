@@ -23,7 +23,8 @@ interface Props {
   band?: { min: number; max: number };
 }
 
-const COLORS = ['#257de0', '#f47230'];
+// Brand teal for the first series, violet for the second (tokens, so both themes work).
+const COLORS = ['var(--chart-1)', 'var(--chart-2)'];
 const W = 640;
 const H = 220;
 const PAD = { top: 12, right: 16, bottom: 28, left: 44 };
@@ -98,32 +99,32 @@ export default function TrendChart({ points, seriesNames, unit, band }: Props) {
           onPointerLeave={() => setHover(null)}
         >
           {band ? (
-            <rect x={PAD.left} width={W - PAD.left - PAD.right} y={y(band.max)} height={Math.max(y(band.min) - y(band.max), 0)} fill="#e7f5ee" />
+            <rect x={PAD.left} width={W - PAD.left - PAD.right} y={y(band.max)} height={Math.max(y(band.min) - y(band.max), 0)} style={{ fill: 'var(--chart-band)' }} />
           ) : null}
           {ticks.map((tick) => (
             <g key={tick}>
-              <line x1={PAD.left} x2={W - PAD.right} y1={y(tick)} y2={y(tick)} stroke="#e5e7eb" strokeWidth={1} />
-              <text x={PAD.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="#666666">{formatNumber(tick, 1)}</text>
+              <line x1={PAD.left} x2={W - PAD.right} y1={y(tick)} y2={y(tick)} style={{ stroke: 'var(--chart-grid)' }} strokeWidth={1} />
+              <text x={PAD.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle" fontSize={11} style={{ fill: 'var(--chart-text)' }}>{formatNumber(tick, 1)}</text>
             </g>
           ))}
-          <text x={PAD.left} y={H - 8} fontSize={11} fill="#666666">{fmtDate(sorted[0].at)}</text>
-          <text x={W - PAD.right} y={H - 8} fontSize={11} fill="#666666" textAnchor="end">{fmtDate(sorted[sorted.length - 1].at)}</text>
+          <text x={PAD.left} y={H - 8} fontSize={11} style={{ fill: 'var(--chart-text)' }}>{fmtDate(sorted[0].at)}</text>
+          <text x={W - PAD.right} y={H - 8} fontSize={11} style={{ fill: 'var(--chart-text)' }} textAnchor="end">{fmtDate(sorted[sorted.length - 1].at)}</text>
           {seriesNames.map((_, s) => (
             <g key={s}>
               <polyline
                 fill="none"
-                stroke={COLORS[s]}
+                style={{ stroke: COLORS[s] }}
                 strokeWidth={2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 points={sorted.map((p, i) => `${x(times[i])},${y(p.values[s])}`).join(' ')}
               />
               {sorted.map((p, i) => (
-                <circle key={i} cx={x(times[i])} cy={y(p.values[s])} r={4} fill={COLORS[s]} stroke="#ffffff" strokeWidth={2} />
+                <circle key={i} cx={x(times[i])} cy={y(p.values[s])} r={4} style={{ fill: COLORS[s], stroke: 'var(--card)' }} strokeWidth={2} />
               ))}
             </g>
           ))}
-          {active ? <line x1={activeX} x2={activeX} y1={PAD.top} y2={H - PAD.bottom} stroke="#9ca3af" strokeWidth={1} /> : null}
+          {active ? <line x1={activeX} x2={activeX} y1={PAD.top} y2={H - PAD.bottom} style={{ stroke: 'var(--chart-text)' }} strokeWidth={1} /> : null}
           {/* Wide transparent layer so the whole plot is the hover target. */}
           <rect x={0} y={0} width={W} height={H} fill="transparent" />
         </svg>

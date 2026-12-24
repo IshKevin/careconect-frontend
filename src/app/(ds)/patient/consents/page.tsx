@@ -1,5 +1,6 @@
 'use client';
 
+import { MyDataLink } from '@/components/patient/MyDataLink';
 import { toast } from 'sonner';
 import { ShieldCheck } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
@@ -38,6 +39,7 @@ export default function ConsentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t('consentsTitle')} description={t('consentsDescription')} />
+      <MyDataLink />
 
       <Section title={t('yourChoices')} description={t('yourChoicesHint')}>
         {isLoading ? (

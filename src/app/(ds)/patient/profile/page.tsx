@@ -1,5 +1,6 @@
 'use client';
 
+import { MyDataLink, AppearanceCard } from '@/components/patient/MyDataLink';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Pencil } from 'lucide-react';
 import { useAuthHooks } from '@/hooks/useAuth';
@@ -317,6 +318,11 @@ export default function ProfilePage() {
           )
         }
       />
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <MyDataLink />
+        <AppearanceCard />
+      </div>
 
       {error && <Notice tone="error">{error}</Notice>}
       {success && <Notice tone="success">{success}</Notice>}

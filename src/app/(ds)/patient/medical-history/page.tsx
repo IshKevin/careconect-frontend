@@ -7,7 +7,7 @@ import { useAuthHooks } from '@/hooks/useAuth';
 import api from '@/lib/api/api';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
-import { Empty, ErrorState, Loading, PageHeader, Section, StatCard, StatusBadge, formatDate } from '@/components/dashboard/common';
+import { Empty, ErrorState, Loading, PageHeader, Section, StatCard, StatGrid, StatusBadge, formatDate } from '@/components/dashboard/common';
 import { cn } from '@/lib/utils';
 import RecordSource from '@/components/patient/RecordSource';
 import { useT } from '@/i18n/I18nProvider';
@@ -129,12 +129,12 @@ export default function MedicalHistoryPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid>
         <StatCard label={t('statRecords')} value={loading || error ? '—' : history.length} icon={ClipboardList} />
         <StatCard label={t('statActive')} value={loading || error ? '—' : countBy('active')} icon={Activity} tone="green" />
         <StatCard label={t('statOngoing')} value={loading || error ? '—' : countBy('ongoing')} icon={FileHeart} tone="amber" />
         <StatCard label={t('statResolved')} value={loading || error ? '—' : countBy('resolved')} icon={CheckCircle2} tone="gray" />
-      </div>
+      </StatGrid>
 
       <Section
         title={t('historySection')}

@@ -21,6 +21,27 @@ export type Severity = "mild" | "moderate" | "severe" | "critical";
  * via the `definition` "RecordKind".
  */
 export type RecordKind = "allergy" | "medication" | "history";
+/**
+ * Kinds of record. Every one is always listed, in this order; the apps explain each in plain language.
+ *
+ * This interface was referenced by `IsanoMedPatientHealthRecordsVersion1`'s JSON-Schema
+ * via the `definition` "MyDataCategory".
+ */
+export type MyDataCategory =
+  | "profile"
+  | "health_history"
+  | "contacts"
+  | "appointments"
+  | "consultations"
+  | "prescriptions"
+  | "lab_results"
+  | "measurements"
+  | "documents"
+  | "emergency_cases"
+  | "payments"
+  | "intake_answers"
+  | "messages"
+  | "ai_runs";
 
 /**
  * The patient's own health record: health history, allergies, medicines, the medical summary, verification by clinicians, emergency contacts, the health timeline and the access history. See README.md in this folder.
@@ -551,4 +572,177 @@ export interface AccessEvent {
    */
   what: string;
   outcome: "allowed" | "refused" | "in progress";
+}
+/**
+ * What IsanoMed holds about the signed-in patient: counts and dates only.
+ *
+ * This interface was referenced by `IsanoMedPatientHealthRecordsVersion1`'s JSON-Schema
+ * via the `definition` "MyData".
+ */
+export interface MyData {
+  /**
+   * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+   */
+  generatedAt: string;
+  categories: {
+    id: MyDataCategory;
+    count: number;
+    lastUpdatedAt: string | null;
+  }[];
+  consents: {
+    purpose: string;
+    status: "granted" | "withdrawn" | "never";
+    updatedAt: string | null;
+  }[];
+  access: {
+    last30Days: number;
+    /**
+     * @maxItems 5
+     */
+    latest:
+      | []
+      | [
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          }
+        ]
+      | [
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          }
+        ]
+      | [
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          }
+        ]
+      | [
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          }
+        ]
+      | [
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          },
+          {
+            /**
+             * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+             */
+            at: string;
+            actorRole: string;
+            action: string;
+          }
+        ];
+  };
+  ai: {
+    runs: number;
+    lastRunAt: string | null;
+    consent: "granted" | "withdrawn" | "never";
+  };
+  sharing: {
+    analytics: "pseudonymised";
+    note: string;
+  };
+  retention: {
+    status: "draft" | "approved";
+    note: string;
+  };
 }

@@ -13,6 +13,8 @@ import { useT } from '@/i18n/I18nProvider';
 import { formatDateTime } from '@/i18n/format';
 import common from '@/i18n/messages/common';
 import text from '@/i18n/messages/intake';
+import { AiChip } from '@/components/ai/AiChip';
+import { useEmergencyNumber } from '@/hooks/useEmergency';
 
 // Section 6.2: the patient describes a concern, then answers questions from an approved list.
 // The answers go to the doctor. IsanoMed does not diagnose.
@@ -26,6 +28,7 @@ export default function IntakeListPage() {
   const { data: intakes, isLoading, error, refetch } = useIntakes();
   const { data: consents } = useConsents();
   const start = useStartIntake();
+  const { number } = useEmergencyNumber();
   const [concern, setConcern] = useState('');
   const [concernError, setConcernError] = useState<string | null>(null);
   const aiConsent = consents?.find((c) => c.purpose === 'ai_assistance')?.status === 'granted';
@@ -49,7 +52,7 @@ export default function IntakeListPage() {
       <Notice tone="error">
         <p className="font-semibold">{t('notEmergencyTitle')}</p>
         <p className="mt-1">{t('notEmergencyText')}</p>
-        <Button asChild variant="destructive" className="mt-2 h-11"><a href="tel:912"><Phone className="size-4" aria-hidden /> {tc('callEmergency')}</a></Button>
+        <Button asChild variant="destructive" className="mt-2 h-11"><a href={`tel:${number}`}><Phone className="size-4" aria-hidden /> {tc('callEmergency')}</a></Button>
       </Notice>
 
       <Section title={t('whatProblem')}>
@@ -58,7 +61,7 @@ export default function IntakeListPage() {
             <label htmlFor="concern" className="font-medium text-slate-700">{t('inYourWords')}</label>
             <textarea
               id="concern"
-              className="min-h-28 rounded-lg border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-32 rounded-2xl border border-input bg-card px-4 py-3 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               maxLength={MAX}
               placeholder={t('concernPlaceholder')}
               value={concern}
@@ -69,10 +72,13 @@ export default function IntakeListPage() {
             {concernError ? <p id="concern-error" role="alert" className="text-xs font-medium text-rose-700">{concernError}</p> : null}
             <span id="concern-count" className="text-xs text-muted-foreground">{t('charCount', { count: concern.length, max: MAX })}</span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {aiConsent ? t('aiOn') : t('aiOff')}
-            {!aiConsent ? <> <Link href="/patient/consents" className="underline">{t('changeConsent')}</Link></> : null}
-          </p>
+          <div className="flex flex-wrap items-start gap-2 rounded-2xl bg-muted/60 px-3 py-2.5 text-xs text-muted-foreground">
+            {aiConsent ? <AiChip short /> : null}
+            <p className="min-w-0 flex-1">
+              {aiConsent ? t('aiOn') : t('aiOff')}{' '}
+              <Link href="/patient/consents" className="font-medium text-brand-700 underline">{t('changeConsent')}</Link>
+            </p>
+          </div>
           <Button type="submit" className="h-11" disabled={start.isPending}>{start.isPending ? t('starting') : tc('continue')}</Button>
         </form>
       </Section>
