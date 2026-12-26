@@ -60,6 +60,7 @@ import {
   BellDot,
   Sparkles,
   Database,
+  HeartPulse,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { FeatureKey } from '@/types/platform';
@@ -76,6 +77,7 @@ export const NAV: Record<string, NavGroup[]> = {
     {
       items: [
         { name: 'Dashboard', href: '/patient', icon: LayoutDashboard },
+        { name: 'Talk to Isano', href: '/patient/isano', icon: HeartPulse },
         { name: 'Ask IsanoMed AI', href: '/patient/ai', icon: Sparkles },
         { name: 'Emergency (SOS)', href: '/patient/emergency', icon: Siren },
       ],
@@ -309,7 +311,7 @@ export const activeItem = (groups: NavGroup[], pathname: string): NavItem | unde
 export const NAV_TEXT_KEY: Record<string, string> = {
   '/patient': 'dashboard', '/sponsor': 'dashboard', '/patient/emergency': 'emergency',
   Care: 'groupCare', 'Health record': 'groupRecord', 'My health': 'groupHealth', Account: 'groupAccount', More: 'groupMore',
-  '/patient/ai': 'ai', '/patient/my-data': 'myData',
+  '/patient/ai': 'ai', '/patient/my-data': 'myData', '/patient/isano': 'isano',
   '/patient/intake': 'intake', '/patient/appointments': 'appointments', '/patient/search': 'search',
   '/patient/consultations': 'consultations', '/patient/care-plans': 'carePlans', '/patient/diagnoses': 'diagnoses',
   '/patient/prescriptions': 'prescriptions', '/patient/pharmacy-orders': 'pharmacyOrders', '/patient/lab-results': 'labResults',

@@ -11,7 +11,13 @@ export type MeasurementTypeKey =
   | "blood_glucose"
   | "respiratory_rate"
   | "weight"
-  | "height";
+  | "height"
+  | "resting_heart_rate"
+  | "heart_rate_variability"
+  | "steps"
+  | "active_minutes"
+  | "sleep_duration"
+  | "body_fat";
 /**
  * This interface was referenced by `IsanoMedMeasurementsSymptomCheckInsAndCarePlansVersion1`'s JSON-Schema
  * via the `definition` "WarningSignKey".
@@ -49,6 +55,17 @@ export interface MeasurementTypeInfo {
    */
   units: [string, ...string[]];
   twoValues: boolean;
+  /**
+   * Physically possible range in the first unit; values outside it are refused (400).
+   */
+  limits?: {
+    min: number;
+    max: number;
+  };
+  /**
+   * The Android Health Connect record type this reading maps to, or null.
+   */
+  healthConnect?: string | null;
 }
 /**
  * The unit must be one the type allows; impossible values are refused (400).
@@ -73,6 +90,14 @@ export interface MeasurementCreateRequest {
    * Made by the app for a reading saved while offline. Sending the same ID again returns the reading already saved instead of adding a second one; a different reading under an ID already used is refused (409).
    */
   clientRecordId?: string;
+  /**
+   * Patient app only: how the patient captured the reading (default manual). Stored as captureMethod.
+   */
+  source?: "manual" | "photo" | "phone_sensor";
+  /**
+   * Patient app only: required with source photo (the reading photo it was read from), refused otherwise.
+   */
+  fileId?: string;
 }
 /**
  * This interface was referenced by `IsanoMedMeasurementsSymptomCheckInsAndCarePlansVersion1`'s JSON-Schema
@@ -120,6 +145,14 @@ export interface Measurement {
     quality: string | null;
     confidence: number | null;
   } | null;
+  /**
+   * How the reading was captured (Isano). null for older readings and clinician readings.
+   */
+  captureMethod?: "manual" | "photo" | "health_connect" | "apple_health" | "phone_sensor" | null;
+  /**
+   * The stored photo a photo reading was read from.
+   */
+  sourceFileId?: string | null;
 }
 /**
  * This interface was referenced by `IsanoMedMeasurementsSymptomCheckInsAndCarePlansVersion1`'s JSON-Schema
@@ -163,6 +196,14 @@ export interface MeasurementCreated {
    * Set when an urgent reading opened or joined an emergency case.
    */
   emergencyCaseId: string | null;
+  /**
+   * How the reading was captured (Isano). null for older readings and clinician readings.
+   */
+  captureMethod?: "manual" | "photo" | "health_connect" | "apple_health" | "phone_sensor" | null;
+  /**
+   * The stored photo a photo reading was read from.
+   */
+  sourceFileId?: string | null;
 }
 /**
  * This interface was referenced by `IsanoMedMeasurementsSymptomCheckInsAndCarePlansVersion1`'s JSON-Schema

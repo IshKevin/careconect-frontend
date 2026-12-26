@@ -66,6 +66,7 @@ const rw: Dict<typeof en> = {
   onboardingRead: 'Soma impinduka',
   ai: 'Baza IsanoMed AI',
   myData: 'Amakuru yanjye',
+  isano: 'Vugana na Isano',
   groupHealth: 'Ubuzima bwanjye',
   groupMore: 'Ibindi',
   showGroup: 'Erekana {group}',

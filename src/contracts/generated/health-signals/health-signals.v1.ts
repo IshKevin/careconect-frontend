@@ -36,7 +36,13 @@ export interface DeviceIntegration {
       | "blood_glucose"
       | "respiratory_rate"
       | "weight"
-      | "height";
+      | "height"
+      | "resting_heart_rate"
+      | "heart_rate_variability"
+      | "steps"
+      | "active_minutes"
+      | "sleep_duration"
+      | "body_fat";
     label: string;
   }[];
   enabledTypes: (
@@ -48,6 +54,12 @@ export interface DeviceIntegration {
     | "respiratory_rate"
     | "weight"
     | "height"
+    | "resting_heart_rate"
+    | "heart_rate_variability"
+    | "steps"
+    | "active_minutes"
+    | "sleep_duration"
+    | "body_fat"
   )[];
 }
 /**
@@ -78,6 +90,12 @@ export interface DeviceImportUpdate {
         | "respiratory_rate"
         | "weight"
         | "height"
+        | "resting_heart_rate"
+        | "heart_rate_variability"
+        | "steps"
+        | "active_minutes"
+        | "sleep_duration"
+        | "body_fat"
       ]
     | [
         (
@@ -89,6 +107,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -99,6 +123,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -111,6 +141,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -121,6 +157,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -131,6 +173,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -143,6 +191,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -153,6 +207,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -163,6 +223,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -173,6 +239,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -185,6 +257,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -195,6 +273,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -205,6 +289,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -215,6 +305,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -225,6 +321,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -237,6 +339,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -247,6 +355,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -257,6 +371,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -267,6 +387,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -277,6 +403,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -287,6 +419,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -299,6 +437,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -309,6 +453,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -319,6 +469,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -329,6 +485,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -339,6 +501,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -349,6 +517,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -359,6 +533,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -371,6 +551,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -381,6 +567,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -391,6 +583,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -401,6 +599,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -411,6 +615,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -421,6 +631,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -431,6 +647,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -441,6 +663,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -453,6 +681,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -463,6 +697,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -473,6 +713,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -483,6 +729,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -493,6 +745,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -503,6 +761,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -513,6 +777,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -523,6 +793,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -533,6 +809,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -545,6 +827,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -555,6 +843,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -565,6 +859,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -575,6 +875,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -585,6 +891,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -595,6 +907,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -605,6 +923,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -615,6 +939,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -625,6 +955,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -635,6 +971,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -647,6 +989,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -657,6 +1005,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -667,6 +1021,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -677,6 +1037,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -687,6 +1053,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -697,6 +1069,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -707,6 +1085,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -717,6 +1101,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -727,6 +1117,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -737,6 +1133,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -747,6 +1149,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -759,6 +1167,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -769,6 +1183,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -779,6 +1199,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -789,6 +1215,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -799,6 +1231,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -809,6 +1247,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -819,6 +1263,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -829,6 +1279,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -839,6 +1295,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -849,6 +1311,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -859,6 +1327,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -869,6 +1343,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -881,6 +1361,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -891,6 +1377,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -901,6 +1393,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -911,6 +1409,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -921,6 +1425,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -931,6 +1441,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -941,6 +1457,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -951,6 +1473,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -961,6 +1489,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -971,6 +1505,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -981,6 +1521,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -991,6 +1537,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1001,6 +1553,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -1013,6 +1571,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1023,6 +1587,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1033,6 +1603,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1043,6 +1619,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1053,6 +1635,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1063,6 +1651,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1073,6 +1667,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1083,6 +1683,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1093,6 +1699,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1103,6 +1715,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1113,6 +1731,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1123,6 +1747,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1133,6 +1763,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1143,6 +1779,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -1155,6 +1797,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1165,6 +1813,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1175,6 +1829,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1185,6 +1845,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1195,6 +1861,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1205,6 +1877,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1215,6 +1893,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1225,6 +1909,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1235,6 +1925,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1245,6 +1941,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1255,6 +1957,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1265,6 +1973,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1275,6 +1989,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1285,6 +2005,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1295,6 +2021,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -1307,6 +2039,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1317,6 +2055,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1327,6 +2071,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1337,6 +2087,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1347,6 +2103,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1357,6 +2119,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1367,6 +2135,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1377,6 +2151,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1387,6 +2167,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1397,6 +2183,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1407,6 +2199,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1417,6 +2215,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1427,6 +2231,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1437,6 +2247,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1447,6 +2263,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1457,6 +2279,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -1469,6 +2297,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1479,6 +2313,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1489,6 +2329,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1499,6 +2345,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1509,6 +2361,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1519,6 +2377,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1529,6 +2393,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1539,6 +2409,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1549,6 +2425,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1559,6 +2441,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1569,6 +2457,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1579,6 +2473,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1589,6 +2489,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1599,6 +2505,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1609,6 +2521,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1619,6 +2537,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1629,6 +2553,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -1641,6 +2571,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1651,6 +2587,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1661,6 +2603,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1671,6 +2619,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1681,6 +2635,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1691,6 +2651,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1701,6 +2667,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1711,6 +2683,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1721,6 +2699,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1731,6 +2715,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1741,6 +2731,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1751,6 +2747,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1761,6 +2763,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1771,6 +2779,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1781,6 +2795,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1791,6 +2811,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1801,6 +2827,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1811,6 +2843,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -1823,6 +2861,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1833,6 +2877,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1843,6 +2893,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1853,6 +2909,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1863,6 +2925,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1873,6 +2941,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1883,6 +2957,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1893,6 +2973,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1903,6 +2989,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1913,6 +3005,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1923,6 +3021,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1933,6 +3037,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1943,6 +3053,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1953,6 +3069,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1963,6 +3085,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1973,6 +3101,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1983,6 +3117,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -1993,6 +3133,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2003,6 +3149,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ]
     | [
@@ -2015,6 +3167,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2025,6 +3183,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2035,6 +3199,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2045,6 +3215,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2055,6 +3231,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2065,6 +3247,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2075,6 +3263,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2085,6 +3279,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2095,6 +3295,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2105,6 +3311,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2115,6 +3327,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2125,6 +3343,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2135,6 +3359,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2145,6 +3375,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2155,6 +3391,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2165,6 +3407,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2175,6 +3423,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2185,6 +3439,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2195,6 +3455,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         ),
         (
           | "blood_pressure"
@@ -2205,6 +3471,12 @@ export interface DeviceImportUpdate {
           | "respiratory_rate"
           | "weight"
           | "height"
+          | "resting_heart_rate"
+          | "heart_rate_variability"
+          | "steps"
+          | "active_minutes"
+          | "sleep_duration"
+          | "body_fat"
         )
       ];
 }
@@ -2223,6 +3495,12 @@ export interface DeviceImportSettings {
     | "respiratory_rate"
     | "weight"
     | "height"
+    | "resting_heart_rate"
+    | "heart_rate_variability"
+    | "steps"
+    | "active_minutes"
+    | "sleep_duration"
+    | "body_fat"
   )[];
 }
 /**
@@ -2242,7 +3520,13 @@ export interface ImportedReading {
     | "blood_glucose"
     | "respiratory_rate"
     | "weight"
-    | "height";
+    | "height"
+    | "resting_heart_rate"
+    | "heart_rate_variability"
+    | "steps"
+    | "active_minutes"
+    | "sleep_duration"
+    | "body_fat";
   value: number;
   value2?: number;
   unit: string;
@@ -2323,7 +3607,13 @@ export interface TrendFinding {
     | "blood_glucose"
     | "respiratory_rate"
     | "weight"
-    | "height";
+    | "height"
+    | "resting_heart_rate"
+    | "heart_rate_variability"
+    | "steps"
+    | "active_minutes"
+    | "sleep_duration"
+    | "body_fat";
   label: string;
   /**
    * Text for the care team from the rule set. Not shown to patients.

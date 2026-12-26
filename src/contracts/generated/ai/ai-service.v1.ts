@@ -11,6 +11,20 @@ export type SourceId = string;
  * via the `definition` "Language".
  */
 export type Language = "en" | "rw";
+/**
+ * Language of the Isano companion capabilities. Separate from Language, which the older capabilities use.
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionLanguage".
+ */
+export type CompanionLanguage = "en" | "rw" | "fr";
+/**
+ * A backend-made id the model may cite: message:<n> (1-based index into messages), reading:<type>, trend:<n>, medicine:<n>, allergy:<n>, result:<n>. The service removes cited ids that are not in the request.
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionSourceId".
+ */
+export type CompanionSourceId = string;
 
 /**
  * Requests from the backend to the AI service and the AI service's responses. See README.md in this folder for the endpoints and rules.
@@ -54,7 +68,16 @@ export interface IntakeContext {
  * via the `definition` "Trace".
  */
 export interface Trace {
-  capability: "extract" | "interview" | "summary" | "explain" | "documents";
+  capability:
+    | "extract"
+    | "interview"
+    | "summary"
+    | "explain"
+    | "documents"
+    | "companion"
+    | "companion_summary"
+    | "insights"
+    | "reading_photo";
   requestId: string;
   /**
    * Model that produced the result, as reported by the provider (it can differ from the requested model when a provider fallback served it).
@@ -3597,6 +3620,8658 @@ export interface DocumentExtractResponse {
     pages: number;
     textLayer: boolean;
     notice: string;
+  };
+  trace: Trace;
+}
+/**
+ * What the backend shares about the patient with the Isano companion. No names, identifiers or contact details. Ids are unique.
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionContext".
+ */
+export interface CompanionContext {
+  ageBand: string;
+  sex: string | null;
+  /**
+   * @maxItems 20
+   */
+  readings:
+    | []
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        },
+        {
+          id: string;
+          label: string;
+          summary: string;
+        }
+      ];
+  /**
+   * @maxItems 10
+   */
+  trends:
+    | []
+    | [
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ];
+  /**
+   * The patient's own active medicines, for context only. The service refuses any AI text that names them.
+   *
+   * @maxItems 20
+   */
+  medicines:
+    | []
+    | [
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ];
+  /**
+   * @maxItems 20
+   */
+  allergies:
+    | []
+    | [
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ];
+  /**
+   * @maxItems 10
+   */
+  results:
+    | []
+    | [
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        },
+        {
+          id: string;
+          text: string;
+        }
+      ];
+}
+/**
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionMessage".
+ */
+export interface CompanionMessage {
+  role: "patient" | "isano";
+  text: string;
+}
+/**
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionSymptom".
+ */
+export interface CompanionSymptom {
+  /**
+   * The patient's own words, or close
+   */
+  label: string;
+  /**
+   * Patient messages only
+   *
+   * @minItems 1
+   * @maxItems 40
+   */
+  sourceIds: [string, ...string[]];
+}
+/**
+ * Isano companion: one reply in a patient's AI session (POST /v1/companion/reply).
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionReplyRequest".
+ */
+export interface CompanionReplyRequest {
+  language: CompanionLanguage;
+  /**
+   * The session so far; the last message is the patient's.
+   *
+   * @minItems 1
+   * @maxItems 40
+   */
+  messages: [CompanionMessage, ...CompanionMessage[]];
+  context: CompanionContext;
+  /**
+   * @maxItems 30
+   */
+  questions: {
+    id: string;
+    text: string;
+    type: "single" | "multi" | "number" | "text" | "scale";
+  }[];
+  /**
+   * @maxItems 60
+   */
+  askedQuestionIds: string[];
+  /**
+   * The companion rules content the session follows
+   */
+  content: {
+    id: string;
+    version: string;
+  };
+}
+/**
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionReplyResponse".
+ */
+export interface CompanionReplyResponse {
+  result: {
+    /**
+     * Never names, suggests or doses a medicine, never diagnoses; otherwise the service answers INVALID_OUTPUT
+     */
+    reply: string;
+    /**
+     * One of questions[].id not in askedQuestionIds, or null
+     */
+    questionId: string | null;
+    /**
+     * @maxItems 4
+     */
+    suggestions:
+      | []
+      | ["add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session"]
+      | [
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session",
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session"
+        ]
+      | [
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session",
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session",
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session"
+        ]
+      | [
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session",
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session",
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session",
+          "add_reading" | "view_readings" | "book_doctor" | "request_treatment" | "sos" | "end_session"
+        ];
+    /**
+     * @maxItems 10
+     */
+    sources:
+      | []
+      | [
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ]
+      | [
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          },
+          {
+            id: CompanionSourceId;
+          }
+        ];
+    /**
+     * The backend may only add caution from it
+     */
+    possibleDanger: boolean;
+    /**
+     * @maxItems 10
+     */
+    symptoms:
+      | []
+      | [CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom, CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom]
+      | [
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom
+        ]
+      | [
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom
+        ]
+      | [
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom
+        ]
+      | [
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom
+        ];
+    /**
+     * Fixed text set by the service, never by the model
+     */
+    notice: string;
+  };
+  trace: Trace;
+}
+/**
+ * Isano companion: summary of one session (POST /v1/companion/summary).
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionSummaryRequest".
+ */
+export interface CompanionSummaryRequest {
+  language: CompanionLanguage;
+  /**
+   * @minItems 1
+   * @maxItems 40
+   */
+  messages: [CompanionMessage, ...CompanionMessage[]];
+  context: CompanionContext;
+  content: {
+    id: string;
+    version: string;
+  };
+}
+/**
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionSummaryResponse".
+ */
+export interface CompanionSummaryResponse {
+  result: {
+    text: string;
+    /**
+     * @maxItems 10
+     */
+    symptoms:
+      | []
+      | [CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom, CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom]
+      | [CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom, CompanionSymptom]
+      | [
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom
+        ]
+      | [
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom
+        ]
+      | [
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom
+        ]
+      | [
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom,
+          CompanionSymptom
+        ];
+    /**
+     * @maxItems 5
+     */
+    nextSteps:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string];
+    /**
+     * Fixed text set by the service, never by the model
+     */
+    notice: string;
+  };
+  trace: Trace;
+}
+/**
+ * Plain-word insights about the patient's own readings (POST /v1/insights).
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "InsightsRequest".
+ */
+export interface InsightsRequest {
+  language: CompanionLanguage;
+  /**
+   * Facts the backend computed; ids are unique
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  facts:
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ]
+    | [
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        },
+        {
+          id: string;
+          kind: string;
+          level: "info" | "watch";
+          text: string;
+        }
+      ];
+  content: {
+    id: string;
+    version: string;
+  };
+}
+/**
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "InsightsResponse".
+ */
+export interface InsightsResponse {
+  result: {
+    /**
+     * At most one per fact; every number comes from that fact's text
+     *
+     * @minItems 1
+     * @maxItems 20
+     */
+    insights:
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          },
+          {
+            factId: string;
+            title: string;
+            text: string;
+          }
+        ];
+    /**
+     * Fixed text set by the service, never by the model
+     */
+    notice: string;
+  };
+  trace: Trace;
+}
+/**
+ * A reading suggested from a photo of a home measuring device's screen (POST /v1/readings/photo).
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "ReadingPhotoRequest".
+ */
+export interface ReadingPhotoRequest {
+  image: {
+    id: string;
+    contentType: "image/jpeg" | "image/png";
+    /**
+     * The photo, base64 encoded
+     */
+    data: string;
+  };
+  /**
+   * Types are unique
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  deviceTypes:
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ]
+    | [
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        },
+        {
+          type: string;
+          label: string;
+          device: string;
+          /**
+           * @minItems 1
+           * @maxItems 4
+           */
+          units: [string] | [string, string] | [string, string, string] | [string, string, string, string];
+          twoValues: boolean;
+        }
+      ];
+  content: {
+    id: string;
+    version: string;
+  };
+  language: CompanionLanguage;
+}
+/**
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "ReadingPhotoResponse".
+ */
+export interface ReadingPhotoResponse {
+  result: {
+    isDevice: boolean;
+    /**
+     * null when isDevice is false or the reading did not fit deviceTypes
+     */
+    reading: null | {
+      type: string;
+      value: number;
+      /**
+       * Set exactly when the type has twoValues
+       */
+      value2: number | null;
+      /**
+       * One of that type's units
+       */
+      unit: string;
+      /**
+       * ISO 8601 when the screen shows date and time
+       */
+      takenAt: string | null;
+      confidence: "high" | "medium" | "low";
+    };
+    note: string;
   };
   trace: Trace;
 }

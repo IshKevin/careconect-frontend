@@ -152,14 +152,32 @@ export interface AiUsageSummary {
   days: number;
   configured: boolean;
   byCapability: {
-    capability: "extract" | "interview" | "summary" | "explain" | "documents";
+    capability:
+      | "extract"
+      | "interview"
+      | "summary"
+      | "explain"
+      | "documents"
+      | "companion"
+      | "companion_summary"
+      | "insights"
+      | "reading_photo";
     status: "succeeded" | "failed";
     count: number;
     avgLatencyMs: number;
     rejectedItems: number;
   }[];
   errors: {
-    capability: "extract" | "interview" | "summary" | "explain" | "documents";
+    capability:
+      | "extract"
+      | "interview"
+      | "summary"
+      | "explain"
+      | "documents"
+      | "companion"
+      | "companion_summary"
+      | "insights"
+      | "reading_photo";
     errorCode: string | null;
     count: number;
   }[];

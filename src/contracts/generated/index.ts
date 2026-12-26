@@ -37,6 +37,7 @@ export * as FacilityMembershipFacilityMembershipV1 from './facility-membership/f
 export * as HealthSignalsHealthSignalsV1 from './health-signals/health-signals.v1';
 export * as IntakeIntakeV1 from './intake/intake.v1';
 export * as IntegrationsPartnersV1 from './integrations/partners.v1';
+export * as IsanoIsanoV1 from './isano/isano.v1';
 export * as LaboratoryLaboratoryV1 from './laboratory/laboratory.v1';
 export * as MedicationMedicationV1 from './medication/medication.v1';
 export * as NotificationNotificationV1 from './notification/notification.v1';

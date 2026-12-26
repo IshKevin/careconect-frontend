@@ -63,6 +63,7 @@ const en = {
   onboardingRead: 'Read the update',
   ai: 'Ask IsanoMed AI',
   myData: 'My data',
+  isano: 'Talk to Isano',
   groupHealth: 'My health',
   groupMore: 'More',
   showGroup: 'Show {group}',

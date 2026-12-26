@@ -29,6 +29,7 @@ import { AllCaughtUp, Empty, Hero, Loading, Section, StatCard, StatusBadge, form
 import { CallEmergencyButton } from "@/components/emergency/CallEmergency";
 import VideoCall from "@/components/consultation/VideoCall";
 import HealthHighlights from "@/components/patient/HealthHighlights";
+import { IsanoCard } from "@/components/patient/IsanoCard";
 import TrendChart from "@/components/patient/TrendChart";
 import { formatDate, monthAndDay, weekdayShort } from "@/i18n/format";
 import { useT } from "@/i18n/I18nProvider";
@@ -216,6 +217,9 @@ export default function Page() {
           ))}
         </ul>
       </nav>
+
+      {/* Isano, the patient's health companion: the heart of the app (sessions happen in the mobile app). */}
+      <IsanoCard />
 
       {/* SOS stays one tap away, calm unless an SOS is open (then the red banner above leads). */}
       {!openCase ? (
