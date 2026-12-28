@@ -114,7 +114,7 @@ export function BookingQuoteBox({ doctorId, serviceId, payer }: { doctorId: stri
   return (
     <div className="grid gap-3" aria-live="polite">
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-4 dark:border-brand-900 dark:bg-brand-950/30">
+        <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Wallet className="size-4 text-brand-600" aria-hidden /> {t('bookingFeeTitle')}
             {fee.priceStatus === 'draft' ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{t('draftPrice')}</span> : null}

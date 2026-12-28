@@ -261,10 +261,11 @@
   --color-green-800: #bbf7d0;
 }
 
-/* Text that must stay white on solid colours (buttons, heroes): Tailwind's text-white uses --color-white. */
-.dark .text-white,
-.dark .text-white\/80,
-.dark .text-white\/90 {
+/* Text that must stay white on solid colours (buttons, chips, heroes). Dark mode remaps --color-white to the card
+   colour (so bg-white cards turn dark), and Tailwind's text-white, text-white/NN, hover:text-white and
+   group-hover:text-white all read --color-white, so every element carrying any text-white class gets real white
+   back. Matching on the class text covers every opacity and variant without listing them. */
+.dark [class*="text-white"] {
   --color-white: #ffffff;
 }
 
@@ -299,6 +300,11 @@
   .dark .text-brand-500,
   .dark .text-brand-600 {
     color: var(--primary);
+  }
+  /* Red text (remove, end, delete actions) is 4.1:1 on the dark card at shade 600; use the lighter red (6.4:1). */
+  .dark .text-rose-600,
+  .dark .text-red-600 {
+    color: #fb7185;
   }
 }
 

@@ -53,6 +53,8 @@ interface Appointment {
   cancellationReason?: string | null;
   /** BOOK/PAY: who pays, the booking service fee, the mutuelle transfer and the clinic invoice. */
   billing?: AppointmentBilling | null;
+  /** PC03: the clinic's cut-off for patient changes (its own rule, else the platform's). */
+  patientChangeCutoffHours?: number;
   patientId?: string;
   patient?: { profile?: { firstName?: string; lastName?: string } | null } | null;
 }
@@ -525,7 +527,7 @@ export default function PatientAppointmentsPage() {
                           onSubmit={(e) => { e.preventDefault(); handleCancelAppointment(a.appointmentId); }}
                           className="grid gap-3"
                         >
-                          <p className="text-sm text-muted-foreground">{t('cutoffHint', { hours: cutoffHours })}</p>
+                          <p className="text-sm text-muted-foreground">{t('cutoffHint', { hours: a.patientChangeCutoffHours ?? cutoffHours })}</p>
                           {a.billing?.payerType ? <CancellationRule freeDateChangesLeft={a.billing.freeDateChangesLeft} /> : null}
                           <label className="grid gap-1.5">
                             <span className={labelClass}>{t('reasonOptional')}</span>

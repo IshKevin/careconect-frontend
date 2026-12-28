@@ -11,7 +11,7 @@ import text from '@/i18n/messages/identity';
 
 const fieldClass =
   'h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm text-foreground shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
-const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200';
+const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700';
 
 export const EMPTY_IDENTITY: IdentityInput = { dateOfBirth: '', sex: '', idType: 'national_id', idNumber: '' };
 

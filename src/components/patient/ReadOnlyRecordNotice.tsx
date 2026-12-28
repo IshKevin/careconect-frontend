@@ -12,7 +12,7 @@ export function ReadOnlyRecordNotice({ showLink = true }: { showLink?: boolean }
   const tc = useT(common);
   const t = useT(text);
   return (
-    <div className="flex gap-3 rounded-2xl border border-brand-200 bg-brand-50/60 px-4 py-3 text-sm text-brand-900 dark:border-brand-900 dark:bg-brand-950/30 dark:text-brand-100" role="status">
+    <div className="flex gap-3 rounded-2xl border border-brand-200 bg-brand-50/60 px-4 py-3 text-sm text-brand-900" role="status">
       <Lock className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
       <p>
         {tc('errorRecordReadOnly')}

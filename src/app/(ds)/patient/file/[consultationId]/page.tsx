@@ -133,7 +133,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ consult
       </Section>
 
       {c.signature ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100">
+        <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
           <BadgeCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p>{t('signedBy', { name: c.signature.name, licence: c.signature.licenceNumber, date: formatDateTime(c.signature.signedAt) })}</p>
         </div>

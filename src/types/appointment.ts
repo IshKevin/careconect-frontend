@@ -25,6 +25,8 @@ export interface Appointment {
     scheduledTime: string;
     consultationFee?: string;
     cancellationReason?: string | null;
+    /** PC03 (lists): hours before the start after which the patient can no longer move or cancel it (the clinic's rule). */
+    patientChangeCutoffHours?: number;
     /** Not sent by the server (not in the contract); kept optional for older screens. */
     reason?: string;
     /** Not sent by the server (not in the contract); kept optional for older screens. */

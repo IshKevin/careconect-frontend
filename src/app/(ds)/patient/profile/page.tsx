@@ -373,9 +373,7 @@ export default function ProfilePage() {
               <Info label={t('sector')} value={profile.profile?.location?.sector ?? null} />
               <Info label={t('cell')} value={profile.profile?.location?.cell ?? null} />
               <Info label={t('village')} value={profile.profile?.location?.village ?? null} />
-              <div className="sm:col-span-2">
-                <Info label={t('address')} value={profile.profile?.address} />
-              </div>
+              <Info label={t('address')} value={profile.profile?.address} className="sm:col-span-2" />
             </dl>
           </Section>
 
@@ -482,10 +480,10 @@ const Field = ({ label, children, id, error }: { label: string; children: React.
   </div>
 );
 
-function Info({ label, value, badge }: { label: string; value?: string | null; badge?: boolean | null }) {
+function Info({ label, value, badge, className }: { label: string; value?: string | null; badge?: boolean | null; className?: string }) {
   const t = useT(text);
   return (
-  <div className="min-w-0">
+  <div className={className ? `min-w-0 ${className}` : 'min-w-0'}>
     <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
     <dd className={`mt-1 break-words text-sm font-medium ${value ? 'text-slate-900' : 'text-slate-500'}`}>
       {value || t('notProvided')}

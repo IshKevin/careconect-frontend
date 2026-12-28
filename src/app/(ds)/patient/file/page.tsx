@@ -188,8 +188,8 @@ export default function MyFilePage() {
               { icon: Smile, label: t('repWellbeing'), count: reported.wellbeingCheckins.length, href: null },
             ].map(({ icon: Icon, label, count, href }) => {
               const card = (
-                <div className="flex items-center gap-3 rounded-xl border border-border bg-violet-50/40 p-3 dark:bg-violet-950/20">
-                  <span className="grid size-10 place-items-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-200"><Icon className="size-5" aria-hidden /></span>
+                <div className="flex items-center gap-3 rounded-xl border border-border bg-violet-50/40 p-3">
+                  <span className="grid size-10 place-items-center rounded-xl bg-violet-100 text-violet-700"><Icon className="size-5" aria-hidden /></span>
                   <div>
                     <p className="text-2xl font-semibold tabular-nums text-foreground">{count}</p>
                     <p className="text-xs text-muted-foreground">{label}</p>

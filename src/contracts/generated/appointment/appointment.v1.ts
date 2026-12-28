@@ -305,6 +305,10 @@ export interface AppointmentListItem {
       };
     };
   };
+  /**
+   * PC03: hours before the start after which the patient can no longer move or cancel this appointment in the apps (the facility's own rule, else the platform default). Lists only.
+   */
+  patientChangeCutoffHours?: number;
 }
 /**
  * A bookable doctor. No contact details.

@@ -1138,3 +1138,25 @@ export interface UpdateMembershipRequest {
 export interface MembershipActionRequest {
   reason?: string;
 }
+/**
+ * PC03: the facility's rule for patients (and guardians) moving or cancelling appointments in the apps. patientChangeCutoffHours is the facility's own cut-off before the start, or null when the facility follows the platform default (system settings). effectiveHours is what applies. Staff can still change appointments themselves.
+ *
+ * This interface was referenced by `IsanoMedOrganizationsFacilitiesDepartmentsAndMembershipsVersion1`'s JSON-Schema
+ * via the `definition` "FacilityAppointmentRules".
+ */
+export interface FacilityAppointmentRules {
+  facilityId: string;
+  patientChangeCutoffHours: number | null;
+  platformDefaultHours: number;
+  effectiveHours: number;
+  updatedAt: string | null;
+}
+/**
+ * PC03: facility admins and platform admins. Strict. A whole number of hours from 0 to 72, or null to follow the platform default again.
+ *
+ * This interface was referenced by `IsanoMedOrganizationsFacilitiesDepartmentsAndMembershipsVersion1`'s JSON-Schema
+ * via the `definition` "UpdateFacilityAppointmentRulesRequest".
+ */
+export interface UpdateFacilityAppointmentRulesRequest {
+  patientChangeCutoffHours: number | null;
+}
