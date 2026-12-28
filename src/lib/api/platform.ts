@@ -40,7 +40,20 @@ const put = async <T>(url: string, body: unknown) => (await api.put<Envelope<T>>
 export interface Confirmation { reason: string; password?: string }
 
 // ---- everyone ----
-export const getFeatures = () => get<Features>('/misc/features');
+/** One feature of the catalogue as the apps see it (GET /features): on or off, and its price for this user. */
+export interface CatalogueFeature {
+  key: string;
+  name: string;
+  enabled: boolean;
+  locked: boolean;
+  price?: { amountRwf: number; basis: string; chargePoint?: string; priceStatus?: string; firstUseFree?: boolean; receivedBy: string } | null;
+}
+export const getFeatureCatalogue = () => get<CatalogueFeature[]>('/features');
+/** Which features are on (from the catalogue). Missing keys count as on: the API refuses what is off anyway. */
+export const getFeatures = async (): Promise<Features> => {
+  const list = await getFeatureCatalogue();
+  return Object.fromEntries((Array.isArray(list) ? list : []).map((f) => [f.key, f.enabled !== false])) as Features;
+};
 
 // ---- settings history ----
 export const settingsHistory = () => get<SettingsChange[]>('/admin/settings/history');

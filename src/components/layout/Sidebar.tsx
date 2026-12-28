@@ -32,7 +32,6 @@ const OTHER_PORTALS: { portal: Portal; key: NavKey }[] = [
 
 const ROLE_LABEL: Record<string, NavKey> = {
   patient: 'rolePatient',
-  sponsor: 'roleSponsor',
   doctor: 'portalClinical',
   nurse: 'portalClinical',
   staff: 'portalFacility',

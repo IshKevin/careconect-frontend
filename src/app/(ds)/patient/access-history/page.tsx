@@ -17,7 +17,7 @@ const ROLE_KEY: Record<string, keyof typeof text.en> = {
   staff: 'roleStaff',
   admin: 'roleAdmin',
   super_admin: 'roleAdmin',
-  sponsor: 'roleSponsor',
+  sponsor: 'roleFormerPayer',
   patient: 'rolePatient',
   unknown: 'roleUnknown',
 };

@@ -7,7 +7,7 @@ export default function TermsPage() {
     <LegalPage title="terms">
       <section>
         <h2>The service</h2>
-        <p>IsanoMed lets patients in Rwanda book appointments with doctors, hold video consultations, and pay invoices. A sponsor can pay for the care of a relative who has approved the link.</p>
+        <p>IsanoMed lets patients in Rwanda book appointments with doctors, hold video consultations, and pay invoices. Another person can pay a clinic invoice for you when you agree during your visit; they receive the invoice by text message and have no account or access to your record.</p>
       </section>
       <section>
         <h2>Not for emergencies</h2>

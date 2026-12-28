@@ -15,7 +15,6 @@ const TYPE_KEY: Record<string, keyof typeof text.en> = {
   staff: 'typeStaff',
   admin: 'typeAdmin',
   super_admin: 'typeAdmin',
-  sponsor: 'typeSponsor',
 };
 
 // This page sits outside the dashboard shell, so it brings its own centred layout.

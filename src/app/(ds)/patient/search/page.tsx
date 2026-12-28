@@ -12,11 +12,14 @@ import { localDate, useInBrowser } from '@/lib/local-time';
 import { useT } from '@/i18n/I18nProvider';
 import common from '@/i18n/messages/common';
 import text from '@/i18n/messages/doctorSearch';
+import { LicenceBadge } from '@/components/billing/LicenceBadge';
 
 interface Doctor {
   doctorId: string;
   specialty: string;
   facilityName?: string | null;
+  /** DOC-4: only licensed doctors are listed. */
+  licence?: { status: string; number: string; validTo?: string | null } | null;
   user: {
     profile?: {
       firstName: string;
@@ -167,6 +170,7 @@ export default function SearchDoctorsPage() {
                     {doctor.facilityName ? <p className="truncate text-xs text-muted-foreground">{doctor.facilityName}</p> : null}
                   </div>
                 </div>
+                <LicenceBadge licence={doctor.licence} />
 
                 <Button asChild className="mt-auto h-11 w-full">
                   <Link href={`/patient/appointments?doctorId=${encodeURIComponent(doctor.doctorId)}${availableOn ? `&date=${availableOn}` : ''}#book`}>

@@ -1,7 +1,8 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { FEATURE_OFF_EVENT } from '@/lib/api/api';
 import { Toaster } from 'sonner';
 import { ThemeProvider } from 'next-themes';
 
@@ -14,6 +15,14 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             },
         },
     }));
+
+    // FEATURE_OFF from any request: the feature was switched off by an admin; reload the switches so its
+    // menu entries and buttons disappear.
+    useEffect(() => {
+        const refresh = () => queryClient.invalidateQueries({ queryKey: ['features'] });
+        window.addEventListener(FEATURE_OFF_EVENT, refresh);
+        return () => window.removeEventListener(FEATURE_OFF_EVENT, refresh);
+    }, [queryClient]);
 
     return (
         <QueryClientProvider client={queryClient}>

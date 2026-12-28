@@ -4,7 +4,6 @@ import type { Dict } from '../../types';
 
 const rw: Dict<typeof en> = {
   title: 'Imiti mfata',
-  description: 'Imiti ufata. Muganga wawe abona uru rutonde mbere ya buri isuzuma.',
   routeOral: 'Kunywa',
   routeInjection: 'Urushinge',
   routeTopical: 'Gusiga ku ruhu',
@@ -42,7 +41,6 @@ const rw: Dict<typeof en> = {
   searchLabel: 'Shakisha imiti',
   searchPlaceholder: 'Shakisha…',
   loadFailed: 'Imiti yawe ntiyashoboye kuboneka.',
-  empty: 'Nta muti urandikwa. Ongeraho imiti ufata ukoresheje ifishi iri hejuru.',
   noMatch: 'Nta muti uhuye na “{query}”.',
   noCurrent: 'Nta muti ufata ubu. Hitamo “Yose” urebe iyo wahagaritse.',
   saveChanges: 'Bika impinduka',
@@ -55,5 +53,7 @@ const rw: Dict<typeof en> = {
   markCurrent: 'Ndacyawufata',
   editName: 'Hindura {name}',
   removeName: 'Kuraho {name}',
+  description: 'Imiti yanditswe na muganga wawe mu masuzuma yawe.',
+  empty: 'Nta miti iranditswe. Muganga wawe ayandika mu gihe cy’isuzuma.',
 };
 export default rw;

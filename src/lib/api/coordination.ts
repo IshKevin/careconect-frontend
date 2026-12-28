@@ -19,12 +19,6 @@ import type {
   PartnerInput,
   PartnerKind,
   ProviderIdentityInput,
-  SponsorDecision,
-  SponsorHistoryEntry,
-  SponsorProfile,
-  SponsorProfileInput,
-  SponsorQueueRow,
-  SponsorStatus,
 } from '../../types/coordination';
 
 // Section 13: care coordination and external integrations. Every call returns { success, data },
@@ -37,7 +31,6 @@ const clean = (params?: Params) =>
 const get = async <T>(url: string, params?: Params) => (await api.get<Envelope<T>>(url, { params: clean(params) })).data.data;
 const post = async <T>(url: string, body?: unknown) => (await api.post<Envelope<T>>(url, body ?? {})).data.data;
 const patch = async <T>(url: string, body: unknown) => (await api.patch<Envelope<T>>(url, body)).data.data;
-const put = async <T>(url: string, body: unknown) => (await api.put<Envelope<T>>(url, body)).data.data;
 const del = async <T>(url: string) => (await api.delete<Envelope<T>>(url)).data.data;
 
 // ---- partners (admin) ----
@@ -74,13 +67,6 @@ export const createClaim = (body: { invoiceId: string; coverageId: string; amoun
 export const getClaim = (claimId: string) => get<ClaimDetail>(`/claims/${claimId}`);
 export const actOnClaim = (claimId: string, body: ClaimAction) => post<Claim>(`/claims/${claimId}/actions`, body);
 
-// ---- sponsors ----
-export const mySponsorProfile = () => get<SponsorProfile>('/sponsor-profile');
-export const submitSponsorProfile = (body: SponsorProfileInput) => put<SponsorProfile>('/sponsor-profile', body);
-export const sponsorQueue = (status: SponsorStatus | 'all') => get<SponsorQueueRow[]>('/admin/sponsors', { status });
-export const sponsorHistory = (userId: string) => get<SponsorHistoryEntry[]>(`/admin/sponsors/${userId}/history`);
-export const decideSponsor = (userId: string, body: { decision: SponsorDecision; note?: string }) =>
-  post<SponsorProfile>(`/admin/sponsors/${userId}/decision`, body);
 
 // ---- identity (admin) ----
 export const identityDetail = (userId: string) => get<IdentityDetail>(`/admin/identity/${userId}`);

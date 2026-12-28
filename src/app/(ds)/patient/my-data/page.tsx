@@ -64,7 +64,7 @@ const ROLE: Record<string, Key> = {
   admin: 'role_admin',
   super_admin: 'role_super_admin',
   system: 'role_system',
-  sponsor: 'role_sponsor',
+  sponsor: 'role_former_payer',
 };
 
 const has = (key: string): key is Key => key in text.en;

@@ -18,6 +18,10 @@ import { useFeatures } from '@/hooks/usePlatform';
 import { useT } from '@/i18n/I18nProvider';
 import { formatDate, weekdayShort } from '@/i18n/format';
 import text from '@/i18n/messages/facilityBooking';
+import billingText from '@/i18n/messages/billing';
+import { BookingQuoteBox, EMPTY_PAYER, PayerStep } from '@/components/billing/BookingPayment';
+import { PersonSwitcher } from '@/components/billing/PersonSwitcher';
+import { payerFields, type PayerChoice } from '@/lib/api/billing';
 
 /** Short weekday name for an opening-hours key ('0' = Sunday): 3 January 2027 was a Sunday. */
 const dayName = (d: Weekday) => weekdayShort(`2027-01-${String(3 + Number(d)).padStart(2, '0')}`);
@@ -65,6 +69,9 @@ function BookAtFacility() {
   const slots = useServiceSlots(service?.serviceId, doctorId || undefined, date);
   const [time, setTime] = useState('');
   const book = useBookServiceAppointment();
+  const tb = useT(billingText);
+  const [payer, setPayer] = useState<PayerChoice>(EMPTY_PAYER);
+  const [bookFor, setBookFor] = useState('');
 
   const pickFacility = (id: string) => {
     setFacilityId(id);
@@ -81,8 +88,15 @@ function BookAtFacility() {
 
   const onBook = async () => {
     if (!service || !doctorId || !time) return;
+    const paying = payerFields(payer);
+    if (!paying) {
+      toast.error(payer.payerType === 'insured' ? tb('errInsurerDetails') : tb('errChoosePayer'));
+      return;
+    }
     try {
       await book.mutateAsync({
+        ...paying,
+        ...(bookFor ? { patientUserId: bookFor } : {}),
         doctorId,
         serviceId: service.serviceId,
         scheduledDate: date,
@@ -261,13 +275,21 @@ function BookAtFacility() {
                     )
                   ) : null}
 
+                  {doctorId ? (
+                    <div className="grid gap-4 border-t border-border pt-4">
+                      <PersonSwitcher value={bookFor} onChange={setBookFor} />
+                      <PayerStep value={payer} onChange={setPayer} idPrefix="facility-payer" />
+                      <BookingQuoteBox doctorId={doctorId} serviceId={service.serviceId} payer={payer} />
+                    </div>
+                  ) : null}
+
                   <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
                     {time ? (
                       <span className="text-sm text-slate-700" aria-live="polite">
                         {t('summary', { service: service.name, date: formatDate(date, 'medium'), time: hhmm(time), price: formatRwf(service.price) })}
                       </span>
                     ) : null}
-                    <Button className="h-11" disabled={!time || book.isPending} onClick={onBook}>{book.isPending ? t('booking') : t('book')}</Button>
+                    <Button className="h-11" disabled={!time || !payerFields(payer) || book.isPending} onClick={onBook}>{book.isPending ? t('booking') : t('book')}</Button>
                   </div>
                 </div>
               )}

@@ -71,7 +71,7 @@ export default function Home() {
     { icon: Video, title: t('f2Title'), text: t('f2Text') },
     { icon: Smartphone, title: t('f3Title'), text: t('f3Text') },
     { icon: FileHeart, title: t('f4Title'), text: t('f4Text') },
-    { icon: HeartHandshake, title: t('f5Title'), text: t('f5Text') },
+    { icon: HeartHandshake, title: t('famTitle'), text: t('famText') },
     { icon: Languages, title: t('f6Title'), text: t('f6Text') },
   ];
   const steps = [
@@ -81,7 +81,7 @@ export default function Home() {
   ];
   const audiences = [
     { icon: UserRound, title: t('aPatients'), points: [t('aPatients1'), t('aPatients2'), t('aPatients3'), t('aPatients4')] },
-    { icon: HeartHandshake, title: t('aSponsors'), points: [t('aSponsors1'), t('aSponsors2'), t('aSponsors3'), t('aSponsors4')] },
+    { icon: HeartHandshake, title: t('aFamilies'), points: [t('aFamilies1'), t('aFamilies2'), t('aFamilies3'), t('aFamilies4')] },
     { icon: Stethoscope, title: t('aDoctors'), points: [t('aDoctors1'), t('aDoctors2'), t('aDoctors3'), t('aDoctors4')] },
   ];
   const stats = [

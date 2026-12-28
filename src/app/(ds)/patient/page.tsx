@@ -22,6 +22,8 @@ import { useAuth } from "@/lib/api/auth";
 import { useMyAppointments } from "@/hooks/useAppointments";
 import { useMedications } from "@/hooks/usePatient";
 import { useInvoices } from "@/hooks/usePayments";
+import { useFeatures } from "@/hooks/usePlatform";
+import type { FeatureKey } from "@/types/platform";
 import { useMeasurements } from "@/hooks/usePatientHealth";
 import { useEmergencyNumber, useOwnCases } from "@/hooks/useEmergency";
 import { Button } from "@/components/ui/Button";
@@ -63,7 +65,7 @@ const TYPE_KEY: Record<string, MKey> = {
 };
 const FLAG_KEY: Record<string, MKey> = { low: "flagLow", high: "flagHigh", urgent: "flagUrgent", unassessed: "flagUnassessed", normal: "flagNormal" };
 
-type Action = { href: string; label: string; icon: ComponentType<{ className?: string }>; tone: string };
+type Action = { href: string; label: string; icon: ComponentType<{ className?: string }>; tone: string; feature: FeatureKey };
 
 export default function Page() {
   const t = useT(text);
@@ -71,6 +73,8 @@ export default function Page() {
   const tm = useT(measurementText);
   const tc = useT(common);
   const { user } = useAuth();
+  // Features the administrator switched off are not shown (the API refuses them anyway).
+  const { isOn } = useFeatures();
   const { number: emergencyNumber } = useEmergencyNumber();
 
   const { data: appointments, isLoading: isLoadingAppts } = useMyAppointments();
@@ -149,12 +153,12 @@ export default function Page() {
   }
   const FocusIcon = focus?.icon ?? CircleCheckBig;
 
-  const actions: Action[] = [
-    { href: "/patient/search", label: t("bookTitle"), icon: CalendarPlus, tone: "bg-brand-50 text-brand-700" },
-    { href: "/patient/ai", label: t("actionAi"), icon: Sparkles, tone: "bg-violet-50 text-violet-700" },
-    { href: "/patient/measurements", label: t("actionReading"), icon: Activity, tone: "bg-emerald-50 text-emerald-700" },
-    { href: "/patient/messages", label: t("actionMessages"), icon: MessageSquare, tone: "bg-sky-50 text-sky-700" },
-  ];
+  const actions: Action[] = ([
+    { href: "/patient/search", label: t("bookTitle"), icon: CalendarPlus, tone: "bg-brand-50 text-brand-700", feature: "doctor_booking" },
+    { href: "/patient/ai", label: t("actionAi"), icon: Sparkles, tone: "bg-violet-50 text-violet-700", feature: "isano_companion" },
+    { href: "/patient/measurements", label: t("actionReading"), icon: Activity, tone: "bg-emerald-50 text-emerald-700", feature: "health_readings" },
+    { href: "/patient/messages", label: t("actionMessages"), icon: MessageSquare, tone: "bg-sky-50 text-sky-700", feature: "patient_messaging" },
+  ] satisfies Action[]).filter((a) => isOn(a.feature));
 
   // Stat cards: only the ones with something in them.
   const stats: ReactNode[] = [];
@@ -271,7 +275,7 @@ export default function Page() {
             )}
           </Section>
         </div>
-        <Link
+        {isOn("isano_companion") ? <Link
           href="/patient/ai"
           className="ai-gradient group relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl p-5 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-raised)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -283,7 +287,7 @@ export default function Page() {
           <span className="inline-flex items-center gap-1 text-sm font-semibold text-white">
             {ta("homeCardAction")} <ChevronRight className="size-4 transition group-hover:translate-x-0.5" aria-hidden />
           </span>
-        </Link>
+        </Link> : null}
       </div>
 
       <HealthHighlights />
@@ -358,7 +362,7 @@ export default function Page() {
 
         <Section
           title={t("medications")}
-          action={<Button variant="ghost" size="sm" asChild><Link href="/patient/medications">{tc("manage")}</Link></Button>}
+          action={<Button variant="ghost" size="sm" asChild><Link href="/patient/file">{tc("viewAll")}</Link></Button>}
         >
           {isLoadingMeds ? (
             <Loading rows={2} />

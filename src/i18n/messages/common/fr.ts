@@ -71,5 +71,8 @@ const fr: Dict<typeof en> = {
   yesterday: 'Hier',
   of: '{a} sur {b}',
   chooseDistrict: 'Choisir un district',
+  errorRecordReadOnly: 'Vos antécédents médicaux, allergies et médicaments sont enregistrés par votre médecin pendant une consultation. Vous pouvez les consulter et signaler une erreur à votre médecin.',
+  errorFeatureOff: 'Cette fonction est désactivée pour le moment.',
+  errorPaymentRequired: 'Cette fonction est payante. Payez-la d’abord, puis réessayez.',
 };
 export default fr;

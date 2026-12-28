@@ -27,19 +27,42 @@ const CODE_TEXT: Record<string, keyof typeof common.en> = {
   RATE_LIMIT_ERROR: 'errorTooMany',
   AUTHORIZATION_ERROR: 'errorForbidden',
   SESSION_ERROR: 'errorSession',
+  // Physician demo: the patient's file is recorded by the doctor; switched-off features; paid features.
+  PATIENT_RECORD_READ_ONLY: 'errorRecordReadOnly',
+  FEATURE_OFF: 'errorFeatureOff',
+  PAYMENT_REQUIRED: 'errorPaymentRequired',
+};
+
+/** Field messages of a validation error ({ details: [{ field, message }] }, possibly nested). */
+const detailText = (details: unknown): string | null => {
+  const flat = (Array.isArray(details) ? details.flat(3) : []) as unknown[];
+  const parts = flat
+    .map((d) => (d && typeof d === 'object' && typeof (d as { message?: unknown }).message === 'string' ? (d as { message: string }).message : null))
+    .filter((m): m is string => !!m && m !== 'Required');
+  return parts.length ? [...new Set(parts)].join(' ') : null;
+};
+
+/** The error code of an API error, wherever the route put it ({ error: { code } } or { code }). */
+export const errorCode = (error: unknown): string | null => {
+  const data = (error as { response?: { data?: { code?: unknown; error?: unknown } } })?.response?.data;
+  const nested = data && typeof data.error === 'object' && data.error ? (data.error as { code?: unknown }).code : undefined;
+  const code = nested ?? data?.code;
+  return typeof code === 'string' ? code : null;
 };
 
 // Error text from an axios error or a thrown string: known codes and network failures in the person's
 // language; other server messages as the server wrote them (in English).
 export const errorText = (error: unknown, fallback?: string) => {
-  const e = error as { response?: { status?: number; data?: { message?: string; error?: { message?: string; code?: string } | string } }; message?: string; code?: string };
+  const e = error as { response?: { status?: number; data?: { message?: string; details?: unknown; error?: { message?: string; code?: string; details?: unknown } | string } }; message?: string; code?: string };
   const data = e?.response?.data;
-  const code = typeof data?.error === 'object' ? data.error?.code : undefined;
+  const code = errorCode(error);
   if (code && CODE_TEXT[code]) return translate(common, CODE_TEXT[code]);
   if (e?.response?.status === 429) return translate(common, 'errorTooMany');
   if (e?.response?.status && e.response.status >= 500) return translate(common, 'errorServer');
   if (e && typeof e === 'object' && !e.response && (e.code === 'ERR_NETWORK' || e.message === 'Network Error')) return translate(common, 'errorNetwork');
-  const serverText = data?.message ?? (typeof data?.error === 'object' ? data.error?.message : typeof data?.error === 'string' ? data.error : undefined);
+  const mainText = data?.message ?? (typeof data?.error === 'object' ? data.error?.message : typeof data?.error === 'string' ? data.error : undefined);
+  const fields = detailText(data?.details) ?? (typeof data?.error === 'object' ? detailText(data.error?.details) : null);
+  const serverText = fields && mainText ? (/^invalid request$/i.test(mainText) ? fields : `${mainText} ${fields}`) : mainText ?? fields ?? undefined;
   return serverText ?? (typeof error === 'string' ? error : e?.message) ?? fallback ?? translate(common, 'errorGeneric');
 };
 
@@ -152,7 +175,7 @@ const STATUS_TONE: Record<string, Tone> = {
   approved_without_record: 'red',
   missing: 'red',
   limited: 'blue',
-  // Section 13: partners, coverages, claims, sponsors, identity, dispatch
+  // Section 13: partners, coverages, claims, identity, dispatch
   unverified: 'amber',
   not_eligible: 'red',
   eligible: 'green',

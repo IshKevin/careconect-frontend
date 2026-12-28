@@ -1,7 +1,7 @@
 import type { CoPaymentRule } from '@/contracts/generated/payments/payments.v1';
 // Section 13: care coordination and external integrations.
 // Shapes match careconect-bn/src/routes/care-coordination.router.ts and the services it calls
-// (integration-partner, insurance, claims, sponsor-verification, identity).
+// (integration-partner, insurance, claims, identity).
 
 // ---- partners (CC09, CC12, CC13) ----
 export type PartnerKind = 'insurance_eligibility' | 'identity' | 'emergency_dispatch';
@@ -244,61 +244,6 @@ export interface ClaimReconciliation {
   totals: { claimed: string; approved: string; paid: string };
   problems: { claimNumber: string; claimId: string; invoiceNumber: string; problem: string }[];
 }
-
-// ---- sponsors (CC04) ----
-export type SponsorStatus = 'unverified' | 'pending' | 'verified' | 'rejected' | 'suspended';
-export type SponsorType = 'individual' | 'organization';
-
-export const SPONSOR_STATUS_TEXT: Record<SponsorStatus, string> = {
-  unverified: 'Not verified',
-  pending: 'Waiting for review',
-  verified: 'Verified',
-  rejected: 'Not accepted',
-  suspended: 'Suspended',
-};
-
-export interface SponsorProfile {
-  userId: string;
-  sponsorType: SponsorType;
-  organizationName: string | null;
-  registrationNumber: string | null;
-  country: string | null;
-  evidenceReference: string | null;
-  status: SponsorStatus;
-  submittedAt: string | null;
-  decidedAt: string | null;
-  decisionNote: string | null;
-}
-
-export interface SponsorProfileInput {
-  sponsorType: SponsorType;
-  organizationName?: string;
-  registrationNumber?: string;
-  country?: string;
-  evidenceReference?: string;
-}
-
-export interface SponsorQueueRow extends SponsorProfile {
-  email: string;
-  name: string | null;
-  activeLinks: number;
-}
-
-export interface SponsorHistoryEntry {
-  action: string;
-  toStatus: SponsorStatus;
-  note: string | null;
-  actorUserId: string | null;
-  at: string | null;
-}
-
-export type SponsorDecision = 'verify' | 'reject' | 'suspend' | 'reinstate';
-export const SPONSOR_DECISIONS_FROM: Record<SponsorDecision, SponsorStatus[]> = {
-  verify: ['pending'],
-  reject: ['pending'],
-  suspend: ['verified', 'pending', 'unverified'],
-  reinstate: ['suspended'],
-};
 
 // ---- identity (CC12) ----
 export type DocumentType = 'national_id' | 'passport' | 'refugee_id';

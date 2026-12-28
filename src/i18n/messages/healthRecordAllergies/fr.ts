@@ -4,7 +4,6 @@ import type { Dict } from '../../types';
 
 const fr: Dict<typeof en> = {
   title: 'Allergies',
-  description: 'Tenez vos allergies à jour. Votre médecin consulte cette liste avant chaque consultation.',
   typeDrug: 'Médicament',
   typeFood: 'Aliment',
   typeEnvironmental: 'Environnement (pollen, poussière…)',
@@ -33,12 +32,13 @@ const fr: Dict<typeof en> = {
   searchLabel: 'Rechercher une allergie',
   searchPlaceholder: 'Rechercher…',
   loadFailed: 'Vos allergies n’ont pas pu être chargées.',
-  empty: 'Aucune allergie enregistrée. Si vous n’en avez pas, vous pouvez laisser vide.',
   noMatch: 'Aucune allergie ne correspond à « {query} ».',
   saveChanges: 'Enregistrer les modifications',
   reactionText: 'Réaction : {reaction}',
   addedOn: 'Ajoutée le {date}',
   editName: 'Modifier {name}',
   removeName: 'Retirer {name}',
+  description: 'Allergies enregistrées par votre médecin pendant vos consultations.',
+  empty: 'Aucune allergie enregistrée. Votre médecin les enregistre pendant une consultation.',
 };
 export default fr;

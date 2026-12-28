@@ -1,7 +1,6 @@
 // Allergies page. Severity words are in healthRecord.
 const en = {
   title: 'Allergies',
-  description: 'Keep your allergies up to date. Your doctor sees this list before every consultation.',
   typeDrug: 'Medicine',
   typeFood: 'Food',
   typeEnvironmental: 'Environment (pollen, dust…)',
@@ -30,12 +29,13 @@ const en = {
   searchLabel: 'Search allergies',
   searchPlaceholder: 'Search…',
   loadFailed: 'Your allergies could not be loaded.',
-  empty: 'No allergies recorded. If you have none, you can leave this empty.',
   noMatch: 'No allergies match “{query}”.',
   saveChanges: 'Save changes',
   reactionText: 'Reaction: {reaction}',
   addedOn: 'Added {date}',
   editName: 'Edit {name}',
   removeName: 'Remove {name}',
+  description: 'Allergies recorded by your doctor during your consultations.',
+  empty: 'No allergies recorded. Your doctor records them during a consultation.',
 };
 export default en;

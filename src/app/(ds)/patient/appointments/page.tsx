@@ -14,6 +14,12 @@ import { useFeatures } from '@/hooks/usePlatform';
 import { useT } from '@/i18n/I18nProvider';
 import { monthAndDay } from '@/i18n/format';
 import text from '@/i18n/messages/appointments';
+import billingText from '@/i18n/messages/billing';
+import { BookingQuoteBox, EMPTY_PAYER, PayerStep } from '@/components/billing/BookingPayment';
+import { AppointmentBillingPanel, CancellationRule } from '@/components/billing/AppointmentBilling';
+import { PersonSwitcher } from '@/components/billing/PersonSwitcher';
+import { LicenceBadge } from '@/components/billing/LicenceBadge';
+import { payerFields, type AppointmentBilling, type PayerChoice } from '@/lib/api/billing';
 import common from '@/i18n/messages/common';
 
 // Native <select> styled like the ui Input (the handlers below read e.target.name / value).
@@ -27,6 +33,8 @@ interface Doctor {
   consultationFee: string;
   isActive: boolean;
   user: { profile: { firstName: string; lastName: string } };
+  /** DOC-4: only licensed doctors are listed; the badge shows the licence. */
+  licence?: { status: string; number: string; issuer?: string | null; validTo?: string | null } | null;
 }
 
 interface Appointment {
@@ -43,6 +51,10 @@ interface Appointment {
   facility?: { facilityId: string; name: string; status: string } | null;
   service?: { serviceId: string; name: string } | null;
   cancellationReason?: string | null;
+  /** BOOK/PAY: who pays, the booking service fee, the mutuelle transfer and the clinic invoice. */
+  billing?: AppointmentBilling | null;
+  patientId?: string;
+  patient?: { profile?: { firstName?: string; lastName?: string } | null } | null;
 }
 
 interface NewAppointment {
@@ -81,6 +93,14 @@ const Req = () => <span aria-hidden className="text-rose-600">*</span>;
 export default function PatientAppointmentsPage() {
   const t = useT(text);
   const tc = useT(common);
+  const tb = useT(billingText);
+  const [payer, setPayer] = useState<PayerChoice>(EMPTY_PAYER);
+  const [bookFor, setBookFor] = useState('');
+  // The family page links here with ?for=<patientUserId> to book for a dependent.
+  useEffect(() => {
+    const forId = new URLSearchParams(window.location.search).get('for');
+    if (forId) setBookFor(forId);
+  }, []);
   const facilityBooking = useFeatures().isOn('facility_booking');
   const { user } = useAuthHooks();
   const { patientChangeCutoffHours: cutoffHours } = useAppConfig();
@@ -227,6 +247,9 @@ export default function PatientAppointmentsPage() {
     if (availabilitySlots.length > 0 && !availabilitySlots.includes(formatTimeForAPI(newAppointment.scheduledTime))) {
       setBookError(t('errBookSlot')); return;
     }
+    // BOOK-1: who pays is required; insured patients also give the insurer and member number.
+    const paying = payerFields(payer);
+    if (!paying) { setBookError(payer.payerType === 'insured' ? tb('errInsurerDetails') : tb('errChoosePayer')); return; }
 
     setLoadingState(p => ({ ...p, booking: true })); setBookError(null);
     try {
@@ -235,11 +258,14 @@ export default function PatientAppointmentsPage() {
         appointmentType: newAppointment.appointmentType,
         scheduledDate: newAppointment.scheduledDate,
         scheduledTime: formatTimeForAPI(newAppointment.scheduledTime),
+        ...paying,
+        ...(bookFor ? { patientUserId: bookFor } : {}),
       });
       await fetchAppointments();
       setNewAppointment({ doctorId: '', appointmentType: 'consultation', scheduledDate: '', scheduledTime: '', reason: '', notes: '' });
+      setPayer(EMPTY_PAYER);
       setAvailabilitySlots([]);
-      setDone(t('booked'));
+      setDone(`${t('booked')} ${tb('bookedNextSteps')}`);
     } catch (err: unknown) {
       setBookError(errorText(err, t('errBook')));
     } finally { setLoadingState(p => ({ ...p, booking: false })); }
@@ -410,6 +436,9 @@ export default function PatientAppointmentsPage() {
                         {a.appointmentStatus === 'cancelled' && a.cancellationReason ? (
                           <p className="text-sm text-slate-700"><span className="text-muted-foreground">{t('cancelledBecause')}</span> {a.cancellationReason}</p>
                         ) : null}
+                        {a.patientId && a.patientId !== user.userId && a.patient?.profile ? (
+                          <p className="text-sm text-slate-700">{tb('bookedForName', { name: `${a.patient.profile.firstName ?? ''} ${a.patient.profile.lastName ?? ''}`.trim() })}</p>
+                        ) : null}
                         {a.reason ? <p className="text-sm text-slate-700"><span className="text-muted-foreground">{t('reason')}</span> {a.reason}</p> : null}
                         {a.notes && <p className="text-sm text-slate-700"><span className="text-muted-foreground">{t('notes')}</span> {a.notes}</p>}
                       </div>
@@ -433,6 +462,13 @@ export default function PatientAppointmentsPage() {
                     </div>
                     ) : null}
                   </div>
+
+                  <AppointmentBillingPanel
+                    appointmentId={a.appointmentId}
+                    billing={a.billing}
+                    open={isOpenAppointment(a.appointmentStatus)}
+                    onChanged={fetchAppointments}
+                  />
 
                   {isOpenAppointment(a.appointmentStatus) && (
                     <VideoCall appointmentId={a.appointmentId} />
@@ -490,6 +526,7 @@ export default function PatientAppointmentsPage() {
                           className="grid gap-3"
                         >
                           <p className="text-sm text-muted-foreground">{t('cutoffHint', { hours: cutoffHours })}</p>
+                          {a.billing?.payerType ? <CancellationRule freeDateChangesLeft={a.billing.freeDateChangesLeft} /> : null}
                           <label className="grid gap-1.5">
                             <span className={labelClass}>{t('reasonOptional')}</span>
                             <Textarea
@@ -545,6 +582,7 @@ export default function PatientAppointmentsPage() {
         ) : null}
         <Section title={t('bookNewTitle')} description={t('bookNewDescription')}>
           <form onSubmit={handleCreateAppointment} className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-describedby={bookError ? 'book-error' : undefined}>
+            <div className="md:col-span-2"><PersonSwitcher value={bookFor} onChange={setBookFor} /></div>
             <label className="grid gap-1.5">
               <span className={labelClass}>{t('doctorLabel')} <Req /></span>
               <div className="relative">
@@ -647,6 +685,11 @@ export default function PatientAppointmentsPage() {
               </div>
             )}
 
+            <div className="grid gap-4 md:col-span-2">
+              <PayerStep value={payer} onChange={setPayer} idPrefix="book-payer" />
+              <BookingQuoteBox doctorId={newAppointment.doctorId} payer={payer} />
+            </div>
+
             {/* No reason or notes here: appointments have nowhere to store them, so the doctor would never
                 see what was typed. To ask for a reason for the visit, add it to the appointment contract first. */}
             {bookError ? (
@@ -704,6 +747,9 @@ export default function PatientAppointmentsPage() {
                     <p className="truncate font-medium text-slate-900">{d.user.profile?.firstName} {d.user.profile?.lastName}</p>
                     <p className="truncate text-xs text-muted-foreground">{d.specialty}</p>
                   </div>
+                </div>
+                <div>
+                  <LicenceBadge licence={d.licence} />
                 </div>
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="text-slate-700">{formatRwf(d.consultationFee)}</span>

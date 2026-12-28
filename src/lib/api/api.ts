@@ -17,9 +17,25 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/** Sent on window when the API answers 403 FEATURE_OFF, so the feature switches are loaded again. */
+export const FEATURE_OFF_EVENT = 'isanomed:feature-off';
+
+/** Sent on window when the API answers 402 PAYMENT_REQUIRED; detail = {feature, amountRwf, receivedBy}. */
+export const PAYMENT_REQUIRED_EVENT = 'isanomed:payment-required';
+export interface PaymentRequiredDetail { feature: string; amountRwf: number; currency?: string; receivedBy?: string }
+
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
+    const body = error.response?.data as { code?: string; error?: { code?: string } } | undefined;
+    if (error.response?.status === 403 && (body?.error?.code ?? body?.code) === 'FEATURE_OFF' && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(FEATURE_OFF_EVENT));
+    }
+    if (error.response?.status === 402 && (body?.error?.code ?? body?.code) === 'PAYMENT_REQUIRED' && typeof window !== 'undefined') {
+      const raw = error.response.data as { details?: PaymentRequiredDetail; error?: { details?: PaymentRequiredDetail } };
+      const detail = raw.error?.details ?? raw.details;
+      if (detail?.feature) window.dispatchEvent(new CustomEvent<PaymentRequiredDetail>(PAYMENT_REQUIRED_EVENT, { detail }));
+    }
     // Only a signed-in session that has expired should send the user to log in again.
     // Auth calls (for example a bad verification token) report their own errors.
     const url = error.config?.url ?? '';
@@ -60,8 +76,14 @@ export const register = async (credentials: RegisterCredentials): Promise<AuthRe
     }
     return response.data.data;
   } catch (error) {
-    const err = error as AxiosError<{ message?: string; error?: string }>;
-    throw err.response?.data?.message || err.response?.data?.error || 'Registration failed';
+    const err = error as AxiosError<{ message?: string; error?: string | { message?: string }; details?: unknown }>;
+    const data = err.response?.data;
+    // REG-1: the API names the field it refused (for example "Under 16, a parent or guardian registers you").
+    const fields = (Array.isArray(data?.details) ? (data.details as unknown[]).flat(2) : [])
+      .map((d) => (d && typeof d === 'object' ? (d as { message?: string }).message : undefined))
+      .filter((m): m is string => !!m);
+    const main = data?.message || (typeof data?.error === 'object' ? data.error?.message : data?.error);
+    throw [main, ...fields].filter(Boolean).join(' ') || 'Registration failed';
   }
 };
 

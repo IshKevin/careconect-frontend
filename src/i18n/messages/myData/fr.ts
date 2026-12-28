@@ -68,7 +68,6 @@ const fr: Dict<typeof en> = {
   role_admin: 'Administrateur IsanoMed',
   role_super_admin: 'Administrateur IsanoMed',
   role_system: 'Système IsanoMed',
-  role_sponsor: 'Parrain',
   aiTitle: 'L’IA et vos données',
   aiRuns: 'Fois où l’IA a aidé : {count}',
   aiLast: 'Dernière fois : {date}',
@@ -88,5 +87,6 @@ const fr: Dict<typeof en> = {
   profileLinkTitle: 'Mes données',
   profileLinkText: 'Voyez ce que IsanoMed conserve sur vous, qui l’a consulté et vos choix.',
   ofConsents: '{a} sur {b}',
+  role_former_payer: 'Payeur familial (accès terminé)',
 };
 export default fr;

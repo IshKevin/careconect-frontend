@@ -1,7 +1,6 @@
 // Medications page (the medicines a patient takes, on their health record).
 const en = {
   title: 'Medications',
-  description: 'The medicines you take. Your doctor sees this list before every consultation.',
   routeOral: 'By mouth',
   routeInjection: 'Injection',
   routeTopical: 'On the skin',
@@ -39,7 +38,6 @@ const en = {
   searchLabel: 'Search medicines',
   searchPlaceholder: 'Search…',
   loadFailed: 'Your medicines could not be loaded.',
-  empty: 'No medicines recorded yet. Add the medicines you take with the form above.',
   noMatch: 'No medicines match “{query}”.',
   noCurrent: 'No current medicines. Choose “All” to see stopped ones.',
   saveChanges: 'Save changes',
@@ -52,5 +50,7 @@ const en = {
   markCurrent: 'Mark current',
   editName: 'Edit {name}',
   removeName: 'Remove {name}',
+  description: 'Medicines recorded by your doctor during your consultations.',
+  empty: 'No medicines recorded yet. Your doctor records them during a consultation.',
 };
 export default en;

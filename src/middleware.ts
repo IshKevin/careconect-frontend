@@ -5,7 +5,7 @@ import { allowedIn, homeIn, mainPortalOf, portalOfPath, portalUrl } from '@/lib/
 
 interface UserCookie {
   userId: string;
-  userType: 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'staff' | 'patient' | 'sponsor';
+  userType: 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'staff' | 'patient';
   email: string;
   patientId?: string;
   doctorId?: string;
@@ -54,19 +54,18 @@ export function middleware(request: NextRequest) {
   const isPatientPath = pathname.startsWith('/patient');
   const isDoctorPath = pathname.startsWith('/doctor');
   const isAdminPath = pathname.startsWith('/admin');
-  const isSponsorPath = pathname.startsWith('/sponsor');
   // Section 7 responder console (doctors on the roster and admins; the API enforces the roster).
   const isEmergencyConsolePath = pathname === '/emergency' || pathname.startsWith('/emergency/');
   // Section 8 clinical workspace: doctors, nurses, and admins (case oversight).
   const isClinicalPath = pathname === '/clinical' || pathname.startsWith('/clinical/');
-  // Section 9 facility workspace: any signed-in account except sponsors (the API checks membership).
+  // Section 9 facility workspace: any signed-in account (the API checks membership).
   const isFacilityPath = pathname === '/facility' || pathname.startsWith('/facility/');
   // Section 11: help & support for every signed-in account; incident reports for clinicians, staff and admins.
   const isSupportPath = pathname === '/support' || pathname.startsWith('/support/');
   const isIncidentPath = pathname === '/incidents' || pathname.startsWith('/incidents/');
   // Section 14: notifications and notification settings for every signed-in account.
   const isNotificationsPath = pathname === '/notifications' || pathname.startsWith('/notifications/');
-  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isSponsorPath || isEmergencyConsolePath || isClinicalPath || isFacilityPath || isSupportPath || isIncidentPath || isNotificationsPath;
+  const isDashboardPath = isPatientPath || isDoctorPath || isAdminPath || isEmergencyConsolePath || isClinicalPath || isFacilityPath || isSupportPath || isIncidentPath || isNotificationsPath;
 
   // 3. Handle Authentication Logic
   
@@ -94,15 +93,13 @@ export function middleware(request: NextRequest) {
     const isAdmin = user.userType === 'admin' || user.userType === 'super_admin';
     if (isPatientPath && user.userType !== 'patient') return NextResponse.redirect(home);
     if (isDoctorPath && user.userType !== 'doctor') return NextResponse.redirect(home);
-    if (isSponsorPath && user.userType !== 'sponsor') return NextResponse.redirect(home);
     if (isEmergencyConsolePath && user.userType === 'patient') {
       return NextResponse.redirect(new URL('/patient/emergency', request.url));
     }
     if (isEmergencyConsolePath && !isAdmin && user.userType !== 'doctor') return NextResponse.redirect(home);
     if (isClinicalPath && !isAdmin && user.userType !== 'doctor' && user.userType !== 'nurse') return NextResponse.redirect(home);
     if (isAdminPath && !isAdmin) return NextResponse.redirect(home);
-    if (isFacilityPath && user.userType === 'sponsor') return NextResponse.redirect(home);
-    if (isIncidentPath && (user.userType === 'patient' || user.userType === 'sponsor')) return NextResponse.redirect(home);
+    if (isIncidentPath && user.userType === 'patient') return NextResponse.redirect(home);
   }
 
   return NextResponse.next();

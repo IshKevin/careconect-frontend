@@ -6,7 +6,7 @@ import { PhoneSignIn } from './PhoneSignIn';
 import { usePhoneAuthText } from '@/features/phone-auth/strings';
 import { cn } from '@/lib/utils';
 
-// Patient and sponsor sign-in: mobile number first (many people have no email), email as the alternative.
+// Patient sign-in: mobile number first (many people have no email), email as the alternative.
 export function AppSignIn() {
   const T = usePhoneAuthText();
   const [tab, setTab] = useState<'phone' | 'email'>('phone');

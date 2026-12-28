@@ -11,6 +11,5 @@ const en = {
   typeNurse: 'Nurse',
   typeStaff: 'Facility staff',
   typeAdmin: 'Administrator',
-  typeSponsor: 'Sponsor',
 };
 export default en;

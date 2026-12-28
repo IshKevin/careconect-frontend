@@ -68,5 +68,8 @@ const en = {
   yesterday: 'Yesterday',
   of: '{a} of {b}',
   chooseDistrict: 'Choose a district',
+  errorRecordReadOnly: 'Your medical history, allergies and medicines are recorded by your doctor during a consultation. You can view them, and tell your doctor if something is wrong.',
+  errorFeatureOff: 'This feature is switched off at the moment.',
+  errorPaymentRequired: 'This feature has a price. Pay for it first, then try again.',
 };
 export default en;

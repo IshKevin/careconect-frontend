@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
-  // Patients and sponsors may recover by SMS (PF04); staff portals keep the email link only.
+  // Patients may recover by SMS (PF04); staff portals keep the email link only.
   const [bySms, setBySms] = useState(false);
 
   const onSubmit = async (event: FormEvent) => {

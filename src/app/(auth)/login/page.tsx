@@ -34,7 +34,7 @@ export default function LoginPage() {
         </>
       }
     >
-      {/* Patients and sponsors: mobile number first; staff portals keep email and password. */}
+      {/* Patients: mobile number first; staff portals keep email and password. */}
       {PORTAL === 'app' ? <AppSignIn /> : <AuthForm type="login" />}
       <div className="mt-4 text-right">
         <Link href="/forgot-password" className="inline-block py-2 text-sm font-medium text-brand-700 hover:underline">

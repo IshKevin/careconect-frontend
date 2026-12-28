@@ -1,6 +1,6 @@
 /**
  * Section 2.2: IsanoMed has one web portal per audience, each a separate app.
- *   app.isanomed.org       patient web (patients mainly use the mobile app) and sponsors
+ *   app.isanomed.org       patient web (patients mainly use the mobile app)
  *   clinical.isanomed.org  doctors, nurses and emergency responders (admins for oversight)
  *   facility.isanomed.org  facility, pharmacy and laboratory staff, and clinicians who are members
  *   admin.isanomed.org     platform administration
@@ -11,7 +11,7 @@
  */
 
 export type Portal = 'app' | 'clinical' | 'facility' | 'admin';
-export type UserType = 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'staff' | 'patient' | 'sponsor';
+export type UserType = 'admin' | 'super_admin' | 'doctor' | 'nurse' | 'staff' | 'patient';
 
 // Written out in full so Next.js inlines them at build time. Defaults are the local development ports.
 const BASE: Record<Portal | 'data', string> = {
@@ -31,7 +31,7 @@ export const PORTAL_NAME: Record<Portal, string> = {
 
 /** Who may sign in to each portal. The API still checks every request. */
 const ROLES: Record<Portal, readonly UserType[]> = {
-  app: ['patient', 'sponsor'],
+  app: ['patient'],
   clinical: ['doctor', 'nurse', 'admin', 'super_admin'],
   facility: ['staff', 'doctor', 'nurse', 'admin', 'super_admin'],
   admin: ['admin', 'super_admin'],
@@ -50,7 +50,7 @@ export const mainPortalOf = (userType?: string | null): Portal =>
 export const homeIn = (portal: Portal, userType?: string | null): string => {
   switch (portal) {
     case 'app':
-      return userType === 'sponsor' ? '/sponsor' : '/patient';
+      return '/patient';
     case 'clinical':
       return userType === 'doctor' ? '/doctor' : isAdmin(userType) ? '/clinical/cases' : '/clinical';
     case 'facility':
@@ -67,7 +67,7 @@ export const portalOfPath = (path: string): Portal | null => {
   if (under(path, '/admin')) return 'admin';
   if (under(path, '/doctor') || under(path, '/clinical') || under(path, '/emergency')) return 'clinical';
   if (under(path, '/facility')) return 'facility';
-  if (under(path, '/patient') || under(path, '/sponsor') || under(path, '/emergency-contact') || under(path, '/register') || under(path, '/medical-profile')) return 'app';
+  if (under(path, '/patient') || under(path, '/pay') || under(path, '/emergency-contact') || under(path, '/register') || under(path, '/medical-profile')) return 'app';
   return null;
 };
 

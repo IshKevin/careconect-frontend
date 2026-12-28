@@ -13,7 +13,12 @@ import { LoginCredentials, RegisterCredentials } from '../../types/auth';
 import { useT } from '@/i18n/I18nProvider';
 import auth from '@/i18n/messages/auth';
 import common from '@/i18n/messages/common';
-import React from 'react';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { DataUseConsentBox, EMPTY_IDENTITY, IdentityFields, useIdentityProblemText } from '@/components/identity/IdentityFields';
+import { identityProblem, todayInKigali } from '@/lib/billing';
+import { DATA_USE_CONSENT_VERSION } from '@/lib/api/identity';
+import identityText from '@/i18n/messages/identity';
 
 interface AuthFormProps {
   type: 'login' | 'register';
@@ -23,6 +28,12 @@ export function AuthForm({ type }: AuthFormProps) {
   const t = useT(auth);
   const tc = useT(common);
   const { handleAuth, loading, error } = useAuthHooks();
+  const ti = useT(identityText);
+  const problemText = useIdentityProblemText();
+  // REG-1: identification only, for patients. Staff sign-ups keep name, phone and email.
+  const [identity, setIdentity] = useState(EMPTY_IDENTITY);
+  const [consent, setConsent] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   // Validation messages in the chosen language (the rules are unchanged).
   const schema = useMemo(() => {
@@ -35,20 +46,41 @@ export function AuthForm({ type }: AuthFormProps) {
       firstName: z.string().min(1, t('errFirstName')),
       lastName: z.string().min(1, t('errLastName')),
       phoneNumber: z.string().min(10, t('errPhoneDigits')).regex(/^\+?\d+$/, t('errPhoneDigits')),
-      userType: z.enum(['patient', 'sponsor', 'staff']),
+      userType: z.enum(['patient', 'staff']),
     });
   }, [t, type]);
 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<LoginCredentials | RegisterCredentials>({
     resolver: zodResolver(schema),
     defaultValues: type === 'register' ? { userType: 'patient' } : {},
   });
 
+  const isPatient = type === 'register' && watch('userType') === 'patient';
+  const problem = isPatient ? identityProblem(identity, todayInKigali()) : null;
+
   const onSubmit = (data: LoginCredentials | RegisterCredentials) => {
+    setLocalError(null);
+    if (type === 'register' && data.userType === 'patient') {
+      if (problem) return setLocalError(problemText(problem));
+      if (!consent) return setLocalError(ti('errConsent'));
+      handleAuth(
+        {
+          ...data,
+          dateOfBirth: identity.dateOfBirth,
+          sex: identity.sex as RegisterCredentials['sex'],
+          idType: identity.idType as RegisterCredentials['idType'],
+          idNumber: identity.idNumber.trim(),
+          dataUseConsent: { accepted: true, version: DATA_USE_CONSENT_VERSION },
+        },
+        type,
+      );
+      return;
+    }
     handleAuth(data, type);
   };
 
@@ -58,10 +90,9 @@ export function AuthForm({ type }: AuthFormProps) {
         <>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-slate-700">{t('joiningAs')}</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2">
               {[
                 { value: 'patient', title: t('rolePatient'), text: t('rolePatientText') },
-                { value: 'sponsor', title: t('roleSponsor'), text: t('roleSponsorText') },
                 { value: 'staff', title: t('roleStaff'), text: t('roleStaffText') },
               ].map((option) => (
                 <label
@@ -83,6 +114,19 @@ export function AuthForm({ type }: AuthFormProps) {
           </div>
 
           <InputField label={t('phoneNumber')} name="phoneNumber" type="tel" autoComplete="tel" placeholder={t('phoneNumberPlaceholder')} register={register} error={errors.phoneNumber as any} required />
+          {isPatient ? (
+            <>
+              <p className="text-xs text-muted-foreground">{ti('phoneConfirmLater')}</p>
+              <IdentityFields value={identity} onChange={setIdentity} idPrefix="reg" />
+              {problem === 'under16' ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-900" role="status">
+                  {ti('under16')}{' '}
+                  <Link href="/login" className="font-semibold underline underline-offset-4">{ti('under16Link')}</Link>
+                </div>
+              ) : null}
+              <DataUseConsentBox checked={consent} onChange={setConsent} idPrefix="reg" />
+            </>
+          ) : null}
         </>
       )}
 
@@ -98,7 +142,13 @@ export function AuthForm({ type }: AuthFormProps) {
         required
       />
 
-      {error && (
+      {localError && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700" role="alert">
+          {localError}
+        </div>
+      )}
+
+      {error && !localError && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700" role="alert">
           {error}
         </div>
@@ -106,7 +156,7 @@ export function AuthForm({ type }: AuthFormProps) {
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || (isPatient && problem === 'under16')}
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden /> : null}

@@ -68,7 +68,6 @@ const rw: Dict<typeof en> = {
   role_admin: 'Umuyobozi wa IsanoMed',
   role_super_admin: 'Umuyobozi wa IsanoMed',
   role_system: 'Sisitemu ya IsanoMed',
-  role_sponsor: 'Umuterankunga',
   aiTitle: 'AI n’amakuru yawe',
   aiRuns: 'Inshuro AI yafashije: {count}',
   aiLast: 'Ubwa nyuma: {date}',
@@ -88,5 +87,6 @@ const rw: Dict<typeof en> = {
   profileLinkTitle: 'Amakuru yanjye',
   profileLinkText: 'Reba ibyo IsanoMed ibika bikwerekeye, abarebye amakuru yawe, n’ibyemezo byawe.',
   ofConsents: '{a} kuri {b}',
+  role_former_payer: 'Uwishyuraga wo mu muryango (uburenganzira bwarangiye)',
 };
 export default rw;

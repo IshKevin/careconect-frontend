@@ -65,7 +65,6 @@ const en = {
   role_admin: 'IsanoMed administrator',
   role_super_admin: 'IsanoMed administrator',
   role_system: 'IsanoMed system',
-  role_sponsor: 'Sponsor',
   aiTitle: 'AI and your data',
   aiRuns: 'Times AI helped: {count}',
   aiLast: 'Last time: {date}',
@@ -85,5 +84,6 @@ const en = {
   profileLinkTitle: 'My data',
   profileLinkText: 'See what IsanoMed holds about you, who viewed it, and your choices.',
   ofConsents: '{a} of {b}',
+  role_former_payer: 'Family payer (access ended)',
 };
 export default en;

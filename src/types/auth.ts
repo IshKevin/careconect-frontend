@@ -48,5 +48,11 @@ export interface RegisterCredentials {
   firstName: string;
   lastName: string;
   phoneNumber: string;
-  userType: 'patient' | 'sponsor' | 'staff';
+  userType: 'patient' | 'staff';
+  /** REG-1: patients give identification only (no health questions). */
+  dateOfBirth?: string;
+  sex?: 'male' | 'female' | 'other';
+  idType?: 'national_id' | 'passport' | 'refugee_id' | 'birth_certificate';
+  idNumber?: string;
+  dataUseConsent?: { accepted: true; version: string };
 }

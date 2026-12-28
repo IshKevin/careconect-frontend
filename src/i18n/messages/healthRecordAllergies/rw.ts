@@ -4,7 +4,6 @@ import type { Dict } from '../../types';
 
 const rw: Dict<typeof en> = {
   title: 'Ibyo utihanganira (allergies)',
-  description: 'Jya uvugurura urutonde rw’ibyo utihanganira. Muganga wawe arureba mbere ya buri isuzuma.',
   typeDrug: 'Umuti',
   typeFood: 'Ibiryo',
   typeEnvironmental: 'Ibidukikije (ivumbi, intanga z’indabo…)',
@@ -33,12 +32,13 @@ const rw: Dict<typeof en> = {
   searchLabel: 'Shakisha mu byo utihanganira',
   searchPlaceholder: 'Shakisha…',
   loadFailed: 'Urutonde rw’ibyo utihanganira ntirwashoboye kuboneka.',
-  empty: 'Nta cyanditswe. Niba nta na kimwe utihanganira, ushobora kubireka uko biri.',
   noMatch: 'Nta kintu gihuye na “{query}”.',
   saveChanges: 'Bika impinduka',
   reactionText: 'Ingaruka: {reaction}',
   addedOn: 'Byongewemo {date}',
   editName: 'Hindura {name}',
   removeName: 'Kuraho {name}',
+  description: 'Allergies zanditswe na muganga wawe mu masuzuma yawe.',
+  empty: 'Nta allergies zanditswe. Muganga wawe azandika mu gihe cy’isuzuma.',
 };
 export default rw;

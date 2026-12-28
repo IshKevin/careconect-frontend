@@ -1,4 +1,4 @@
-// The three languages of IsanoMed. Kinyarwanda first: it is the default for patients and sponsors.
+// The three languages of IsanoMed. Kinyarwanda first: it is the default for patients.
 export type Lang = 'rw' | 'fr' | 'en';
 export const LANGS: readonly Lang[] = ['rw', 'fr', 'en'];
 export const DEFAULT_LANG: Lang = 'rw';

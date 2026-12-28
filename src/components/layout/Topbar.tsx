@@ -32,7 +32,7 @@ export default function Topbar({ onMenu }: { onMenu?: () => void }) {
   const role = user?.userType === 'super_admin' ? 'admin' : user?.userType ?? '';
   const current = activeItem(NAV[role] ?? [], pathname);
   const title = current ? navLabel(current.href, current.name) : 'IsanoMed';
-  const roleName = user?.userType === 'patient' ? t('userPatient') : user?.userType === 'sponsor' ? t('userSponsor') : t('roleStaff');
+  const roleName = user?.userType === 'patient' ? t('userPatient') : t('roleStaff');
 
   const name = `${user?.profile?.firstName ?? ''} ${user?.profile?.lastName ?? ''}`.trim();
   const initials = useMemo(
@@ -94,7 +94,7 @@ export default function Topbar({ onMenu }: { onMenu?: () => void }) {
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <PortalLink href={role === 'nurse' ? '/clinical/profile' : role === 'staff' ? '/facility' : `/${role}/profile`.replace('/sponsor/profile', '/sponsor')}>
+                  <PortalLink href={role === 'nurse' ? '/clinical/profile' : role === 'staff' ? '/facility' : `/${role}/profile`}>
                     <UserRound className="size-4" aria-hidden /> {tc('profile')}
                   </PortalLink>
                 </DropdownMenuItem>

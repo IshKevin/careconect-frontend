@@ -1,9 +1,17 @@
 // Section 11 (platform administration) shapes, as the API returns them.
 
-export const FEATURE_KEYS = ['facility_booking', 'pharmacy_orders', 'pharmacy_delivery', 'lab_ordering', 'patient_messaging', 'support_tickets'] as const;
+// The admin feature catalogue (physician demo, decision 4): every patient-facing feature can be switched
+// off and priced. The first six are the original AD14 switches.
+export const FEATURE_KEYS = [
+  'facility_booking', 'pharmacy_orders', 'pharmacy_delivery', 'lab_ordering', 'patient_messaging', 'support_tickets',
+  'doctor_booking', 'doctor_search', 'facility_directory', 'screening_programmes', 'symptom_intake', 'video_visits',
+  'isano_companion', 'treatment_requests', 'medicine_refills', 'medicine_reminders', 'insurance_cover', 'online_payments',
+  'care_plans', 'data_export', 'health_timeline', 'lab_results_view', 'patient_documents', 'record_corrections',
+  'emergency_help', 'device_readings', 'health_education', 'health_readings', 'symptom_diary', 'wellbeing_checkins',
+] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 export type Features = Record<FeatureKey, boolean>;
-export const AUDIENCE_TYPES = ['patient', 'doctor', 'nurse', 'staff', 'sponsor', 'admin', 'super_admin'] as const;
+export const AUDIENCE_TYPES = ['patient', 'doctor', 'nurse', 'staff', 'admin', 'super_admin'] as const;
 
 export interface FeatureFlag {
   key: FeatureKey;
@@ -200,7 +208,6 @@ export interface WorkWaiting {
   incidents: IncidentCounts;
   serviceAlerts: { alertId: string; checkKey: string; detail: string | null; startedAt: string }[];
   /** Section 13 (older servers leave these out). */
-  sponsorVerifications?: number;
   insuranceVerifications?: number;
   openClaims?: number;
   /** Section 14: failed messages nobody has dealt with yet (older servers leave it out). */

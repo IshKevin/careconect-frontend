@@ -1,7 +1,6 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getSponsorDashboard, getSponsorLinks, requestSponsorLink, updateSponsorLink } from '@/lib/api/sponsor';
 import { getProviderDashboard } from '@/lib/api/provider';
 import {
   createFacility,
@@ -17,29 +16,8 @@ import { getUserProfile } from '@/lib/api/users';
 import { requestEmailVerification } from '@/lib/api/verification';
 import { getReconciliationRuns, getReconciliationRun, runReconciliation } from '@/lib/api/reconciliation';
 import type { RefundStatus, VerificationStatus } from '@/types/admin-ops';
-import type { SponsorLinkPatch, SponsorLinkRequest } from '@/types/sponsor';
 
 export const useProfile = () => useQuery({ queryKey: ['profile'], queryFn: getUserProfile });
-
-export const useSponsorDashboard = () => useQuery({ queryKey: ['sponsor', 'dashboard'], queryFn: getSponsorDashboard });
-
-export const useSponsorLinks = () => useQuery({ queryKey: ['sponsor', 'links'], queryFn: getSponsorLinks });
-
-export const useRequestSponsorLink = () => {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (body: SponsorLinkRequest) => requestSponsorLink(body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['sponsor'] }),
-  });
-};
-
-export const useUpdateSponsorLink = () => {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ linkId, body }: { linkId: string; body: SponsorLinkPatch }) => updateSponsorLink(linkId, body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['sponsor'] }),
-  });
-};
 
 export const useProviderDashboard = () => useQuery({ queryKey: ['provider', 'dashboard'], queryFn: () => getProviderDashboard() });
 

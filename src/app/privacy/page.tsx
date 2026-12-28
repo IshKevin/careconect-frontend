@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         <h2>Who can see it</h2>
         <ul>
           <li>Your doctor sees the records needed for your care.</li>
-          <li>A sponsor sees your medical information only if you grant it, and you can withdraw that at any time.</li>
+          <li>A parent or guardian sees the record of a child they registered. A caregiver you add by phone sees only what you allow, and you can end that access at any time.</li>
           <li>Our staff access records only to run the service, and access is logged.</li>
         </ul>
       </section>

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Empty, ErrorState, Loading, PageHeader, Section, StatCard, StatGrid, StatusBadge, formatDate } from '@/components/dashboard/common';
 import { cn } from '@/lib/utils';
 import RecordSource from '@/components/patient/RecordSource';
+import { ReadOnlyRecordNotice } from '@/components/patient/ReadOnlyRecordNotice';
 import { useT } from '@/i18n/I18nProvider';
 import text from '@/i18n/messages/healthRecord';
 import statusText from '@/i18n/messages/status';
@@ -128,6 +129,8 @@ export default function MedicalHistoryPage() {
           </>
         }
       />
+
+      <ReadOnlyRecordNotice />
 
       <StatGrid>
         <StatCard label={t('statRecords')} value={loading || error ? '—' : history.length} icon={ClipboardList} />

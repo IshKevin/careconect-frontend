@@ -16,8 +16,10 @@ import text from '@/i18n/messages/invoices';
 import common from '@/i18n/messages/common';
 import { DemoPaymentDialog } from '@/components/payments/DemoPaymentDialog';
 import { MobileMoneyDialog } from '@/components/payments/MobileMoneyDialog';
+import { paymentOptions } from '@/lib/api/billing';
+import type { PaymentOptions } from '@/contracts/generated/payments/payments.v1';
 
-const DEMO_PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_DEMO_PAYMENTS_ENABLED === 'true';
+const DEMO_PAYMENTS_BUILD = process.env.NEXT_PUBLIC_DEMO_PAYMENTS_ENABLED === 'true';
 
 const selectClass =
   'h-11 w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20';
@@ -55,6 +57,12 @@ export default function InvoicesPage() {
   const [status, setStatus] = useState<'all' | 'paid' | 'unpaid' | 'overdue'>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'amount_desc' | 'amount_asc'>('newest');
   const [demoInvoice, setDemoInvoice] = useState<Invoice | null>(null);
+  // The server says which ways to pay are switched on (Pesapal, MoMo / Airtel, demo).
+  const [payOptions, setPayOptions] = useState<PaymentOptions | null>(null);
+  useEffect(() => { paymentOptions().then(setPayOptions).catch(() => setPayOptions(null)); }, []);
+  const DEMO_PAYMENTS_ENABLED = payOptions ? payOptions.demo : DEMO_PAYMENTS_BUILD;
+  const checkoutOn = payOptions ? payOptions.checkout : true;
+  const mobileOn = payOptions ? payOptions.mobileMoney.some((m) => m.available) : true;
   const [mobileInvoice, setMobileInvoice] = useState<Invoice | null>(null);
 
   const load = useCallback(async () => {
@@ -306,12 +314,16 @@ export default function InvoicesPage() {
 
                         {isUnpaid ? (
                           <>
-                            <Button size="sm" className="h-11" onClick={() => handlePay(inv)} disabled={initiatePayment.isPending}>
-                              <CreditCard aria-hidden /> {t('payNow')}
-                            </Button>
-                            <Button size="sm" variant="outline" className="h-11" onClick={() => setMobileInvoice(inv)}>
-                              <Smartphone aria-hidden /> {t('mobileMoney')}
-                            </Button>
+                            {checkoutOn ? (
+                              <Button size="sm" className="h-11" onClick={() => handlePay(inv)} disabled={initiatePayment.isPending}>
+                                <CreditCard aria-hidden /> {t('payNow')}
+                              </Button>
+                            ) : null}
+                            {mobileOn ? (
+                              <Button size="sm" variant="outline" className="h-11" onClick={() => setMobileInvoice(inv)}>
+                                <Smartphone aria-hidden /> {t('mobileMoney')}
+                              </Button>
+                            ) : null}
                             {DEMO_PAYMENTS_ENABLED ? (
                               <Button
                                 size="sm"

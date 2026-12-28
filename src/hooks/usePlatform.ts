@@ -32,6 +32,17 @@ export const useFeatures = () => {
   return { ...query, isOn };
 };
 
+/**
+ * The feature catalogue with prices (physician demo): what a paid feature costs this patient before they use it.
+ * The same cache key family as useFeatures, so a refresh after FEATURE_OFF updates both.
+ */
+export const useFeatureCatalogue = () => {
+  const { user } = useAuthHooks();
+  const query = useQuery({ queryKey: ['features', 'catalogue', user?.userId ?? 'anon'], queryFn: PA.getFeatureCatalogue, enabled: !!user, staleTime: 60_000 });
+  const find = (key: FeatureKey) => (Array.isArray(query.data) ? query.data.find((f) => f.key === key) : undefined);
+  return { ...query, find };
+};
+
 export const useSettingsHistory = () => useQuery({ queryKey: [...KEY, 'settings-history'], queryFn: PA.settingsHistory });
 export const useAiConfiguration = () => useQuery({ queryKey: [...KEY, 'ai'], queryFn: PA.aiConfiguration });
 export const useClinicalReleases = () => useQuery({ queryKey: [...KEY, 'clinical-content'], queryFn: PA.clinicalReleases });

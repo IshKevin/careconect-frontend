@@ -143,5 +143,7 @@ export const getDirectory = (params: { district?: string; type?: string; q?: str
 export const getDirectoryFacility = (facilityId: string) => get<DirectoryFacility>(`/facilities/directory/${facilityId}`);
 export const getServiceSlots = (serviceId: string, doctorId: string, date: string) =>
   get<string[]>(`/facilities/directory/services/${serviceId}/slots`, { doctorId, date });
-export const bookServiceAppointment = (body: AppointmentBookRequest & { serviceId: string }) =>
+/** BOOK-1: who pays is required by the API (the appointment contract does not list it yet). */
+export type BookingPayer = { payerType?: 'private' | 'insured' | 'mutuelle'; insurerId?: string; memberNumber?: string };
+export const bookServiceAppointment = (body: AppointmentBookRequest & { serviceId: string } & BookingPayer) =>
   post<Appointment>('/appointments/book', body);

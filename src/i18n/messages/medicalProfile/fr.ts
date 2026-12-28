@@ -14,6 +14,5 @@ const fr: Dict<typeof en> = {
   typeNurse: 'Infirmier/infirmière',
   typeStaff: 'Personnel de l’établissement',
   typeAdmin: 'Administrateur',
-  typeSponsor: 'Sponsor',
 };
 export default fr;

@@ -14,6 +14,5 @@ const rw: Dict<typeof en> = {
   typeNurse: 'Umuforomo',
   typeStaff: 'Umukozi w’ivuriro',
   typeAdmin: 'Umuyobozi',
-  typeSponsor: 'Umuterankunga',
 };
 export default rw;

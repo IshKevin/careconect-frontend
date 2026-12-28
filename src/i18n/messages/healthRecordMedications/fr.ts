@@ -4,7 +4,6 @@ import type { Dict } from '../../types';
 
 const fr: Dict<typeof en> = {
   title: 'Médicaments',
-  description: 'Les médicaments que vous prenez. Votre médecin consulte cette liste avant chaque consultation.',
   routeOral: 'Par la bouche',
   routeInjection: 'Injection',
   routeTopical: 'Sur la peau',
@@ -42,7 +41,6 @@ const fr: Dict<typeof en> = {
   searchLabel: 'Rechercher un médicament',
   searchPlaceholder: 'Rechercher…',
   loadFailed: 'Vos médicaments n’ont pas pu être chargés.',
-  empty: 'Aucun médicament enregistré. Ajoutez ceux que vous prenez avec le formulaire ci-dessus.',
   noMatch: 'Aucun médicament ne correspond à « {query} ».',
   noCurrent: 'Aucun médicament en cours. Choisissez « Tous » pour voir ceux arrêtés.',
   saveChanges: 'Enregistrer les modifications',
@@ -55,5 +53,7 @@ const fr: Dict<typeof en> = {
   markCurrent: 'Marquer comme en cours',
   editName: 'Modifier {name}',
   removeName: 'Retirer {name}',
+  description: 'Médicaments enregistrés par votre médecin pendant vos consultations.',
+  empty: 'Aucun médicament enregistré pour le moment. Votre médecin les enregistre pendant une consultation.',
 };
 export default fr;

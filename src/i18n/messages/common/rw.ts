@@ -71,5 +71,8 @@ const rw: Dict<typeof en> = {
   yesterday: 'Ejo hashize',
   of: '{a} kuri {b}',
   chooseDistrict: 'Hitamo akarere',
+  errorRecordReadOnly: 'Amateka y’uburwayi bwawe, allergies n’imiti bandikwa na muganga wawe mu gihe cy’isuzuma. Ushobora kubireba, kandi ukabwira muganga wawe niba hari ikitari cyo.',
+  errorFeatureOff: 'Iyi serivisi yahagaritswe by’agateganyo.',
+  errorPaymentRequired: 'Iyi serivisi irishyurwa. Banza uyishyure, hanyuma wongere ugerageze.',
 };
 export default rw;

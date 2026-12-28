@@ -11,10 +11,17 @@ import type { PaymentStatus } from '@/hooks/usePayments';
 import { useT } from '@/i18n/I18nProvider';
 import text from '@/i18n/messages/payments';
 
+interface PaymentReturnProps {
+  backHref: string;
+  backLabel?: string;
+  /** Where to ask for the status; the pay link page (no sign-in) has its own address. */
+  statusPath?: (referenceId: string) => string;
+}
+
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 60000;
 
-function PaymentReturnInner({ backHref }: { backHref: string }) {
+function PaymentReturnInner({ backHref, backLabel, statusPath }: PaymentReturnProps) {
   const t = useT(text);
   const searchParams = useSearchParams();
   // Pesapal sends the merchant reference back as OrderMerchantReference.
@@ -32,7 +39,7 @@ function PaymentReturnInner({ backHref }: { backHref: string }) {
 
     const poll = async () => {
       try {
-        const res = await api.get(`/payments/status/${referenceId}`);
+        const res = await api.get(statusPath ? statusPath(referenceId) : `/payments/status/${referenceId}`);
         if (cancelled) return;
         const next: PaymentStatus = res.data?.data?.status ?? 'pending';
         setStatus(next);
@@ -55,11 +62,11 @@ function PaymentReturnInner({ backHref }: { backHref: string }) {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [referenceId]);
+  }, [referenceId, statusPath]);
 
   const backLink = (
     <Button asChild className="mt-4 h-11">
-      <Link href={backHref}>{t('backToInvoices')}</Link>
+      <Link href={backHref}>{backLabel ?? t('backToInvoices')}</Link>
     </Button>
   );
 
@@ -107,10 +114,10 @@ function PaymentReturnInner({ backHref }: { backHref: string }) {
 }
 
 /** Result page after Pesapal checkout: polls the payment status until it is final or 60 s pass. */
-export function PaymentReturn({ backHref }: { backHref: string }) {
+export function PaymentReturn(props: PaymentReturnProps) {
   return (
     <Suspense fallback={null}>
-      <PaymentReturnInner backHref={backHref} />
+      <PaymentReturnInner {...props} />
     </Suspense>
   );
 }

@@ -32,10 +32,6 @@ export interface AdminDashboard {
     byStatus: Record<string, { count: number; amount: string }>;
     pendingApprovals: number;
   };
-  sponsorship: {
-    byStatus: Record<string, number>;
-    activeWithMedicalAccess: number;
-  };
   facilities: {
     byStatus: Record<string, number>;
     toReview: { facilityId: string; name: string; facilityType: string; createdAt: string }[];

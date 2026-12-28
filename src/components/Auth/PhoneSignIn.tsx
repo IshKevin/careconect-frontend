@@ -18,10 +18,16 @@ import {
 } from '@/lib/api/phone-auth';
 import { PORTAL } from '@/lib/portal';
 import { allowedIn, homeIn, mainPortalOf, portalHost } from '@/lib/portals';
-import type { LoginResponse, PhoneCodeRequested } from '@/contracts/generated/auth-identity/auth-identity.v1';
+import type { LoginResponse, PhoneCodeRequested, PhoneRegisterRequest } from '@/contracts/generated/auth-identity/auth-identity.v1';
+import { DataUseConsentBox, EMPTY_IDENTITY, IdentityFields, useIdentityProblemText } from '@/components/identity/IdentityFields';
+import { identityProblem, todayInKigali } from '@/lib/billing';
+import { DATA_USE_CONSENT_VERSION } from '@/lib/api/identity';
+import { useT } from '@/i18n/I18nProvider';
+import identityText from '@/i18n/messages/identity';
 
-// Rwanda access: sign in or create an account with a mobile number and a code sent by SMS (patients
-// and sponsors). A patient who chose a password can also sign in with phone and password.
+// Rwanda access: sign in or create an account with a mobile number and a code sent by SMS (patients).
+// A patient who chose a password can also sign in with phone and password. Sign-up asks for
+// identification only (REG-1): date of birth, sex, ID type and number, and the data-use consent.
 type Step = 'phone' | 'code' | 'register' | 'password';
 
 const label = 'mb-1.5 block text-sm font-medium text-slate-700';
@@ -37,7 +43,11 @@ export function PhoneSignIn() {
   const [password, setPassword] = useState('');
   const [sent, setSent] = useState<PhoneCodeRequested | null>(null);
   const [ticket, setTicket] = useState<{ token: string; phone: string } | null>(null);
-  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '', userType: 'patient' as 'patient' | 'sponsor' });
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
+  const [identity, setIdentity] = useState(EMPTY_IDENTITY);
+  const [consent, setConsent] = useState(false);
+  const ti = useT(identityText);
+  const problemText = useIdentityProblemText();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,6 +129,9 @@ export function PhoneSignIn() {
     if (!form.lastName.trim()) return setError(T.errLastName);
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError(T.errEmail);
     if (form.password && form.password.length < 8) return setError(T.errPasswordShort);
+    const problem = identityProblem(identity, todayInKigali());
+    if (problem) return setError(problemText(problem));
+    if (!consent) return setError(ti('errConsent'));
     if (!ticket) return;
     void run(async () => {
       try {
@@ -126,7 +139,11 @@ export function PhoneSignIn() {
           registrationToken: ticket.token,
           firstName: form.firstName.trim(),
           lastName: form.lastName.trim(),
-          userType: form.userType,
+          dateOfBirth: identity.dateOfBirth,
+          sex: identity.sex as PhoneRegisterRequest['sex'],
+          idType: identity.idType as PhoneRegisterRequest['idType'],
+          idNumber: identity.idNumber.trim(),
+          dataUseConsent: { accepted: true, version: DATA_USE_CONSENT_VERSION },
           ...(form.email.trim() ? { email: form.email.trim() } : {}),
           ...(form.password ? { password: form.password } : {}),
         });
@@ -201,24 +218,6 @@ export function PhoneSignIn() {
           <p className="font-semibold text-slate-900">{T.registerTitle}</p>
           <p className="text-sm text-slate-600">{T.registerIntro(ticket?.phone ?? '')}</p>
         </div>
-        <fieldset>
-          <legend className={label}>{T.joiningAs}</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {([
-              ['patient', T.rolePatient, T.rolePatientText],
-              ['sponsor', T.roleSponsor, T.roleSponsorText],
-            ] as const).map(([value, title, text]) => (
-              <label
-                key={value}
-                className="cursor-pointer rounded-xl border border-input bg-white p-3 transition hover:border-brand-300 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50"
-              >
-                <input type="radio" name="userType" value={value} checked={form.userType === value} onChange={() => setForm((f) => ({ ...f, userType: value }))} className="sr-only" />
-                <span className="block text-sm font-semibold text-slate-900">{title}</span>
-                <span className="block text-xs text-slate-500">{text}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={label} htmlFor="firstName">{T.firstName}</label>
@@ -238,6 +237,9 @@ export function PhoneSignIn() {
           <input id="newPassword" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} className={authInputClass} />
           <p className="mt-1 text-xs text-slate-500">{T.passwordOptionalHint}</p>
         </div>
+        <IdentityFields value={identity} onChange={setIdentity} idPrefix="phone-reg" />
+        {identityProblem(identity, todayInKigali()) === 'under16' ? <Notice tone="warning">{ti('under16')}</Notice> : null}
+        <DataUseConsentBox checked={consent} onChange={setConsent} idPrefix="phone-reg" />
         {errorBox}
         <Button type="submit" size="lg" disabled={busy} className="w-full">{busy ? T.creating : T.createAccount}</Button>
       </form>

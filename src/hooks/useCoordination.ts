@@ -2,10 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as CC from '@/lib/api/coordination';
-import type { PartnerKind, SponsorStatus } from '@/types/coordination';
+import type { PartnerKind } from '@/types/coordination';
 
-// Section 13 hooks. Every change refreshes all section 13 views, the admin dashboard counts and
-// the sponsor's links (whose medical access depends on verification).
+// Section 13 hooks. Every change refreshes all section 13 views and the admin dashboard counts.
 
 const KEY = ['coordination'] as const;
 
@@ -16,7 +15,6 @@ export const useCoordinationMutation = <A, R>(fn: (args: A) => Promise<R>) => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEY });
       qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
-      qc.invalidateQueries({ queryKey: ['sponsor'] });
     },
   });
 };
@@ -42,13 +40,6 @@ export const useClaimable = (patientId: string | null) =>
   useQuery({ queryKey: [...KEY, 'claimable', patientId], queryFn: () => CC.claimableInvoices(patientId!), enabled: !!patientId });
 export const useClaimReconciliation = (facilityId?: string, enabled = true) =>
   useQuery({ queryKey: [...KEY, 'claim-reconciliation', facilityId ?? 'all'], queryFn: () => CC.claimReconciliation(facilityId), enabled });
-
-// sponsors
-export const useMySponsorProfile = () => useQuery({ queryKey: [...KEY, 'sponsor-profile'], queryFn: CC.mySponsorProfile });
-export const useSponsorQueue = (status: SponsorStatus | 'all') =>
-  useQuery({ queryKey: [...KEY, 'sponsor-queue', status], queryFn: () => CC.sponsorQueue(status) });
-export const useSponsorHistory = (userId: string | null) =>
-  useQuery({ queryKey: [...KEY, 'sponsor-history', userId], queryFn: () => CC.sponsorHistory(userId!), enabled: !!userId });
 
 // identity
 export const useIdentity = (userId: string) => useQuery({ queryKey: [...KEY, 'identity', userId], queryFn: () => CC.identityDetail(userId) });
