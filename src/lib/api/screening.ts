@@ -1,5 +1,5 @@
 import axios from 'axios';
-import api from './api';
+import api, { APP_NAME } from './api';
 import type {
   PatientProgrammeListItem,
   PatientScreeningReview,
@@ -80,7 +80,7 @@ export const joinScreeningVideo = async (visitId: string) => data<ScreeningJoin>
  * POST /screening-link/join: the short-lived link the mobile app opens in the browser. No session is
  * used (a plain client, so an expired link never signs a signed-in browser out).
  */
-const plain = axios.create({ baseURL: api.defaults.baseURL, headers: { 'Content-Type': 'application/json' } });
+const plain = axios.create({ baseURL: api.defaults.baseURL, headers: { 'Content-Type': 'application/json', 'X-IsanoMed-App': APP_NAME } });
 export const exchangeScreeningLink = async (linkToken: string) =>
   data<{ visit: ScreeningVisit; join: ScreeningJoin | null }>(await plain.post('/screening-link/join', { linkToken }));
 

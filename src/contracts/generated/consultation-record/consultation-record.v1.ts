@@ -1075,6 +1075,82 @@ export interface TimelineEntry {
   consultationId: string | null;
 }
 /**
+ * A reading the patient entered (or a device sent).
+ *
+ * This interface was referenced by `IsanoMedPatientFileAndConsultationRecordVersion1`'s JSON-Schema
+ * via the `definition` "ReportedMeasurement".
+ */
+export interface ReportedMeasurement {
+  measurementId: string;
+  type: string;
+  value: number | null;
+  value2: number | null;
+  unit: string | null;
+  flag: string | null;
+  source: string | null;
+  measuredAt: string | null;
+}
+/**
+ * This interface was referenced by `IsanoMedPatientFileAndConsultationRecordVersion1`'s JSON-Schema
+ * via the `definition` "ReportedSymptomCheckin".
+ */
+export interface ReportedSymptomCheckin {
+  checkinId: string;
+  symptoms: string[];
+  severity: number | null;
+  trend: string | null;
+  createdAt: string | null;
+}
+/**
+ * This interface was referenced by `IsanoMedPatientFileAndConsultationRecordVersion1`'s JSON-Schema
+ * via the `definition` "ReportedIsanoSession".
+ */
+export interface ReportedIsanoSession {
+  sessionId: string;
+  status: string | null;
+  redFlag: boolean | null;
+  startedAt: string | null;
+  endedAt: string | null;
+}
+/**
+ * This interface was referenced by `IsanoMedPatientFileAndConsultationRecordVersion1`'s JSON-Schema
+ * via the `definition` "ReportedScreeningVisit".
+ */
+export interface ReportedScreeningVisit {
+  visitId: string;
+  status: string | null;
+  outcome: string | null;
+  createdAt: string | null;
+}
+/**
+ * This interface was referenced by `IsanoMedPatientFileAndConsultationRecordVersion1`'s JSON-Schema
+ * via the `definition` "ReportedWellbeingCheckin".
+ */
+export interface ReportedWellbeingCheckin {
+  checkinId: string;
+  contentRef: string | null;
+  wantsContact: boolean | null;
+  /**
+   * How many crisis flags the check-in raised (the flags themselves are not sent).
+   */
+  crisisFlags: number;
+  createdAt: string | null;
+}
+/**
+ * "Reported by the patient": latest readings, symptom check-ins, Isano sessions, screening visits, wellbeing check-ins. Kept apart from the doctor's record. camelCase, dates as ISO 8601.
+ *
+ * This interface was referenced by `IsanoMedPatientFileAndConsultationRecordVersion1`'s JSON-Schema
+ * via the `definition` "PatientReported".
+ */
+export interface PatientReported {
+  label: "Reported by the patient";
+  measurements: ReportedMeasurement[];
+  symptomCheckins: ReportedSymptomCheckin[];
+  isanoSessions: ReportedIsanoSession[];
+  screeningVisits: ReportedScreeningVisit[];
+  wellbeingCheckins: ReportedWellbeingCheckin[];
+}
+/**
  * GET /emr/patients/:patientUserId/file and GET /emr/me/file (EMR-2): one file, newest first.
  *
  * This interface was referenced by `IsanoMedPatientFileAndConsultationRecordVersion1`'s JSON-Schema
@@ -1103,5 +1179,5 @@ export interface PatientFile {
     items: HistoryItem[];
     sexualHistoryHidden: number;
   };
-  patientReported: {} | null;
+  patientReported: PatientReported | null;
 }

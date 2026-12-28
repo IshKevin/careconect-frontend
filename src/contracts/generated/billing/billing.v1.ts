@@ -187,7 +187,7 @@ export interface AppointmentBilling {
   } | null;
 }
 /**
- * PUT /api/v1/billing/appointments/:id/payment (the doctor's payment panel, PAY-1..9). Creates one clinic invoice for the consultation and sends one message with the pay link to the payer. A payer other than the patient needs payerName and payerAgreedByPatient true. No other field is accepted: a card number, expiry, security code, PIN or bank login is refused (400).
+ * PUT /api/v1/billing/appointments/:id/payment (the doctor's payment panel, PAY-1..9). Creates one clinic invoice for the consultation and sends one message with the pay link to the payer. A payer other than the patient needs payerName, payerPhone and payerAgreedByPatient true. When the patient pays from the telephone registered on their account, send payerPhoneSource "registered" and no payerPhone: the doctor never sees or types the full number (GET returns it masked). Otherwise send payerPhone. No other field is accepted: a card number, expiry, security code, PIN or bank login is refused (400).
  *
  * This interface was referenced by `IsanoMedBookingBillingAndFeatureCatalogueVersion1`'s JSON-Schema
  * via the `definition` "PaymentWayRequest".
@@ -195,7 +195,11 @@ export interface AppointmentBilling {
 export interface PaymentWayRequest {
   payerKind: "patient" | "other";
   payerName?: string;
-  payerPhone: string;
+  payerPhone?: string;
+  /**
+   * registered = the patient's telephone on file (payerKind patient only, no payerPhone); entered (default) = payerPhone as typed.
+   */
+  payerPhoneSource?: "registered" | "entered";
   payerAgreedByPatient?: boolean;
   paymentWay: PaymentWay;
 }

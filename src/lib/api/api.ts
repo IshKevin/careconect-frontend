@@ -1,11 +1,16 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { AuthResponse, LoginCredentials, RegisterCredentials } from '../../types/auth';
 import { safeLocalStorage } from '../storage';
+import { PORTAL } from '../portal';
+
+/** Owner oversight: every request names the app it comes from (X-IsanoMed-App), so the owner feed can say which app acted. */
+export const APP_NAME = ({ app: 'patient_web', clinical: 'clinical_portal', facility: 'facility_portal', admin: 'admin_portal' } as const)[PORTAL];
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3000/api/v1',
   headers: {
     'Content-Type': 'application/json',
+    'X-IsanoMed-App': APP_NAME,
   },
 });
 
