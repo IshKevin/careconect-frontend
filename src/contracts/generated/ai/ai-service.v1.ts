@@ -7337,8 +7337,61 @@ export interface CompanionReplyResponse {
      * Fixed text set by the service, never by the model
      */
     notice: string;
+    /**
+     * Optional. The reference passages a health answer rests on; absent or empty for every other reply. Added 2026-12-28 (backward compatible).
+     *
+     * @maxItems 5
+     */
+    references?:
+      | []
+      | [CompanionReference]
+      | [CompanionReference, CompanionReference]
+      | [CompanionReference, CompanionReference, CompanionReference]
+      | [CompanionReference, CompanionReference, CompanionReference, CompanionReference]
+      | [CompanionReference, CompanionReference, CompanionReference, CompanionReference, CompanionReference];
   };
   trace: Trace;
+}
+/**
+ * A cited passage of Isano's reference library (WHO fact sheets, Rwanda MoH/RBC pages). Rebuilt by the service from the library, never written by the model.
+ *
+ * This interface was referenced by `IsanoMedAIServiceVersion1`'s JSON-Schema
+ * via the `definition` "CompanionReference".
+ */
+export interface CompanionReference {
+  /**
+   * Passage id: <source id>#<passage number>
+   */
+  id: string;
+  sourceId: string;
+  title: string;
+  publisher: string;
+  url: string;
+  /**
+   * Section of the page the passage comes from (may be empty)
+   */
+  heading: string;
+  /**
+   * The passage, word for word
+   */
+  quote: string;
+  /**
+   * The page's own date (YYYY-MM-DD) when it shows one
+   */
+  publishedOn: string | null;
+  /**
+   * When the page was fetched (ISO 8601)
+   */
+  fetchedAt: string;
+  licence: string;
+  /**
+   * Attribution text exactly as the licence requires
+   */
+  attribution: string;
+  /**
+   * pending: IsanoMed has not yet recorded the publisher's permission (refused in production unless allowed); granted: recorded
+   */
+  permission: "pending" | "granted";
 }
 /**
  * Isano companion: summary of one session (POST /v1/companion/summary).

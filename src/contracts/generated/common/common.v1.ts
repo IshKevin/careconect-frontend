@@ -55,7 +55,7 @@ export type MaskedContact = string;
  * This interface was referenced by `IsanoMedCommonTypesVersion1`'s JSON-Schema
  * via the `definition` "UserType".
  */
-export type UserType = "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+export type UserType = "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin";
 /**
  * One of Rwanda's five provinces (Kigali City counts as one). Codes, not display names; apps show the name in the reader's language.
  *

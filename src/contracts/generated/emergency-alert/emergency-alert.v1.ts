@@ -456,7 +456,7 @@ export interface Responder {
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
    */
-  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin";
   firstName: string | null;
   lastName: string | null;
   /**

@@ -95,7 +95,7 @@ export interface AppointmentBookRequest {
   serviceId?: string;
   appointmentType?: "consultation" | "follow_up" | "emergency" | "telemedicine" | "routine_checkup";
   /**
-   * A sponsor booking for a linked patient. Defaults to the signed-in user.
+   * A parent, guardian or caregiver (PD10) booking for a person they care for. Defaults to the signed-in user.
    */
   patientUserId?: string;
 }

@@ -80,6 +80,8 @@ export interface RwandaLocation {
   village: string | null;
 }
 /**
+ * REG-1: identification only. Patients must also send dateOfBirth, sex, idType, idNumber and dataUseConsent. Medical history, allergies, medications and payer fields are refused (400), as is any other unknown field.
+ *
  * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
  * via the `definition` "RegisterRequest".
  */
@@ -93,9 +95,29 @@ export interface RegisterRequest {
   /**
    * Admin types cannot register themselves.
    */
-  userType: "patient" | "doctor" | "nurse" | "staff" | "sponsor";
+  userType: "patient" | "doctor" | "nurse" | "staff";
   firstName: string;
   lastName: string;
+  /**
+   * A calendar date in Rwanda (Africa/Kigali), YYYY-MM-DD.
+   */
+  dateOfBirth?: string;
+  sex?: "male" | "female" | "other";
+  /**
+   * A passport is accepted for foreigners.
+   */
+  idType?: "national_id" | "passport" | "refugee_id" | "birth_certificate";
+  /**
+   * Unique per patient: an ID already on another account answers 409. Stored only as a keyed digest and the last 4 characters.
+   */
+  idNumber?: string;
+  dataUseConsent?: {
+    accepted: true;
+    /**
+     * The privacy_notice version (GET /patient/consents).
+     */
+    version: string;
+  };
 }
 /**
  * The new account. No tokens: the app signs in next.
@@ -106,14 +128,14 @@ export interface RegisterRequest {
 export interface RegisteredUser {
   userId: string;
   /**
-   * Null for a patient or sponsor who signed up with a phone number only.
+   * Null for a patient who signed up with a phone number only.
    */
   email: string | null;
   phoneNumber: string | null;
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
    */
-  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin";
   accountStatus: AccountStatus;
   /**
    * When the email address was confirmed (an ISO 8601 string), or null.
@@ -137,7 +159,7 @@ export interface RegisteredUser {
   profile: Profile;
 }
 /**
- * Email and password (everyone), or a confirmed +250 phone number and password (patients and sponsors only). Send exactly one of email and phoneNumber.
+ * Email and password (everyone), or a confirmed +250 phone number and password (patients only). Send exactly one of email and phoneNumber.
  *
  * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
  * via the `definition` "LoginRequest".
@@ -156,14 +178,14 @@ export interface LoginRequest {
 export interface LoginUser {
   userId: string;
   /**
-   * Null for a patient or sponsor who signed up with a phone number only.
+   * Null for a patient who signed up with a phone number only.
    */
   email: string | null;
   phoneNumber: string | null;
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
    */
-  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin";
   accountStatus: AccountStatus;
   /**
    * When the email address was confirmed (an ISO 8601 string), or null.
@@ -293,14 +315,14 @@ export interface EmailVerificationConfirmed {
 export interface UserAccount {
   userId: string;
   /**
-   * Null for a patient or sponsor who signed up with a phone number only.
+   * Null for a patient who signed up with a phone number only.
    */
   email: string | null;
   phoneNumber: string | null;
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
    */
-  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin";
   accountStatus: AccountStatus;
   /**
    * When the email address was confirmed (an ISO 8601 string), or null.
@@ -330,14 +352,14 @@ export interface UserAccount {
 export interface CurrentUser {
   userId: string;
   /**
-   * Null for a patient or sponsor who signed up with a phone number only.
+   * Null for a patient who signed up with a phone number only.
    */
   email: string | null;
   phoneNumber: string | null;
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
    */
-  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin";
   accountStatus: AccountStatus;
   /**
    * When the email address was confirmed (an ISO 8601 string), or null.
@@ -357,13 +379,13 @@ export interface CurrentUser {
   updatedAt: string;
   lastLogin: string | null;
   /**
-   * The account type, plus "sponsor" when the person sponsors a patient.
+   * The account type. What the person may do for one patient comes from GET /access/patients/:patientUserId/permissions.
    *
    * @minItems 1
    */
   roles: [
-    "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor",
-    ...("patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor")[]
+    "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin",
+    ...("patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin")[]
   ];
   profile?: Profile;
 }
@@ -526,7 +548,7 @@ export interface PhoneNeedsRegistration {
   expiresInMinutes: number;
 }
 /**
- * Creates a patient (default) or sponsor account for a proven number. Email and password are optional: without a password the account signs in by SMS code.
+ * Creates a patient account for a proven number, with identification only (REG-1). Email and password are optional: without a password the account signs in by SMS code. Medical history, allergies, medications and payer fields are refused (400).
  *
  * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema
  * via the `definition` "PhoneRegisterRequest".
@@ -537,7 +559,26 @@ export interface PhoneRegisterRequest {
   lastName: string;
   email?: string;
   password?: string;
-  userType?: "patient" | "sponsor";
+  /**
+   * A calendar date in Rwanda (Africa/Kigali), YYYY-MM-DD.
+   */
+  dateOfBirth: string;
+  sex: "male" | "female" | "other";
+  /**
+   * A passport is accepted for foreigners.
+   */
+  idType: "national_id" | "passport" | "refugee_id" | "birth_certificate";
+  /**
+   * Unique per patient: an ID already on another account answers 409. Stored only as a keyed digest and the last 4 characters.
+   */
+  idNumber: string;
+  dataUseConsent: {
+    accepted: true;
+    /**
+     * The privacy_notice version (GET /patient/consents).
+     */
+    version: string;
+  };
 }
 /**
  * This interface was referenced by `IsanoMedSignInAndAccountVersion1`'s JSON-Schema

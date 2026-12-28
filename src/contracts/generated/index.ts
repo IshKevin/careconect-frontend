@@ -1,13 +1,16 @@
 /* Generated from isanomed-contracts by scripts/generate.mjs. Do not edit; change the schema and run `npm run generate`. */
+export * as AccessAccessV1 from './access/access.v1';
 export * as AiAiServiceV1 from './ai/ai-service.v1';
 export * as AnalyticsDatasetMetadataAnalyticsDatasetMetadataV1 from './analytics-dataset-metadata/analytics-dataset-metadata.v1';
 export * as AppointmentAppointmentV1 from './appointment/appointment.v1';
 export * as AuditEventAuditEventV1 from './audit-event/audit-event.v1';
 export * as AuthIdentityAuthIdentityV1 from './auth-identity/auth-identity.v1';
+export * as BillingBillingV1 from './billing/billing.v1';
 export * as ClinicalAssessmentClinicalAssessmentV1 from './clinical-assessment/clinical-assessment.v1';
 export * as ClinicalSummaryClinicalSummaryV1 from './clinical-summary/clinical-summary.v1';
 export * as CommonCommonV1 from './common/common.v1';
 export * as ConsentConsentV1 from './consent/consent.v1';
+export * as ConsultationRecordConsultationRecordV1 from './consultation-record/consultation-record.v1';
 export * as DataAccessRequestDataAccessRequestV1 from './data-access-request/data-access-request.v1';
 export * as DataCollectionDataCollectionV1 from './data-collection/data-collection.v1';
 export * as DocumentsDocumentsV1 from './documents/documents.v1';

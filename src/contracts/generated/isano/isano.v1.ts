@@ -127,6 +127,58 @@ export interface IsanoMessage {
     ruleId: string;
     guidance: string;
   };
+  /**
+   * Optional: the sources an AI health answer cites.
+   *
+   * @maxItems 5
+   */
+  references?:
+    | []
+    | [IsanoReference]
+    | [IsanoReference, IsanoReference]
+    | [IsanoReference, IsanoReference, IsanoReference]
+    | [IsanoReference, IsanoReference, IsanoReference, IsanoReference]
+    | [IsanoReference, IsanoReference, IsanoReference, IsanoReference, IsanoReference];
+}
+/**
+ * A reference passage an Isano health answer cites (title, publisher, link, licence and permission status). Show it under the answer; when permission is pending, show the 'references pending permission' note.
+ *
+ * This interface was referenced by `IsanoThePatientSAIHealthCompanionVersion1`'s JSON-Schema
+ * via the `definition` "IsanoReference".
+ */
+export interface IsanoReference {
+  /**
+   * Passage id: <source id>#<passage number>
+   */
+  id: string;
+  title: string;
+  publisher: string;
+  url: string;
+  /**
+   * Section of the page the passage comes from (may be empty)
+   */
+  heading?: string;
+  /**
+   * The passage, word for word
+   */
+  quote?: string;
+  /**
+   * The page's own date (YYYY-MM-DD) when it shows one
+   */
+  publishedOn?: string | null;
+  /**
+   * When the page was fetched (ISO 8601)
+   */
+  fetchedAt?: string;
+  licence?: string;
+  /**
+   * Attribution text exactly as the licence requires
+   */
+  attribution?: string;
+  /**
+   * pending: IsanoMed has not yet recorded the publisher's permission (refused in production unless allowed); granted: recorded
+   */
+  permission: "pending" | "granted";
 }
 /**
  * This interface was referenced by `IsanoThePatientSAIHealthCompanionVersion1`'s JSON-Schema

@@ -563,7 +563,7 @@ export interface PendingRegistration {
   licenceFileId?: string | null;
 }
 /**
- * FA01: any signed-in, email-verified, non-sponsor account. Strict. Pharmacies and laboratories must give licenceNumber, licenceIssuer and an unexpired licenceExpiresOn. At most 3 pending registrations per person.
+ * FA01: any signed-in, email-verified account. Strict. Pharmacies and laboratories must give licenceNumber, licenceIssuer and an unexpired licenceExpiresOn. At most 3 pending registrations per person.
  *
  * This interface was referenced by `IsanoMedOrganizationsFacilitiesDepartmentsAndMembershipsVersion1`'s JSON-Schema
  * via the `definition` "FacilityRegistrationRequest".
@@ -1056,7 +1056,7 @@ export interface FacilityMember {
   /**
    * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
    */
-  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+  userType: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin";
   accountStatus: AccountStatus;
   firstName: string | null;
   lastName: string | null;
@@ -1099,7 +1099,7 @@ export interface MyMembership {
   givesAccess: boolean;
 }
 /**
- * Facility admins and platform admins. Strict. The email must belong to an active account; only platform admins can invite a facility_admin; the doctor role needs a doctor account; sponsor accounts cannot be staff.
+ * Facility admins and platform admins. Strict. The email must belong to an active account; only platform admins can invite a facility_admin; the doctor role needs a doctor account.
  *
  * This interface was referenced by `IsanoMedOrganizationsFacilitiesDepartmentsAndMembershipsVersion1`'s JSON-Schema
  * via the `definition` "InviteMemberRequest".
@@ -1110,7 +1110,7 @@ export interface InviteMemberRequest {
   departmentId?: string;
 }
 /**
- * Any signed-in non-sponsor account asks to join a verified facility of an active organization. Strict. facility_admin cannot be requested.
+ * Any signed-in account asks to join a verified facility of an active organization. Strict. facility_admin cannot be requested.
  *
  * This interface was referenced by `IsanoMedOrganizationsFacilitiesDepartmentsAndMembershipsVersion1`'s JSON-Schema
  * via the `definition` "RequestMembershipRequest".

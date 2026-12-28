@@ -66,7 +66,7 @@ export interface IsanoMedEventEnvelopeVersion1 {
     /**
      * The account type. Facility roles (pharmacist, laboratory, facility admin) are memberships of a 'staff' account, and data roles are grants, not account types.
      */
-    role?: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin" | "sponsor";
+    role?: "patient" | "doctor" | "nurse" | "staff" | "admin" | "super_admin";
     partnerId?: string;
   };
   /**
