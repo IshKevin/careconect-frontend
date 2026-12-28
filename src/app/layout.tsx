@@ -6,15 +6,18 @@ import Providers from '@/components/Providers';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { requestLang } from '@/i18n/server';
 import site from '@/i18n/messages/site';
+import { PORTAL } from '@/lib/portal';
+import { portalUrl } from '@/lib/portals';
 
 // Inter is downloaded at build time and served from our own domain (no request to Google from the browser).
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
-export const viewport: Viewport = { themeColor: "#0f7a70" };
+export const viewport: Viewport = { themeColor: "#048679" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await requestLang();
-  return { title: site[lang].metaTitle, description: site[lang].metaDescription };
+  // metadataBase: absolute URLs for the Open Graph image (src/app/opengraph-image.png) and the icons.
+  return { metadataBase: new URL(portalUrl(PORTAL)), title: site[lang].metaTitle, description: site[lang].metaDescription };
 }
 
 export default async function RootLayout({

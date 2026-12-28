@@ -21,17 +21,12 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
   ];
   return (
     <div className="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-brand-800 via-brand-700 to-sky-800 p-10 text-white lg:flex lg:flex-col">
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#048679] via-[#0e625b] to-[#0f413d] p-10 text-white lg:flex lg:flex-col">
         <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-white/10 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 -left-20 size-96 rounded-full bg-sky-400/20 blur-3xl" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
 
-        <Link href="/" className="relative flex items-center gap-2.5 text-lg font-semibold">
-          <span className="grid size-9 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25" aria-hidden>
-            <svg viewBox="0 0 24 24" className="size-5"><path d="M3 12h3l2-4 3 8 2-5h2l1.5 1H21" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </span>
-          IsanoMed
-        </Link>
+        <Logo variant="logo" tone="white" height={88} className="relative self-start" />
 
         <div className="relative mt-auto max-w-md">
           <h2 className="text-3xl font-semibold leading-tight tracking-tight">{t('panelTitle')}</h2>

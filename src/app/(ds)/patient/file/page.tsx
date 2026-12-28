@@ -75,7 +75,7 @@ export default function MyFilePage() {
         </div>
       </section>
 
-      <ReadOnlyRecordNotice />
+      <ReadOnlyRecordNotice showLink={false} />
 
       <Section title={t('consultations')} description={t('consultationsHint')} flush>
         {f.consultations.length === 0 ? (

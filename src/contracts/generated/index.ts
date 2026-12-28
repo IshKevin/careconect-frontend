@@ -44,6 +44,7 @@ export * as IsanoIsanoV1 from './isano/isano.v1';
 export * as LaboratoryLaboratoryV1 from './laboratory/laboratory.v1';
 export * as MedicationMedicationV1 from './medication/medication.v1';
 export * as NotificationNotificationV1 from './notification/notification.v1';
+export * as OwnerOversightOwnerOversightV1 from './owner-oversight/owner-oversight.v1';
 export * as PatientProfilePatientProfileV1 from './patient-profile/patient-profile.v1';
 export * as PatientRecordsPatientRecordsV1 from './patient-records/patient-records.v1';
 export * as PatientSupportPatientSupportV1 from './patient-support/patient-support.v1';

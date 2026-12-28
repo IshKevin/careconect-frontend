@@ -98,6 +98,18 @@ export interface AppointmentBookRequest {
    * A parent, guardian or caregiver (PD10) booking for a person they care for. Defaults to the signed-in user.
    */
   patientUserId?: string;
+  /**
+   * BOOK-1: who pays. A patient booking without it is refused (400).
+   */
+  payerType: "private" | "insured" | "mutuelle";
+  /**
+   * Required when payerType is insured. Not used for mutuelle (the CBHI scheme is set by the API).
+   */
+  insurerId?: string;
+  /**
+   * Insurance or mutuelle member number. Required when payerType is insured.
+   */
+  memberNumber?: string;
 }
 /**
  * This interface was referenced by `IsanoMedDoctorsAvailabilityAndAppointmentsVersion1`'s JSON-Schema

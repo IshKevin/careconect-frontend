@@ -50,6 +50,22 @@ export interface AuditDetails {
    * Failed sign-ins only. A keyed hash of the typed address, so security monitoring can count how many accounts one address tried without storing them.
    */
   attemptedEmailKey?: string;
+  /**
+   * Owner oversight: the app the request came from (patient_web, mobile, clinical_portal, facility_portal, admin_portal, data_portal, ussd, system).
+   */
+  app?: string;
+  /**
+   * Owner oversight: the facility named in the route.
+   */
+  facilityId?: string;
+  /**
+   * Role refusals (403 before the route ran): a fixed sentence.
+   */
+  refusal?: string;
+  /**
+   * job.failed events: the background job's name.
+   */
+  job?: string;
 }
 /**
  * Query string of GET /admin/audit-logs. Values that do not parse are ignored, not refused.

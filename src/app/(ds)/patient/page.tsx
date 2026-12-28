@@ -255,7 +255,7 @@ export default function Page() {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        {isOn("health_readings") ? <div className="lg:col-span-2">
           <Section
             title={t("readingsChartTitle")}
             description={chart ? t("readingsChartHint", { name: chart.name }) : undefined}
@@ -274,7 +274,7 @@ export default function Page() {
               </Empty>
             )}
           </Section>
-        </div>
+        </div> : null}
         {isOn("isano_companion") ? <Link
           href="/patient/ai"
           className="ai-gradient group relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl p-5 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-raised)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -290,7 +290,7 @@ export default function Page() {
         </Link> : null}
       </div>
 
-      <HealthHighlights />
+      {isOn("health_readings") ? <HealthHighlights /> : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
