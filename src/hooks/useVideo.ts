@@ -8,7 +8,9 @@ export type IceServer = {
 };
 
 export type JoinDetails = {
-  appointmentId: string;
+  /** null for a screening visit (then screeningVisitId is set). */
+  appointmentId: string | null;
+  screeningVisitId?: string;
   joinToken: string; // short-lived; valid only for this appointment's window
   iceServers: IceServer[]; // STUN plus time-limited TURN credentials
   expiresAt: string; // ISO

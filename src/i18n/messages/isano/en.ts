@@ -45,5 +45,18 @@ const en = {
   statusVisit: 'Please book a visit',
   statusDeclined: 'Not treated through this request',
   statusWithdrawn: 'You withdrew it',
+  planChecking: 'A doctor is checking the plan Isano prepared.',
+  planHint: 'You will see any medicine only after the doctor has checked, changed if needed, and signed it.',
+  openRequest: 'Open',
+  requestTitle: 'Treatment request',
+  backToIsano: 'Back to Isano',
+  openPrescription: 'See my prescription',
+  bookVisit: 'Book a visit',
+  threadTitle: 'Messages with the doctor',
+  you: 'You',
+  theDoctor: 'The doctor',
+  whatSent: 'What was sent',
+  decisionTitle: 'The doctor’s decision',
+  requestFailed: 'This treatment request could not be loaded.',
 };
 export default en;

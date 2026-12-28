@@ -17,6 +17,7 @@ const fr: Dict<typeof en> = {
   otherPerson: 'L’autre personne',
   agreeAndJoin: 'J’accepte, rejoindre l’appel',
   videoConsultation: 'Consultation vidéo',
+  videoUnavailable: 'La vidéo n’est pas disponible pour le moment. Réessayez dans quelques minutes.',
   yourCamera: 'Votre caméra',
   muteMic: 'Couper le micro',
   unmuteMic: 'Activer le micro',

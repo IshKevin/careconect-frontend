@@ -17,6 +17,7 @@ const rw: Dict<typeof en> = {
   otherPerson: 'Undi muntu',
   agreeAndJoin: 'Ndemera, injira mu kiganiro',
   videoConsultation: 'Isuzuma kuri videwo',
+  videoUnavailable: 'Videwo ntiboneka ubu. Ongera ugerageze mu minota mike.',
   yourCamera: 'Kamera yawe',
   muteMic: 'Zimya mikoro',
   unmuteMic: 'Fungura mikoro',

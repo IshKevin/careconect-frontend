@@ -67,6 +67,7 @@ const fr: Dict<typeof en> = {
   ai: 'Demander à IsanoMed IA',
   myData: 'Mes données',
   isano: 'Parler à Isano',
+  screening: 'Bilans en ligne',
   groupHealth: 'Ma santé',
   groupMore: 'Plus',
   showGroup: 'Afficher {group}',

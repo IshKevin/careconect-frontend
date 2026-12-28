@@ -80,7 +80,7 @@ export interface Trace {
     | "reading_photo";
   requestId: string;
   /**
-   * Model that produced the result, as reported by the provider (it can differ from the requested model when a provider fallback served it).
+   * Engine that produced the result, for example "isano-engine@1.0.0"; "+qwen2.5:0.5b" is added when the local language helper's wording was used.
    */
   model: string;
   /**

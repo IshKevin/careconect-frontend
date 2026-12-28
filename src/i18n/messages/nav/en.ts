@@ -64,6 +64,7 @@ const en = {
   ai: 'Ask IsanoMed AI',
   myData: 'My data',
   isano: 'Talk to Isano',
+  screening: 'Online check-ups',
   groupHealth: 'My health',
   groupMore: 'More',
   showGroup: 'Show {group}',

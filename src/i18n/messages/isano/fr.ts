@@ -48,5 +48,18 @@ const fr: Dict<typeof en> = {
   statusVisit: 'Merci de prendre rendez-vous',
   statusDeclined: 'Pas de traitement par cette demande',
   statusWithdrawn: 'Vous l’avez retirée',
+  planChecking: 'Un médecin vérifie le plan préparé par Isano.',
+  planHint: 'Vous verrez un médicament seulement après que le médecin l’a vérifié, modifié si besoin, et signé.',
+  openRequest: 'Ouvrir',
+  requestTitle: 'Demande de traitement',
+  backToIsano: 'Retour à Isano',
+  openPrescription: 'Voir mon ordonnance',
+  bookVisit: 'Prendre rendez-vous',
+  threadTitle: 'Messages avec le médecin',
+  you: 'Vous',
+  theDoctor: 'Le médecin',
+  whatSent: 'Ce qui a été envoyé',
+  decisionTitle: 'La décision du médecin',
+  requestFailed: 'Cette demande de traitement n’a pas pu être chargée.',
 };
 export default fr;

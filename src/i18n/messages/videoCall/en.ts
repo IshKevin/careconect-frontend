@@ -14,6 +14,7 @@ const en = {
   otherPerson: 'The other person',
   agreeAndJoin: 'I agree, join the call',
   videoConsultation: 'Video consultation',
+  videoUnavailable: 'Video is not available right now. Please try again in a few minutes.',
   yourCamera: 'Your camera',
   muteMic: 'Turn microphone off',
   unmuteMic: 'Turn microphone on',

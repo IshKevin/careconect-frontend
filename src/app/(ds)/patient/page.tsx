@@ -30,6 +30,7 @@ import { CallEmergencyButton } from "@/components/emergency/CallEmergency";
 import VideoCall from "@/components/consultation/VideoCall";
 import HealthHighlights from "@/components/patient/HealthHighlights";
 import { IsanoCard } from "@/components/patient/IsanoCard";
+import { SeeDoctorNow } from "@/components/patient/SeeDoctorNow";
 import TrendChart from "@/components/patient/TrendChart";
 import { formatDate, monthAndDay, weekdayShort } from "@/i18n/format";
 import { useT } from "@/i18n/I18nProvider";
@@ -220,6 +221,8 @@ export default function Page() {
 
       {/* Isano, the patient's health companion: the heart of the app (sessions happen in the mobile app). */}
       <IsanoCard />
+      {/* Online check-ups: a doctor by video now (the live screening queue). */}
+      <SeeDoctorNow compact />
 
       {/* SOS stays one tap away, calm unless an SOS is open (then the red banner above leads). */}
       {!openCase ? (

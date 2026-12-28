@@ -10,6 +10,8 @@ import { AiConsentCard } from '@/components/ai/AiConsent';
 import { CallEmergencyButton } from '@/components/emergency/CallEmergency';
 import { IsanoAvatar } from '@/components/patient/IsanoAvatar';
 import { RequestStatus } from '@/components/patient/IsanoStatus';
+import { PlanNotice } from '@/components/patient/PlanNotice';
+import { SeeDoctorNow } from '@/components/patient/SeeDoctorNow';
 import { useMyTreatmentRequests } from '@/hooks/useIsano';
 import { useEmergencyNumber } from '@/hooks/useEmergency';
 import { formatDate, formatDateTime } from '@/i18n/format';
@@ -98,6 +100,8 @@ export default function IsanoPage() {
         </section>
       </div>
 
+      <SeeDoctorNow compact />
+
       <AiConsentCard />
 
       <Section title={t('requestsTitle')} description={t('requestsHint')}>
@@ -126,7 +130,9 @@ function RequestItem({ r }: { r: TreatmentRequest }) {
         <span className="font-semibold text-foreground">{t('sentOn', { date: formatDate(r.createdAt, 'medium') })}</span>
         <RequestStatus status={r.status} />
         {r.doctor?.name ? <span className="text-xs text-muted-foreground">{t('doctor', { name: r.doctor.name })}</span> : null}
+        <Link href={`/patient/treatment-requests/${r.requestId}`} className="ml-auto text-sm font-semibold text-brand-700 hover:underline">{t('openRequest')}</Link>
       </div>
+      <PlanNotice request={r} compact />
       {r.summary?.text ? (
         <div className="space-y-1">
           {r.summary.ai ? <AiChip short /> : null}

@@ -48,5 +48,6 @@ export * as PaymentsPaymentsV1 from './payments/payments.v1';
 export * as PharmacyOrderPharmacyOrderV1 from './pharmacy-order/pharmacy-order.v1';
 export * as PrescriptionPrescriptionV1 from './prescription/prescription.v1';
 export * as ReferralReferralV1 from './referral/referral.v1';
+export * as ScreeningScreeningV1 from './screening/screening.v1';
 export * as SymptomsMeasurementsSymptomsMeasurementsV1 from './symptoms-measurements/symptoms-measurements.v1';
 export * as UssdUssdV1 from './ussd/ussd.v1';

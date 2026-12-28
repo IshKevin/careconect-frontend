@@ -10,6 +10,11 @@ export type IsanoLanguage = "en" | "rw" | "fr";
  */
 export type TreatmentRequestStatus =
   "pending" | "in_review" | "waiting_for_patient" | "prescribed" | "visit_booked" | "declined" | "withdrawn";
+/**
+ * This interface was referenced by `IsanoThePatientSAIHealthCompanionVersion1`'s JSON-Schema
+ * via the `definition` "TreatmentProposalOutcome".
+ */
+export type TreatmentProposalOutcome = "treat" | "self_care" | "visit" | "emergency";
 
 /**
  * Sessions with Isano, treatment requests (the AI prepares, the doctor chooses), insights and photo readings.
@@ -445,6 +450,18 @@ export interface TreatmentRequest {
      */
     at: string;
   }[];
+  plan?: TreatmentPlanNotice | null;
+}
+/**
+ * What the patient may know of the engine's plan: that one exists, never a medicine name.
+ *
+ * This interface was referenced by `IsanoThePatientSAIHealthCompanionVersion1`'s JSON-Schema
+ * via the `definition` "TreatmentPlanNotice".
+ */
+export interface TreatmentPlanNotice {
+  prepared: boolean;
+  noticeKey: "doctor_checking_plan" | null;
+  notice: string | null;
 }
 /**
  * GET /api/v1/clinical/treatment-requests: name, id and age only for a doctor who already cares for the patient or holds the request.
@@ -476,6 +493,16 @@ export interface TreatmentRequestListItem {
     name: string | null;
   } | null;
   aiSummary: boolean;
+  proposal?: TreatmentProposalSummary | null;
+}
+/**
+ * This interface was referenced by `IsanoThePatientSAIHealthCompanionVersion1`'s JSON-Schema
+ * via the `definition` "TreatmentProposalSummary".
+ */
+export interface TreatmentProposalSummary {
+  outcome: TreatmentProposalOutcome;
+  protocolId: string | null;
+  draft: boolean;
 }
 /**
  * GET /api/v1/clinical/treatment-requests/{requestId} (audited)
@@ -580,15 +607,74 @@ export interface TreatmentRequestDetail {
     createdAt: string;
     decisionKind: string | null;
   }[];
+  plan?: TreatmentPlanNotice | null;
+  proposal?: TreatmentProposal | null;
+  proposalOutcome?: ("accepted" | "changed") | null;
 }
 /**
- * An unsigned draft prescription with no items; the doctor chooses the medicines and signs.
+ * The engine's proposal for the doctor (deterministic protocol match; DRAFT content while draft is true). The doctor checks, changes and signs.
+ *
+ * This interface was referenced by `IsanoThePatientSAIHealthCompanionVersion1`'s JSON-Schema
+ * via the `definition` "TreatmentProposal".
+ */
+export interface TreatmentProposal {
+  content: string;
+  draft: boolean;
+  /**
+   * An instant in UTC or with an offset, ISO 8601 (RFC 3339).
+   */
+  at: string;
+  outcome: TreatmentProposalOutcome;
+  protocol: {
+    id: string;
+    title: string;
+    sources: {}[];
+  } | null;
+  reasons: string[];
+  cautions: string[];
+  items: {
+    medicineCode: string;
+    name: string | null;
+    form: string | null;
+    strength: string | null;
+    route: string | null;
+    dose: string;
+    frequency: string;
+    durationDays: number;
+    quantity: string;
+    instructions: string | null;
+  }[];
+  selfCare: string[];
+  explanation: string;
+  exclusionsChecked: {
+    id: unknown;
+    hit: unknown;
+    route: unknown;
+    reason: unknown;
+  }[];
+  considered: {
+    id: unknown;
+    applies: unknown;
+  }[];
+  facts: {};
+  medicineChecks: {
+    medicineCode: string;
+    severity: "serious" | "caution";
+    message: string;
+  }[];
+  notice: string;
+}
+/**
+ * An unsigned draft prescription: pre-filled with the engine proposal's items when the proposal is "treat" (prefilled true), else empty. The doctor checks, changes and signs.
  *
  * This interface was referenced by `IsanoThePatientSAIHealthCompanionVersion1`'s JSON-Schema
  * via the `definition` "PrescribeResult".
  */
 export interface PrescribeResult {
   prescriptionId: string;
+  prefilled?: boolean;
+  itemCount?: number;
+  protocolId?: string | null;
 }
 /**
  * Plain facts from the patient's own readings; AI-worded only with consent.

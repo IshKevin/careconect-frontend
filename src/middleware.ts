@@ -70,6 +70,11 @@ export function middleware(request: NextRequest) {
 
   // 3. Handle Authentication Logic
   
+  // engine.md: the screening video page opened from the mobile app with a short-lived join link
+  // (?link=…) works without a session here; the link is the only credential (the API checks it).
+  const isScreeningLink = /^\/patient\/screening\/visits\/[^/]+\/?$/.test(pathname) && request.nextUrl.searchParams.has('link');
+  if (isScreeningLink && !token) return NextResponse.next();
+
   // If user is trying to access a dashboard but isn't logged in
   if (isDashboardPath && !token) {
     const loginUrl = new URL('/login', request.url);

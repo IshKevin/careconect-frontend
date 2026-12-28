@@ -33,10 +33,19 @@ type SignalPayload = {
 };
 
 type Props = {
-  appointmentId: string;
+  /** An appointment's call (the join call is GET /consultation/appointments/:id/join). */
+  appointmentId?: string;
+  /** Any other call, e.g. a screening visit: returns the join token and ICE servers. */
+  join?: () => Promise<JoinDetails>;
+  /** Start at once (camera prompt) instead of showing the join button. */
+  autoStart?: boolean;
+  /** Shown in the call's top bar (default "Video consultation"). */
+  title?: string;
+  /** Called when the person leaves the call. */
+  onLeave?: () => void;
 };
 
-export default function VideoCall({ appointmentId }: Props) {
+export default function VideoCall({ appointmentId, join: joinCall, autoStart = false, title, onLeave }: Props) {
   const t = useT(text);
   const tc = useT(common);
   const [open, setOpen] = useState(false);
@@ -173,14 +182,17 @@ export default function VideoCall({ appointmentId }: Props) {
 
     let details: JoinDetails;
     try {
-      details = await join.mutateAsync(appointmentId);
+      details = joinCall ? await joinCall() : await join.mutateAsync(appointmentId ?? '');
     } catch (error) {
       setPhase('error');
       const body = isAxiosError(error) ? (error.response?.data as { message?: string; error?: { code?: string; message?: string } } | undefined) : undefined;
       if (body?.error?.code === 'CONSENT_REQUIRED' && user?.userType === 'patient') {
         setNeedsConsent(true);
         setMessage(t('consentQuestion'));
-      } else if (isAxiosError(error) && (error.response?.status === 403 || error.response?.status === 400)) {
+      } else if (isAxiosError(error) && error.response?.status === 502) {
+        // The video service is not set up (or not reachable) on the server.
+        setMessage(t('videoUnavailable'));
+      } else if (isAxiosError(error) && (error.response?.status === 403 || error.response?.status === 400 || error.response?.status === 409)) {
         // The server explains why (in English); without an explanation, say when the call opens.
         setMessage(body?.error?.message || body?.message || t('outsideWindow'));
       } else {
@@ -217,7 +229,17 @@ export default function VideoCall({ appointmentId }: Props) {
     setPhase('idle');
     setMessage(null);
     join.reset();
+    onLeave?.();
   };
+
+  // Screening visits open straight into the call (once).
+  const started = useRef(false);
+  useEffect(() => {
+    if (!autoStart || started.current) return;
+    started.current = true;
+    void handleJoin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- start once when the page opens
+  }, [autoStart]);
 
   // Mute / camera-off only flip track.enabled; no renegotiation, the call keeps running.
   const toggleTrack = (kind: 'audio' | 'video') => {
@@ -289,7 +311,7 @@ export default function VideoCall({ appointmentId }: Props) {
 
             {/* Top bar */}
             <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/60 to-transparent px-4 py-3">
-              <span className="truncate text-sm font-medium text-white">{t('videoConsultation')}</span>
+              <span className="truncate text-sm font-medium text-white">{title ?? t('videoConsultation')}</span>
               <span
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm"
                 role="status"

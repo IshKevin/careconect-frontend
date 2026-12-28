@@ -48,5 +48,18 @@ const rw: Dict<typeof en> = {
   statusVisit: 'Fata gahunda yo kwisuzumisha',
   statusDeclined: 'Nta buvuzi binyuze muri ubu busabe',
   statusWithdrawn: 'Warabukuyeho',
+  planChecking: 'Muganga arimo kugenzura gahunda Isano yateguye.',
+  planHint: 'Uzabona umuti wose ari uko muganga amaze kuwugenzura, akawuhindura bibaye ngombwa, akawusinya.',
+  openRequest: 'Fungura',
+  requestTitle: 'Ubusabe bw’ubuvuzi',
+  backToIsano: 'Subira kuri Isano',
+  openPrescription: 'Reba urupapuro rw’imiti yanjye',
+  bookVisit: 'Fata gahunda yo kubonana',
+  threadTitle: 'Ubutumwa na muganga',
+  you: 'Wowe',
+  theDoctor: 'Muganga',
+  whatSent: 'Ibyoherejwe',
+  decisionTitle: 'Icyemezo cya muganga',
+  requestFailed: 'Ubu busabe bw’ubuvuzi ntibwashoboye kuboneka.',
 };
 export default rw;

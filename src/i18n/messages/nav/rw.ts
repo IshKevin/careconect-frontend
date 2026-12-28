@@ -67,6 +67,7 @@ const rw: Dict<typeof en> = {
   ai: 'Baza IsanoMed AI',
   myData: 'Amakuru yanjye',
   isano: 'Vugana na Isano',
+  screening: 'Isuzuma kuri interineti',
   groupHealth: 'Ubuzima bwanjye',
   groupMore: 'Ibindi',
   showGroup: 'Erekana {group}',

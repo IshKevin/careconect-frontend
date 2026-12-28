@@ -61,6 +61,7 @@ import {
   Sparkles,
   Database,
   HeartPulse,
+  Video,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { FeatureKey } from '@/types/platform';
@@ -78,6 +79,7 @@ export const NAV: Record<string, NavGroup[]> = {
       items: [
         { name: 'Dashboard', href: '/patient', icon: LayoutDashboard },
         { name: 'Talk to Isano', href: '/patient/isano', icon: HeartPulse },
+        { name: 'Online check-ups', href: '/patient/screening', icon: Video },
         { name: 'Ask IsanoMed AI', href: '/patient/ai', icon: Sparkles },
         { name: 'Emergency (SOS)', href: '/patient/emergency', icon: Siren },
       ],
@@ -299,8 +301,13 @@ export const NAV: Record<string, NavGroup[]> = {
 };
 
 /** The nav item for the current path: exact match, else the longest prefix (so /patient/invoices/return → Invoices). */
-export const activeItem = (groups: NavGroup[], pathname: string): NavItem | undefined => {
+// Pages with no menu entry of their own that belong to another entry (title and highlight).
+const BELONGS_TO: [string, string][] = [['/patient/treatment-requests', '/patient/isano']];
+
+export const activeItem = (groups: NavGroup[], path: string): NavItem | undefined => {
   const items = groups.flatMap((g) => g.items);
+  const alias = BELONGS_TO.find(([prefix]) => path === prefix || path.startsWith(prefix + '/'));
+  const pathname = alias ? alias[1] : path;
   return (
     items.find((i) => i.href === pathname) ??
     items.filter((i) => pathname.startsWith(i.href + '/')).sort((a, b) => b.href.length - a.href.length)[0]
@@ -311,7 +318,7 @@ export const activeItem = (groups: NavGroup[], pathname: string): NavItem | unde
 export const NAV_TEXT_KEY: Record<string, string> = {
   '/patient': 'dashboard', '/sponsor': 'dashboard', '/patient/emergency': 'emergency',
   Care: 'groupCare', 'Health record': 'groupRecord', 'My health': 'groupHealth', Account: 'groupAccount', More: 'groupMore',
-  '/patient/ai': 'ai', '/patient/my-data': 'myData', '/patient/isano': 'isano',
+  '/patient/ai': 'ai', '/patient/my-data': 'myData', '/patient/isano': 'isano', '/patient/screening': 'screening',
   '/patient/intake': 'intake', '/patient/appointments': 'appointments', '/patient/search': 'search',
   '/patient/consultations': 'consultations', '/patient/care-plans': 'carePlans', '/patient/diagnoses': 'diagnoses',
   '/patient/prescriptions': 'prescriptions', '/patient/pharmacy-orders': 'pharmacyOrders', '/patient/lab-results': 'labResults',
