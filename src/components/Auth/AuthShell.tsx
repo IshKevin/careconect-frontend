@@ -30,20 +30,20 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
 
         <div className="relative mt-auto max-w-md">
           <h2 className="text-3xl font-semibold leading-tight tracking-tight">{t('panelTitle')}</h2>
-          <p className="mt-3 text-brand-50/80">{t('panelText')}</p>
+          <p className="mt-3 text-[#e6f4f1]">{t('panelText')}</p>
           <ul className="mt-10 space-y-5">
             {points.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-4">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/20"><Icon className="size-5" aria-hidden /></span>
                 <span>
                   <span className="block text-sm font-semibold">{title}</span>
-                  <span className="block text-sm text-brand-50/70">{text}</span>
+                  <span className="block text-sm text-[#e6f4f1]">{text}</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative mt-12 text-xs text-brand-50/70">{tc('emergencyCall')}</p>
+        <p className="relative mt-12 text-xs text-[#e6f4f1]">{tc('emergencyCall')}</p>
       </aside>
 
       <main className="flex flex-col">

@@ -85,7 +85,7 @@ export function Logo({
   return (
     <Link href={href} className={cn('flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}>
       <span className="flex flex-col gap-0.5 leading-tight">
-        <BrandSvg variant={variant} height={height ?? (variant === 'logo' ? 72 : 32)} className={tone === 'white' ? 'text-[#ffffff]' : undefined} />
+        <BrandSvg variant={variant} height={height ?? (variant === 'logo' ? 72 : subtitle ? 30 : 36)} className={tone === 'white' ? 'text-[#ffffff]' : undefined} />
         {subtitle ? <span className={cn('text-xs', tone === 'white' ? 'text-[#ffffff]/85' : 'text-muted-foreground')}>{subtitle}</span> : null}
       </span>
     </Link>
