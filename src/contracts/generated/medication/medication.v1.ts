@@ -1,13 +1,13 @@
 /* Generated from isanomed-contracts by scripts/generate.mjs. Do not edit; change the schema and run `npm run generate`. */
 /**
- * Where a medicine on the schedule comes from: a signed prescription item, or the patient's own medicines list.
+ * Where a medicine on the schedule comes from: a signed prescription item, the patient's own (old) medicines list, or an active medicine a doctor recorded in the consultation history ('history': free text, shown as recorded by the doctor, with no dose, frequency or time of its own).
  *
  * This interface was referenced by `IsanoMedMedicinesInDailyUseVersion1`'s JSON-Schema
  * via the `definition` "MedicineSource".
  */
-export type MedicineSource = "prescription" | "own";
+export type MedicineSource = "prescription" | "own" | "history";
 /**
- * Stable key of one medicine on the patient's schedule: 'rx:<prescriptionId>:<itemIndex>' or 'own:<medicationId>'.
+ * Stable key of one medicine on the patient's schedule: 'rx:<prescriptionId>:<itemIndex>', 'own:<medicationId>' or 'history:<historyItemId>'.
  *
  * This interface was referenced by `IsanoMedMedicinesInDailyUseVersion1`'s JSON-Schema
  * via the `definition` "MedicineKey".
@@ -48,7 +48,7 @@ export interface IsanoMedMedicinesInDailyUseVersion1 {
   [k: string]: unknown | undefined;
 }
 /**
- * One row of GET /patient/medicines/schedule. What reminders and dose logs may refer to. Dose, frequency and instructions are the prescriber's own words (or the patient's for their own list); the platform never works out a dose. active is false once the prescription is cancelled or its duration has ended, or the patient stopped their own medicine: the app then turns reminders off.
+ * One row of GET /patient/medicines/schedule. What reminders and dose logs may refer to. Dose, frequency and instructions are the prescriber's own words (or the patient's for their own list); the platform never works out a dose. active is false once the prescription is cancelled or its duration has ended, or the patient stopped their own medicine: the app then turns reminders off. A 'history' row (a medicine the doctor recorded in the consultation history) has the doctor's words as name, prescriberName = the recording doctor, startsOn = the day it was recorded, and null dose, frequency, durationDays and endsOn; it leaves the schedule once the doctor marks it resolved or entered in error. Old own-list rows the doctor brought into the history are listed once, as the doctor's row.
  *
  * This interface was referenced by `IsanoMedMedicinesInDailyUseVersion1`'s JSON-Schema
  * via the `definition` "MedicineScheduleSource".

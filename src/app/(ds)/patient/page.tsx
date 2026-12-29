@@ -173,7 +173,8 @@ export default function Page() {
   return (
     <div className="space-y-6">
       {openCase ? (
-        <section aria-labelledby="sos-open-title" className="flex flex-col gap-4 rounded-3xl bg-rose-600 p-5 text-white shadow-[var(--shadow-raised)] sm:flex-row sm:items-center sm:justify-between">
+        <section aria-labelledby="sos-open-title" className="flex flex-col gap-4 rounded-3xl bg-[#be123c] p-5 text-white shadow-[var(--shadow-raised)] sm:flex-row sm:items-center sm:justify-between">
+          {/* Fixed colour: the dark theme lightens rose-600/700 (for text), which would put white text on light pink. */}
           <div className="flex items-start gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/20"><Siren className="size-6" aria-hidden /></span>
             <div>
